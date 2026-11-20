@@ -54,3 +54,24 @@ export interface FacilityEta {
   durationSeconds: number
   provider: string
 }
+
+export interface FacilityRoute {
+  distanceMeters: number
+  durationSeconds: number
+  minutes: number
+  km: number
+  /** [lng, lat] pairs, GeoJSON order. */
+  coordinates: Array<[number, number]>
+  provider: string
+}
+
+export interface FacilityEtaBatchItem {
+  facilityId: string
+  /** null for an unknown, unroutable or out-of-range facility. */
+  distanceMeters: number | null
+  durationSeconds: number | null
+}
+
+export interface FacilityEtaBatch {
+  items: FacilityEtaBatchItem[]
+}

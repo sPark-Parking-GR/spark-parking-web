@@ -97,6 +97,24 @@ export interface DistanceResult {
   durationSeconds: number
 }
 
+export type RoutingMode = 'driving' | 'walking'
+
+export interface RoutingOptions {
+  mode?: RoutingMode
+}
+
+export interface RoutePath {
+  distanceMeters: number
+  durationSeconds: number
+  /** [lng, lat] pairs, GeoJSON order, ready to draw as a map line. */
+  coordinates: Array<[number, number]>
+}
+
+export interface MatrixCell {
+  distanceMeters: number
+  durationSeconds: number
+}
+
 export interface StaticMapOptions {
   width?: number
   height?: number
