@@ -33,6 +33,22 @@ export interface PlaceSearchOptions {
   types?: string[]
 }
 
+export interface AutocompleteOptions {
+  lat?: number
+  lng?: number
+  language?: string
+  country?: string
+  limit?: number
+}
+
+export interface PlaceSuggestion {
+  id: string
+  title: string
+  subtitle: string
+  lat: number
+  lng: number
+}
+
 export interface PlaceOpeningPeriodPoint {
   day: number
   hour: number
