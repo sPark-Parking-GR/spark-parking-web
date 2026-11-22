@@ -75,3 +75,54 @@ export interface FacilityEtaBatchItem {
 export interface FacilityEtaBatch {
   items: FacilityEtaBatchItem[]
 }
+
+export const PARKING_OUTCOMES = ['PARKED', 'FULL', 'ABANDONED'] as const
+export type ParkingOutcome = (typeof PARKING_OUTCOMES)[number]
+
+export const CHECK_IN_CONFIDENCES = ['VERIFIED', 'LIKELY', 'SELF_REPORTED', 'REJECTED'] as const
+export type CheckInConfidence = (typeof CHECK_IN_CONFIDENCES)[number]
+
+export const CHECK_IN_SOURCES = ['PROMPT', 'MANUAL'] as const
+export type CheckInSource = (typeof CHECK_IN_SOURCES)[number]
+
+/** Body of `POST /facilities/:id/check-ins`. Location is optional; without it the claim is self-reported. */
+export interface CheckInRequest {
+  outcome: ParkingOutcome
+  source: CheckInSource
+  lat?: number
+  lng?: number
+  accuracyMeters?: number
+  speedMps?: number
+  /** Android's mock-location flag from `expo-location`. */
+  mocked?: boolean
+  /** When the rider last started navigation to this spot, as an ISO datetime. */
+  navigatedAt?: string
+}
+
+export interface CheckInReceipt {
+  id: string
+  facilityId: string
+  outcome: ParkingOutcome
+  confidence: CheckInConfidence
+  distanceMeters: number | null
+  startedAt: string
+  /** Null unless closed; only a PARKED check-in stays open. */
+  endedAt: string | null
+}
+
+export interface CheckInEndReceipt {
+  id: string
+  endedAt: string
+}
+
+export interface ActiveCheckIn {
+  id: string
+  facilityId: string
+  facilityName: string
+  outcome: ParkingOutcome
+  startedAt: string
+}
+
+export interface ActiveCheckInResponse {
+  checkIn: ActiveCheckIn | null
+}
