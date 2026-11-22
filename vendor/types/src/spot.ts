@@ -126,3 +126,38 @@ export interface ActiveCheckIn {
 export interface ActiveCheckInResponse {
   checkIn: ActiveCheckIn | null
 }
+
+export const STATS_LEVELS = ['low', 'medium', 'high'] as const
+export type StatsLevel = (typeof STATS_LEVELS)[number]
+
+/** How likely a rider is to find a place right now; `high` is the good answer. */
+export type LikelyNow = StatsLevel
+
+export interface FreeSpotLastActivity {
+  outcome: 'PARKED' | 'FULL'
+  minutesAgo: number
+}
+
+export interface FreeSpotSuccessRate {
+  found: number
+  total: number
+  windowDays: 30
+}
+
+export interface FreeSpotBusyHour {
+  hour: number
+  /** How hard it usually is to find a place at this hour: `high` means usually full. */
+  level: StatsLevel
+}
+
+/**
+ * Present on `GET /facilities/:id` for FREE_PUBLIC spots (null for any other kind). Every
+ * part is null until the spot has enough reports to say something honest.
+ */
+export interface FreeSpotStats {
+  lastActivity: FreeSpotLastActivity | null
+  successRate: FreeSpotSuccessRate | null
+  /** Today's weekday in the spot's timezone; only hours that have data are listed. */
+  busyHours: FreeSpotBusyHour[] | null
+  typicalStayMinutes: number | null
+}
