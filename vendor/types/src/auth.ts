@@ -184,6 +184,16 @@ export interface MobileSocialAuthResult extends AuthResult {
   passwordRemoved: boolean
 }
 
+/**
+ * POST /mobile-auth/sign-up/start. Returned for every valid request, whether or not the address can
+ * be used; the account exists only once the mailed code is confirmed.
+ */
+export interface MobileSignUpTicket {
+  ticket: string
+  /** ISO-8601. */
+  expiresAt: string
+}
+
 export interface MobileSignInMethod {
   provider: MobileSignInMethodKind
   email: string | null
