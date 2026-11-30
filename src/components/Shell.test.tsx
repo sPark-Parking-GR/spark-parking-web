@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -151,6 +151,17 @@ describe('off-canvas drawer', () => {
       await user.click(link)
     })
     expect(shellEl()).not.toHaveAttribute('data-open')
+  })
+
+  it('stays open while the menu is scrolled with an upward swipe', async () => {
+    const user = renderShell()
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+
+    const shell = shellEl()!
+    fireEvent.touchStart(sidebarEl(), { touches: [{ clientX: 100, clientY: 400 }] })
+    fireEvent.touchEnd(sidebarEl(), { changedTouches: [{ clientX: 100, clientY: 200 }] })
+
+    expect(shell).toHaveAttribute('data-open', 'true')
   })
 })
 

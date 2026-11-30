@@ -156,14 +156,15 @@ export function ShellFrame({ children }: { children: ReactNode }) {
     [mode, open, collapsed, rail, openMenu, close, toggleCollapsed],
   )
 
+  // Swipe-to-close belongs to the side drawer. The phone dropdown scrolls vertically, so an
+  // upward swipe there is a scroll, not a dismissal.
   const onTouchStart = (event: TouchEvent) => {
     const touch = event.touches[0]
-    swipeStartX.current = open && touch ? (mode === 'narrow' ? touch.clientY : touch.clientX) : null
+    swipeStartX.current = open && mode === 'mid' && touch ? touch.clientX : null
   }
   const onTouchEnd = (event: TouchEvent) => {
     const start = swipeStartX.current
-    const touch = event.changedTouches[0]
-    const end = touch ? (mode === 'narrow' ? touch.clientY : touch.clientX) : undefined
+    const end = event.changedTouches[0]?.clientX
     swipeStartX.current = null
     if (start !== null && end !== undefined && start - end > SWIPE_CLOSE_PX) close()
   }
