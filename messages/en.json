@@ -100,6 +100,7 @@
     "theme": "Theme",
     "signOut": "Sign out",
     "collapseSidebar": "Collapse",
+    "collapseSidebarHint": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "searchLabel": "Search",
     "soon": "Soon",

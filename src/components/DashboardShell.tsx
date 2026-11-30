@@ -1,3 +1,4 @@
+import { cookies } from 'next/headers'
 import type { ReactNode } from 'react'
 import { BottomTabBar } from '@/components/BottomTabBar'
 import { DashboardLoadingProvider } from '@/components/DashboardLoading'
@@ -9,6 +10,7 @@ import { TopBar } from '@/components/TopBar'
 import { tabItemsFor, type NavItem } from '@/lib/nav'
 import { initialsOf } from '@/lib/shell-account'
 import { roleLabelFor } from '@/lib/shell-account-server'
+import { SIDEBAR_COOKIE, SIDEBAR_RAIL } from '@/lib/shell-prefs'
 import { isPlatformRole } from '@spark/types'
 import type { AuthUser } from '@spark/types'
 
@@ -28,10 +30,11 @@ export async function DashboardShell({ items, user, extras, children }: Dashboar
     initials: initialsOf(name),
   }
   const isPlatform = isPlatformRole(user.role)
+  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === SIDEBAR_RAIL
 
   return (
     <DashboardLoadingProvider>
-      <ShellFrame>
+      <ShellFrame initialCollapsed={collapsed}>
         <Sidebar items={items} account={account} isPlatform={isPlatform} />
         <div className="dashboard-main" data-shell-main>
           <TopBar account={account} items={items} isPlatform={isPlatform} />

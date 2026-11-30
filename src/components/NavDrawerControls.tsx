@@ -56,7 +56,7 @@ export function CollapseButton() {
       className="ds-collapse"
       aria-expanded={mode === 'wide' ? !rail : open}
       aria-controls={SIDEBAR_ID}
-      data-tooltip={rail ? label : undefined}
+      data-tooltip={rail ? label : t('collapseSidebarHint')}
       data-tooltip-pos="right"
       onClick={(event) => (mode === 'wide' ? toggleCollapsed() : openMenu(event.currentTarget))}
     >

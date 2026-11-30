@@ -100,6 +100,7 @@
     "theme": "Θέμα",
     "signOut": "Αποσύνδεση",
     "collapseSidebar": "Σύμπτυξη",
+    "collapseSidebarHint": "Σύμπτυξη πλαϊνού μενού",
     "expandSidebar": "Ανάπτυξη πλαϊνού μενού",
     "searchLabel": "Αναζήτηση",
     "soon": "Σύντομα",

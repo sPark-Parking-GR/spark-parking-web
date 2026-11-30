@@ -16,6 +16,7 @@ import { BottomTabBar } from './BottomTabBar'
 import { MenuButton } from './NavDrawerControls'
 import { ShellFrame } from './ShellFrame'
 import { Sidebar } from './Sidebar'
+import { TooltipLayer } from './TooltipLayer'
 import { navForOperator, tabItemsFor } from '@/lib/nav'
 
 const account = {
@@ -40,16 +41,17 @@ function setViewport(width: number) {
   }) as typeof window.matchMedia
 }
 
-function renderShell() {
+function renderShell(initialCollapsed = false) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <ShellFrame>
+      <ShellFrame initialCollapsed={initialCollapsed}>
         <Sidebar items={items} account={account} isPlatform={false} />
         <div data-shell-main>
           <MenuButton />
           <div className="dashboard-scroll" />
           <BottomTabBar items={tabItemsFor(items)} />
         </div>
+        <TooltipLayer />
       </ShellFrame>
     </NextIntlClientProvider>,
   )
@@ -59,7 +61,11 @@ function renderShell() {
 const shellEl = () => document.querySelector('.dashboard-shell')
 const sidebarEl = () => document.getElementById('app-sidebar') as HTMLElement
 
-beforeEach(() => window.localStorage.clear())
+const clearSidebarCookie = () => {
+  document.cookie = 'spark-sb=; path=/; max-age=0'
+}
+
+beforeEach(clearSidebarCookie)
 afterEach(cleanup)
 
 describe('docked sidebar', () => {
@@ -82,7 +88,7 @@ describe('docked sidebar', () => {
       'aria-expanded',
       'false',
     )
-    expect(window.localStorage.getItem('spark-sb')).toBe('rail')
+    expect(document.cookie).toContain('spark-sb=rail')
     expect(within(nav).getByRole('link', { name: 'Bookings' })).toHaveAttribute(
       'data-tooltip',
       'Bookings',
@@ -94,10 +100,35 @@ describe('docked sidebar', () => {
   })
 
   it('expands again and persists that too', async () => {
-    window.localStorage.setItem('spark-sb', 'rail')
-    const user = renderShell()
+    const user = renderShell(true)
     await user.click(await screen.findByRole('button', { name: 'Expand sidebar' }))
-    expect(window.localStorage.getItem('spark-sb')).toBe('full')
+    expect(document.cookie).toContain('spark-sb=full')
+  })
+
+  it('renders the rail straight away when the server read it from the cookie', () => {
+    renderShell(true)
+    expect(shellEl()).toHaveAttribute('data-collapsed', 'true')
+  })
+
+  it('swaps the toggle tooltip with the state and hides it once pressed', async () => {
+    const user = renderShell()
+    const tip = () => document.querySelector('.tooltip-pop')!
+    const toggle = screen.getByRole('button', { name: 'Collapse' })
+    expect(toggle).toHaveAttribute('data-tooltip', 'Collapse sidebar')
+
+    await user.hover(toggle)
+    expect(tip()).toHaveAttribute('data-show', 'true')
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('data-tooltip', 'Expand sidebar')
+    expect(tip()).toHaveAttribute('data-show', 'false')
+    fireEvent.mouseOver(toggle.querySelector('svg')!)
+    expect(tip()).toHaveAttribute('data-show', 'false')
+
+    await user.unhover(toggle)
+    await user.hover(toggle)
+    expect(tip()).toHaveAttribute('data-show', 'true')
+    expect(tip()).toHaveTextContent('Expand sidebar')
   })
 })
 

@@ -13,11 +13,11 @@ import {
 import type { ReactNode, TouchEvent } from 'react'
 import { usePathname } from 'next/navigation'
 import { useDashboardLoading } from '@/components/DashboardLoading'
+import { SIDEBAR_COOKIE, SIDEBAR_RAIL } from '@/lib/shell-prefs'
 
 export type ShellMode = 'wide' | 'mid' | 'narrow'
 
 export const SIDEBAR_ID = 'app-sidebar'
-export const SIDEBAR_STORAGE_KEY = 'spark-sb'
 
 const WIDE_QUERY = '(min-width: 1100px)'
 const NARROW_QUERY = '(max-width: 699px)'
@@ -60,37 +60,35 @@ function useShellMode(): ShellMode {
   return useSyncExternalStore(subscribeMode, readMode, () => 'wide')
 }
 
-function readCollapsed(): boolean {
-  try {
-    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'rail'
-  } catch {
-    return false
-  }
+// On the client the cookie is the truth: a layout payload replayed from the router cache can
+// carry a choice made since. On first load it matches what the server read.
+function readCollapsed(fallback: boolean): boolean {
+  if (typeof document === 'undefined') return fallback
+  const match = document.cookie.match(new RegExp(`(?:^|; )${SIDEBAR_COOKIE}=([^;]*)`))
+  return match ? match[1] === SIDEBAR_RAIL : fallback
 }
 
 function writeCollapsed(collapsed: boolean): void {
-  try {
-    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? 'rail' : 'full')
-  } catch {
-    // nothing to remember it with
-  }
+  const value = collapsed ? SIDEBAR_RAIL : 'full'
+  document.cookie = `${SIDEBAR_COOKIE}=${value}; path=/; max-age=31536000; samesite=lax`
 }
 
-export function ShellFrame({ children }: { children: ReactNode }) {
+interface ShellFrameProps {
+  initialCollapsed: boolean
+  children: ReactNode
+}
+
+export function ShellFrame({ initialCollapsed, children }: ShellFrameProps) {
   const pathname = usePathname()
   const mode = useShellMode()
   const { loading } = useDashboardLoading()
   // Keyed to the path it was opened on, so navigating closes the overlay without an effect.
   const [openPath, setOpenPath] = useState<string | null>(null)
-  const [collapsed, setCollapsed] = useState(false)
+  const [collapsed, setCollapsed] = useState(() => readCollapsed(initialCollapsed))
   const open = openPath === pathname && mode !== 'wide'
   const frameRef = useRef<HTMLDivElement>(null)
   const openerRef = useRef<HTMLElement | null>(null)
   const swipeStartX = useRef<number | null>(null)
-
-  useEffect(() => {
-    setCollapsed(readCollapsed())
-  }, [])
 
   const close = useCallback(() => setOpenPath(null), [])
   const openMenu = useCallback(
