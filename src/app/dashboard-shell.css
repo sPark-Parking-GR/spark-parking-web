@@ -896,12 +896,55 @@
 
 /* ===== Motion (elements marked data-keep-motion, such as the refresh spinner, are exempt) ===== */
 
+/* ===== Arrival from sign-in =====
+   Only after an auth exit (PageTransitionReveal sets data-arriving); the cover lifts fast so
+   this, the skeletons and the content's own rise are what the person sees. */
+@keyframes ds-arrive-side {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+@keyframes ds-arrive-down {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes ds-arrive-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (min-width: 700px) {
+  .dashboard-shell[data-arriving='true'] .ds-sidebar {
+    animation: ds-arrive-side 560ms var(--ds-ease) both;
+  }
+}
+
+.dashboard-shell[data-arriving='true'] .ds-header {
+  animation: ds-arrive-down 520ms var(--ds-ease) 80ms both;
+}
+
+.dashboard-shell[data-arriving='true'] .ds-tabbar {
+  animation: ds-arrive-up 520ms var(--ds-ease) 80ms both;
+}
+
+.dashboard-shell[data-arriving='true'] .dashboard-content {
+  animation: ds-arrive-up 620ms var(--ds-ease) 160ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dashboard-shell *:not([data-keep-motion], [data-keep-motion] *),
   .dashboard-shell *:not([data-keep-motion], [data-keep-motion] *)::before,
   .dashboard-shell *:not([data-keep-motion], [data-keep-motion] *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
   }

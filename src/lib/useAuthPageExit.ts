@@ -32,6 +32,9 @@ export function useAuthPageExit() {
     (redirectTo: string) => {
       setIsExiting(true)
       cover()
+      // The session cookie is already set, so the next page's layout and loading skeleton can be
+      // fetched while the exit plays instead of after it (production only; dev never prefetches).
+      router.prefetch(redirectTo)
       exitTimer.current = setTimeout(() => {
         router.push(redirectTo)
       }, AUTH_EXIT_DURATION_MS)
