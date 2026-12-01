@@ -28,9 +28,9 @@ export function AuditFilters(): ReactElement {
   )
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.actionAria')}
         value={searchParams.get('action') ?? ''}
         onChange={(e) => setParam('action', e.target.value)}
@@ -42,7 +42,7 @@ export function AuditFilters(): ReactElement {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

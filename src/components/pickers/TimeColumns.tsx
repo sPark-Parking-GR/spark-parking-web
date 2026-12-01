@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useTranslations } from 'next-intl'
 
 interface Props {
   hour: number
@@ -16,6 +17,7 @@ function pad(n: number): string {
 }
 
 export function TimeColumns({ hour, minute, onChange }: Props) {
+  const t = useTranslations('portal.picker')
   const hourCol = useRef<HTMLDivElement>(null)
   const minuteCol = useRef<HTMLDivElement>(null)
   const hourActive = useRef<HTMLButtonElement>(null)
@@ -31,27 +33,29 @@ export function TimeColumns({ hour, minute, onChange }: Props) {
   }, [])
 
   return (
-    <div className="timecols">
-      <div className="timecol" ref={hourCol} role="listbox" aria-label="Hour">
+    <div className="pt-timecols">
+      <div className="pt-timecol" ref={hourCol} role="group" aria-label={t('hour')}>
         {HOURS.map((h) => (
           <button
             key={h}
             type="button"
             ref={h === hour ? hourActive : undefined}
-            className={`timecol__opt${h === hour ? ' timecol__opt--active' : ''}`}
+            className="pt-timecol__opt"
+            aria-pressed={h === hour}
             onClick={() => onChange(h, minute)}
           >
             {pad(h)}
           </button>
         ))}
       </div>
-      <div className="timecol" ref={minuteCol} role="listbox" aria-label="Minute">
+      <div className="pt-timecol" ref={minuteCol} role="group" aria-label={t('minute')}>
         {MINUTES.map((m) => (
           <button
             key={m}
             type="button"
             ref={m === minute ? minuteActive : undefined}
-            className={`timecol__opt${m === minute ? ' timecol__opt--active' : ''}`}
+            className="pt-timecol__opt"
+            aria-pressed={m === minute}
             onClick={() => onChange(hour, m)}
           >
             {pad(m)}

@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Notice } from './portal/Notice'
+import { TextareaField } from './portal/TextareaField'
 import { rejectUserDemotionAction } from '@/lib/identity-actions'
 
 interface Props {
@@ -18,6 +20,7 @@ export function RejectUserDemotionButton({ approvalId, userId, email }: Props) {
   const tUsers = useTranslations('adminUsers')
   const tCommon = useTranslations('adminLifecycle')
   const router = useRouter()
+  const reasonId = useId()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -40,37 +43,41 @@ export function RejectUserDemotionButton({ approvalId, userId, email }: Props) {
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="pt-btn pt-btn--sm pt-btn--danger-soft"
+        onClick={() => setOpen(true)}
+      >
         {t('trigger')}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle')}>
-        <p className="modal__text">{t('body', { email })}</p>
+        <p className="pt-modal__text">{t('body', { email })}</p>
 
-        <div className="field">
-          <span className="field__label">{t('reasonLabel')}</span>
-          <textarea
-            className="input input--textarea"
+        <div className="pt-stack">
+          <TextareaField
+            id={reasonId}
+            label={t('reasonLabel')}
+            required
             value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            onChange={setReason}
             placeholder={tCommon('reasonPlaceholder')}
             disabled={pending}
+            invalid={reasonInvalid}
+            invalidMessage={tCommon('validation.reasonRequired')}
           />
-          {reasonInvalid ? (
-            <span className="field__error">{tCommon('validation.reasonRequired')}</span>
+
+          {error ? (
+            <Notice tone="bad" role="alert">
+              {error}
+            </Notice>
           ) : null}
         </div>
 
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="modal__footer">
+        <div className="pt-modal__foot">
           <button
             type="button"
-            className="btn btn--secondary"
+            className="pt-btn"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
@@ -78,8 +85,9 @@ export function RejectUserDemotionButton({ approvalId, userId, email }: Props) {
           </button>
           <button
             type="button"
-            className="btn btn--danger-solid"
+            className="pt-btn pt-btn--danger"
             disabled={pending || reasonInvalid}
+            aria-busy={pending}
             onClick={submit}
           >
             {pending ? (

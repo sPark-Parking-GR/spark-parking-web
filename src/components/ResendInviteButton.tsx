@@ -1,11 +1,11 @@
 'use client'
 
-import { useActionState } from 'react'
-import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
-import { Spinner } from './Spinner'
 import { resendInviteAction } from '@/lib/invite-actions'
 import type { ResendInviteResult } from '@/lib/invite-actions'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
 
 interface Props {
   id: string
@@ -13,44 +13,36 @@ interface Props {
 
 const INITIAL_STATE: ResendInviteResult = { ok: true, delivered: true }
 
-function TriggerButton() {
-  const t = useTranslations('onboarding')
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" className="btn btn--sm btn--secondary" disabled={pending}>
-      {pending ? (
-        <>
-          <Spinner size={14} />
-          {t('resend.sending')}
-        </>
-      ) : (
-        t('resend.trigger')
-      )}
-    </button>
-  )
-}
-
 export function ResendInviteButton({ id }: Props) {
   const t = useTranslations('onboarding')
-  const [state, formAction] = useActionState(resendInviteAction, INITIAL_STATE)
 
-  // Resending mints a new token and destroys the old one, so a failed delivery here has
-  // to be said out loud: the previous link is already dead either way.
-  const message = !state.ok
-    ? (state.detail ?? t(state.errorKey))
-    : state.delivered
-      ? null
-      : t('resend.notDelivered')
+  const resend = useConfirmAction({
+    successMessage: t('resend.done'),
+    run: async (): Promise<ConfirmOutcome> => {
+      const formData = new FormData()
+      formData.set('id', id)
+      const result = await resendInviteAction(INITIAL_STATE, formData)
+      if (!result.ok) return { ok: false, error: result.detail ?? t(result.errorKey) }
+      // Resending mints a new token and destroys the old one, so a failed delivery
+      // has to be said out loud: the previous link is already dead either way.
+      return result.delivered ? { ok: true } : { ok: true, warning: t('resend.notDelivered') }
+    },
+  })
 
   return (
-    <form action={formAction} className="invite-resend">
-      <input type="hidden" name="id" value={id} />
-      <TriggerButton />
-      {message ? (
-        <span className="invite-resend__message" role="alert">
-          {message}
-        </span>
-      ) : null}
-    </form>
+    <>
+      <button type="button" className="pt-btn pt-btn--sm" onClick={resend.openDialog}>
+        {t('resend.trigger')}
+      </button>
+
+      <ConfirmDialog
+        {...resend.dialogProps}
+        title={t('resend.modalTitle')}
+        text={t('resend.modalText')}
+        cancelLabel={t('actions.cancel')}
+        confirmLabel={t('resend.confirm')}
+        pendingLabel={t('resend.sending')}
+      />
+    </>
   )
 }

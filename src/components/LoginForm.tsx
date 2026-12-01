@@ -246,7 +246,7 @@ export function LoginForm({
     }
   }
 
-  const itemClass = (extra: string) => `${extra}${staggered ? ' auth-form__item' : ''}`.trim()
+  const itemClass = (extra: string) => `${extra}${staggered ? ' pt-auth__item' : ''}`.trim()
 
   const submitDisabled = isPending || cooldown > 0 || succeeded
 
@@ -258,35 +258,38 @@ export function LoginForm({
       // in the URL (history, logs, Referer); a POST keeps it in the body.
       method={step === 'password' ? undefined : 'post'}
       onSubmit={handleSubmit}
-      className="auth-form"
+      className="pt-auth__form"
       noValidate
     >
       {from ? <input type="hidden" name="from" value={from} /> : null}
 
       {step === 'email' ? (
-        <div key="email" className={staggered ? 'auth-step' : `auth-step auth-step--${direction}`}>
+        <div
+          key="email"
+          className={staggered ? 'pt-auth__step' : `pt-auth__step pt-auth__step--${direction}`}
+        >
           {recents.length > 0 ? (
-            <section className="auth-recents" aria-labelledby={`${uid}-recents`}>
-              <h2 id={`${uid}-recents`} className="auth-recents__title">
+            <section className="pt-auth__recents" aria-labelledby={`${uid}-recents`}>
+              <h2 id={`${uid}-recents`} className="pt-auth__recents-title">
                 {t('recentTitle')}
               </h2>
-              <ul className="auth-recents__list">
+              <ul className="pt-auth__recents-list">
                 {recents.map((recent) => (
-                  <li key={recent.email} className="auth-recents__item">
+                  <li key={recent.email} className="pt-auth__recent">
                     <button
                       type="button"
-                      className="auth-recents__pick"
+                      className="pt-auth__pick"
                       onClick={() => handleChooseRecent(recent.email)}
                     >
-                      <span className="auth-identity__avatar" aria-hidden="true">
+                      <span className="pt-auth__avatar" aria-hidden="true">
                         {recent.email.charAt(0).toUpperCase()}
                       </span>
-                      <span className="auth-identity__email">{recent.email}</span>
+                      <span className="pt-auth__email">{recent.email}</span>
                       <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
                     </button>
                     <button
                       type="button"
-                      className="auth-recents__remove"
+                      className="pt-auth__forget"
                       onClick={() => handleForgetRecent(recent.email)}
                       aria-label={t('recentRemove', { email: recent.email })}
                     >
@@ -297,7 +300,7 @@ export function LoginForm({
               </ul>
             </section>
           ) : null}
-          <div className={itemClass('field')} style={stagger(0)}>
+          <div className={itemClass('pt-fwrap')} style={stagger(0)}>
             <FloatingInput
               ref={emailRef}
               id={`${uid}-email`}
@@ -329,27 +332,27 @@ export function LoginForm({
 
           <button
             type="submit"
-            className={itemClass('btn btn--primary btn--block auth-submit')}
+            className={itemClass('pt-btn pt-btn--pri pt-btn--lg pt-btn--block')}
             style={stagger(1)}
           >
             {t('continue')}
             <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
           </button>
 
-          <p className={itemClass('auth-card__forgot')} style={stagger(2)}>
+          <p className={itemClass('pt-auth__links')} style={stagger(2)}>
             {t('newOperator')} <Link href="/register">{t('registerLink')}</Link>
           </p>
         </div>
       ) : (
-        <div key="password" className={`auth-step auth-step--${direction}`}>
-          <div className="auth-identity">
-            <span className="auth-identity__avatar" aria-hidden="true">
+        <div key="password" className={`pt-auth__step pt-auth__step--${direction}`}>
+          <div className="pt-auth__who">
+            <span className="pt-auth__avatar" aria-hidden="true">
               {email.charAt(0).toUpperCase()}
             </span>
-            <span className="auth-identity__email">{email}</span>
+            <span className="pt-auth__email">{email}</span>
             <button
               type="button"
-              className="auth-identity__change"
+              className="pt-auth__who-change"
               onClick={handleChangeEmail}
               disabled={isPending}
             >
@@ -367,7 +370,7 @@ export function LoginForm({
             readOnly
             tabIndex={-1}
             aria-hidden="true"
-            className="auth-sr-only"
+            className="pt-sr"
           />
 
           {banner ? (
@@ -400,7 +403,7 @@ export function LoginForm({
               {banner.kind === 'signInFailed' ? (
                 <button
                   type="button"
-                  className="auth-alert__retry"
+                  className="pt-note__action pt-note__action--neutral"
                   onClick={() => formRef.current?.requestSubmit()}
                   disabled={isPending}
                 >
@@ -425,7 +428,7 @@ export function LoginForm({
             describedBy={passwordAtFault && banner ? alertId : undefined}
           />
 
-          <label className="auth-remember">
+          <label className="pt-check pt-check--sm pt-auth__remember">
             <input
               type="checkbox"
               name="remember"
@@ -438,7 +441,7 @@ export function LoginForm({
 
           <button
             type="submit"
-            className={`btn btn--primary btn--block auth-submit${succeeded ? ' auth-submit--done' : ''}`}
+            className={`pt-btn pt-btn--pri pt-btn--lg pt-btn--block${succeeded ? ' pt-btn--ok' : ''}`}
             disabled={submitDisabled}
             aria-busy={isPending && !succeeded}
           >
@@ -457,12 +460,12 @@ export function LoginForm({
           </button>
 
           {slow ? (
-            <p className="auth-field-hint auth-field-hint--center" role="status">
+            <p className="pt-msg pt-msg--muted pt-msg--center" role="status">
               {t('takingLonger')}
             </p>
           ) : null}
 
-          <p className="auth-card__forgot">
+          <p className="pt-auth__links">
             <Link href="/forgot-password" onClick={() => stashAuthEmail(email)}>
               {t('forgot')}
             </Link>

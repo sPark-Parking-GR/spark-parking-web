@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { monthLabel, sameDay } from '@/lib/datetime'
-
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']
+import { useLocale, useTranslations } from 'next-intl'
+import { intlLocale } from '@/lib/dashboard-format'
+import { sameDay } from '@/lib/datetime'
 
 interface Props {
   value: Date | null
@@ -16,6 +16,8 @@ function startOfMonth(date: Date): Date {
 }
 
 export function Calendar({ value, onSelect }: Props) {
+  const t = useTranslations('portal.picker')
+  const locale = intlLocale(useLocale())
   const today = new Date()
   const [view, setView] = useState(() => startOfMonth(value ?? today))
 
@@ -30,55 +32,68 @@ export function Calendar({ value, onSelect }: Props) {
     return d
   })
 
+  const weekdayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const weekdays = days.slice(0, 7).map((d) => weekdayFmt.format(d))
+  const dayLabelFmt = new Intl.DateTimeFormat(locale, { dateStyle: 'full' })
+  const monthFmt = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
+
   function shift(delta: number) {
     setView(new Date(view.getFullYear(), view.getMonth() + delta, 1))
   }
 
   return (
-    <div className="calendar">
-      <div className="calendar__head">
+    <div className="pt-cal">
+      <div className="pt-cal__head">
         <button
           type="button"
-          className="calendar__nav"
+          className="pt-ibtn pt-ibtn--sm"
           onClick={() => shift(-1)}
-          aria-label="Previous month"
+          aria-label={t('previousMonth')}
         >
           <ChevronLeft size={16} strokeWidth={2.25} aria-hidden="true" />
         </button>
-        <span className="calendar__title">{monthLabel(view)}</span>
+        <span className="pt-cal__title" aria-live="polite">
+          {monthFmt.format(view)}
+        </span>
         <button
           type="button"
-          className="calendar__nav"
+          className="pt-ibtn pt-ibtn--sm"
           onClick={() => shift(1)}
-          aria-label="Next month"
+          aria-label={t('nextMonth')}
         >
           <ChevronRight size={16} strokeWidth={2.25} aria-hidden="true" />
         </button>
       </div>
 
-      <div className="calendar__grid calendar__grid--head">
-        {WEEKDAYS.map((w) => (
-          <span key={w} className="calendar__weekday">
+      <div className="pt-cal__grid" aria-hidden="true">
+        {weekdays.map((w) => (
+          <span key={w} className="pt-cal__dow">
             {w}
           </span>
         ))}
       </div>
 
-      <div className="calendar__grid">
-        {days.map((d, i) => {
+      <div className="pt-cal__grid">
+        {days.map((d) => {
           const muted = d.getMonth() !== view.getMonth()
-          const selected = value ? sameDay(d, value) : false
           const isToday = sameDay(d, today)
           const cls = [
-            'calendar__day',
-            muted ? 'calendar__day--muted' : '',
-            isToday ? 'calendar__day--today' : '',
-            selected ? 'calendar__day--selected' : '',
+            'pt-cal__day',
+            muted ? 'pt-cal__day--muted' : '',
+            isToday ? 'pt-cal__day--today' : '',
           ]
             .filter(Boolean)
             .join(' ')
           return (
-            <button key={i} type="button" className={cls} onClick={() => onSelect(d)}>
+            <button
+              key={d.getTime()}
+              type="button"
+              className={cls}
+              aria-pressed={value ? sameDay(d, value) : false}
+              aria-current={isToday ? 'date' : undefined}
+              aria-label={dayLabelFmt.format(d)}
+              onClick={() => onSelect(d)}
+            >
               {d.getDate()}
             </button>
           )

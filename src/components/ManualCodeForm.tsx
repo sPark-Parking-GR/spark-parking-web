@@ -1,8 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
+import { Spinner } from './Spinner'
+import { Field, describedBy } from './portal/Field'
 import { isValidAccessCode, normalizeAccessCode } from '@/lib/access-code'
 
 interface Props {
@@ -12,8 +14,10 @@ interface Props {
 
 export function ManualCodeForm({ pending, onSubmit }: Props) {
   const t = useTranslations('scan.manual')
+  const id = useId()
   const [value, setValue] = useState('')
   const [invalid, setInvalid] = useState(false)
+  const error = invalid ? t('invalidFormat') : undefined
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -27,11 +31,11 @@ export function ManualCodeForm({ pending, onSubmit }: Props) {
   }
 
   return (
-    <form className="scanner__manual" onSubmit={handleSubmit} noValidate>
-      <label className="field">
-        <span className="field__label">{t('label')}</span>
+    <form className="pt-form" onSubmit={handleSubmit} noValidate>
+      <Field id={id} label={t('label')} error={error}>
         <input
-          className={`input scanner__manual-input${invalid ? ' input--error' : ''}`}
+          id={id}
+          className="pt-input pt-mono"
           value={value}
           onChange={(e) => {
             setValue(e.target.value)
@@ -42,15 +46,24 @@ export function ManualCodeForm({ pending, onSubmit }: Props) {
           autoCapitalize="characters"
           spellCheck={false}
           disabled={pending}
+          aria-invalid={invalid ? true : undefined}
+          aria-describedby={describedBy(id, { error })}
         />
-        {invalid ? <span className="field__error">{t('invalidFormat')}</span> : null}
-      </label>
+      </Field>
       <button
         type="submit"
-        className="btn btn--primary btn--block scanner__manual-submit"
+        className="pt-btn pt-btn--pri pt-btn--block"
         disabled={pending || value.trim().length === 0}
+        aria-busy={pending ? true : undefined}
       >
-        {pending ? t('submitting') : t('submit')}
+        {pending ? (
+          <>
+            <Spinner size={15} />
+            {t('submitting')}
+          </>
+        ) : (
+          t('submit')
+        )}
       </button>
     </form>
   )

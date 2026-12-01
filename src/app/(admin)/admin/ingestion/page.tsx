@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { hasPlatformPermission } from '@spark/types'
 import { IngestionPanel } from '@/components/IngestionPanel'
 import { PageHeader } from '@/components/PageHeader'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
 import { getIngestionStatus } from '@/lib/ingestion-api'
@@ -24,15 +25,13 @@ export default async function IngestionPage() {
   }
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
       {status ? (
         <IngestionPanel status={status} />
       ) : (
-        <p className="form-banner form-banner--error" role="alert">
-          {t('loadError')}
-        </p>
+        <ErrorState variant="card" message={t('loadError')} />
       )}
-    </>
+    </div>
   )
 }

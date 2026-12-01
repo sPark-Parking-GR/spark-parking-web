@@ -36,7 +36,7 @@ export function RegisterShell({
       isExiting={isExiting}
     >
       {!enabled ? (
-        <p className="auth-card__forgot">
+        <p className="pt-auth__links">
           <Link href="/login">{t('goToLogin')}</Link>
         </p>
       ) : versions ? (

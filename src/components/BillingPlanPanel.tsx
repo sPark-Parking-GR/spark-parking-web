@@ -1,9 +1,14 @@
-import { getTranslations } from 'next-intl/server'
-import { AlertTriangle, Info } from 'lucide-react'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
+import { useTranslations } from 'next-intl'
+import { Check, Clock, Gauge, Gem, Sparkles, X } from 'lucide-react'
+import { Card, CardHead } from '@/components/portal/Card'
+import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
+import { Notice } from '@/components/portal/Notice'
+import { StatusPill } from '@/components/portal/StatusPill'
+import type { Tone } from '@/components/portal/tone'
 import { FEATURE_LABEL_KEY, STATUS_LABEL_KEY, bpsToPercentInput } from '@/lib/operator-plan-schema'
-import { formatDateDisplay } from '@/lib/datetime'
+import { parseDateOnly } from '@/lib/datetime'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
+import type { DashboardFormatters } from '@/lib/dashboard-format'
 import type { QuotaKey } from '@/lib/operator-plan-schema'
 import type { MyOperatorSubscription } from '@/lib/operator-subscription-api'
 import type { OperatorUsage, SubscriptionStatus } from '@spark/types'
@@ -18,17 +23,18 @@ const USAGE_ROWS: { quota: QuotaKey; usage: keyof OperatorUsage }[] = [
   { quota: 'maxStaffSeats', usage: 'staffSeats' },
 ]
 
-const STATUS_VARIANT: Record<SubscriptionStatus, BadgeVariant> = {
-  TRIALING: 'warn',
-  ACTIVE: 'ok',
-  PAST_DUE: 'bad',
-  CANCELLED: 'neutral',
+const STATUS_PILL: Record<SubscriptionStatus, { tone: Tone; icon: typeof Check }> = {
+  TRIALING: { tone: 'warn', icon: Clock },
+  ACTIVE: { tone: 'good', icon: Check },
+  PAST_DUE: { tone: 'bad', icon: X },
+  CANCELLED: { tone: 'neutral', icon: Check },
 }
 
 // The wire value is an instant, but a billing period is a calendar range — taking the date
 // half keeps it off the day boundary that a local-time reparse of the instant would cross.
-function periodDate(iso: string): string {
-  return formatDateDisplay(iso.slice(0, 10))
+function periodDate(iso: string, format: DashboardFormatters): string {
+  const date = parseDateOnly(iso.slice(0, 10))
+  return date ? format.dateTime(date, { day: 'numeric', month: 'short', year: 'numeric' }) : ''
 }
 
 type UsagePressure = 'ok' | 'near' | 'full'
@@ -46,8 +52,9 @@ function pressureOf(current: number, limit: number | null): UsagePressure {
   return current * 100 >= limit * 80 ? 'near' : 'ok'
 }
 
-export async function BillingPlanPanel({ subscription }: Props) {
-  const t = await getTranslations('billing')
+export function BillingPlanPanel({ subscription }: Props) {
+  const t = useTranslations('billing')
+  const format = useDashboardFormatters()
 
   const usageRows = USAGE_ROWS.map((row) => {
     const limit = subscription.entitlements[row.quota]
@@ -59,126 +66,138 @@ export async function BillingPlanPanel({ subscription }: Props) {
   const { currentPeriodStart: start, currentPeriodEnd: end } = subscription
   const period =
     start && end
-      ? t('current.periodValue', { start: periodDate(start), end: periodDate(end) })
+      ? t('current.periodValue', { start: periodDate(start, format), end: periodDate(end, format) })
       : t('current.noPeriod')
 
+  const status = subscription.status ? STATUS_PILL[subscription.status] : null
+  const StatusIcon = status?.icon
+
   return (
-    <div className="panel-card panel-card--wide">
-      <div className="panel-card__header">
-        <div>
-          <h2 className="panel-card__title">{t('current.heading')}</h2>
-          <p className="panel-card__subtitle text-secondary">{t('current.subtitle')}</p>
-        </div>
-      </div>
-      <div className="panel-card__body panel-card__body--stack">
-        {subscription.source === 'exempt' ? (
-          <p className="form-banner form-banner--info" role="note">
-            <Info size={18} strokeWidth={2} aria-hidden="true" />
-            {t('current.exempt')}
-          </p>
-        ) : null}
-
-        <div className="operator-detail-grid">
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('current.plan')}</span>
-            <span className="operator-detail-grid__value">
-              {subscription.planName ?? t('current.noPlan')}
+    <div className="pt-split">
+      <div className="pt-sticky">
+        <aside className="pt-card pt-idc pt-rise" aria-label={t('current.heading')}>
+          <div className="pt-idc__cover" aria-hidden="true" />
+          <div className="pt-idc__in">
+            <span className="pt-avatar" aria-hidden="true">
+              <Gem size={34} strokeWidth={1.8} />
             </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('current.status')}</span>
-            <span className="operator-detail-grid__value">
-              {subscription.status ? (
-                <Badge variant={STATUS_VARIANT[subscription.status]}>
+            <div className="pt-idc__text">
+              <b>{subscription.planName ?? t('current.noPlan')}</b>
+              <small>{t('current.subtitle')}</small>
+              {status && StatusIcon && subscription.status ? (
+                <StatusPill tone={status.tone} icon={<StatusIcon size={13} strokeWidth={2.4} />}>
                   {t(`current.statusOptions.${STATUS_LABEL_KEY[subscription.status]}`)}
-                </Badge>
+                </StatusPill>
               ) : (
-                <Badge variant="neutral">{t('current.noStatus')}</Badge>
+                <StatusPill tone="neutral">{t('current.noStatus')}</StatusPill>
               )}
-            </span>
+            </div>
           </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('current.period')}</span>
-            <span className="operator-detail-grid__value">{period}</span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('current.commission')}</span>
-            <span className="operator-detail-grid__value">
-              {t('current.commissionValue', {
-                percent: bpsToPercentInput(subscription.entitlements.commissionBps),
-              })}
-            </span>
-          </div>
-        </div>
+          <KeyValueGrid
+            items={[
+              { label: t('current.period'), value: period },
+              {
+                label: t('current.commission'),
+                value: t('current.commissionValue', {
+                  percent: bpsToPercentInput(subscription.entitlements.commissionBps),
+                }),
+              },
+            ]}
+          />
+        </aside>
+      </div>
 
+      <div className="pt-col">
+        {subscription.source === 'exempt' ? (
+          <Notice tone="info">{t('current.exempt')}</Notice>
+        ) : null}
         {subscription.trialEndsAt ? (
-          <p className="text-secondary">
-            {t('current.trialEnds', { date: periodDate(subscription.trialEndsAt) })}
-          </p>
+          <Notice tone="info">
+            {t('current.trialEnds', { date: periodDate(subscription.trialEndsAt, format) })}
+          </Notice>
         ) : null}
         {subscription.cancelAtPeriodEnd && end ? (
-          <p className="form-banner form-banner--warning" role="note">
-            {t('current.cancelling', { date: periodDate(end) })}
-          </p>
+          <Notice tone="warn">{t('current.cancelling', { date: periodDate(end, format) })}</Notice>
         ) : null}
-
         {pressured.length > 0 ? (
-          <p className="form-banner form-banner--warning" role="note">
-            <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
+          <Notice tone="warn">
             {t(
               pressured.some((row) => row.pressure === 'full')
                 ? 'usage.atLimit'
                 : 'usage.nearLimit',
-              {
-                resources: pressured.map((row) => t(`usage.${row.quota}`)).join(', '),
-              },
+              { resources: pressured.map((row) => t(`usage.${row.quota}`)).join(', ') },
             )}
-          </p>
+          </Notice>
         ) : null}
 
-        <div className="table-wrapper">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('usage.resource')}</th>
-                <th>{t('usage.column')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {usageRows.map((row) => (
-                <tr key={row.quota}>
-                  <td>{t(`usage.${row.quota}`)}</td>
-                  <td>
-                    {t('usage.value', {
-                      current: row.current,
-                      limit: row.limit === null ? t('usage.unlimitedShort') : String(row.limit),
-                    })}
-                    {row.pressure === 'ok' ? null : (
-                      <Badge variant={row.pressure === 'full' ? 'bad' : 'warn'}>
-                        {t(row.pressure === 'full' ? 'usage.atLimitBadge' : 'usage.nearLimitBadge')}
-                      </Badge>
-                    )}
-                  </td>
+        <Card index={1} labelledBy="billing-usage">
+          <CardHead
+            flat
+            titleId="billing-usage"
+            icon={<Gauge size={20} strokeWidth={1.8} />}
+            tone="cyan"
+            title={t('usage.heading')}
+          />
+          <div className="pt-tblwrap">
+            <table className="pt-tbl">
+              <thead>
+                <tr>
+                  <th scope="col">{t('usage.resource')}</th>
+                  <th scope="col" className="pt-r">
+                    {t('usage.column')}
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {usageRows.map((row) => (
+                  <tr key={row.quota}>
+                    <td>{t(`usage.${row.quota}`)}</td>
+                    <td className="pt-r pt-num">
+                      {t('usage.value', {
+                        current: row.current,
+                        limit: row.limit === null ? t('usage.unlimitedShort') : String(row.limit),
+                      })}{' '}
+                      {row.pressure === 'ok' ? null : (
+                        <StatusPill tone={row.pressure === 'full' ? 'bad' : 'warn'} size="sm">
+                          {t(
+                            row.pressure === 'full' ? 'usage.atLimitBadge' : 'usage.nearLimitBadge',
+                          )}
+                        </StatusPill>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
-        <div>
-          <h3 className="h-heading">{t('features.heading')}</h3>
-          {subscription.entitlements.features.length === 0 ? (
-            <p className="text-secondary">{t('features.none')}</p>
-          ) : (
-            <span className="badge-stack">
-              {subscription.entitlements.features.map((feature) => (
-                <Badge key={feature} variant="ok">
-                  {t(`features.names.${FEATURE_LABEL_KEY[feature]}`)}
-                </Badge>
-              ))}
-            </span>
-          )}
-        </div>
+        <Card index={2} labelledBy="billing-features">
+          <CardHead
+            flat
+            titleId="billing-features"
+            icon={<Sparkles size={20} strokeWidth={1.8} />}
+            tone="violet"
+            title={t('features.heading')}
+          />
+          <div className="pt-cbody">
+            {subscription.entitlements.features.length === 0 ? (
+              <p className="pt-muted">{t('features.none')}</p>
+            ) : (
+              <div className="pt-cluster">
+                {subscription.entitlements.features.map((feature) => (
+                  <StatusPill
+                    key={feature}
+                    tone="good"
+                    icon={<Check size={13} strokeWidth={2.4} />}
+                  >
+                    {t(`features.names.${FEATURE_LABEL_KEY[feature]}`)}
+                  </StatusPill>
+                ))}
+              </div>
+            )}
+          </div>
+        </Card>
       </div>
     </div>
   )

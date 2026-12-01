@@ -1,0 +1,49 @@
+/* ===== skeletons ===== */
+.pt-sk {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    var(--skel) 0%,
+    var(--skel) 35%,
+    var(--skel-hi) 50%,
+    var(--skel) 65%,
+    var(--skel) 100%
+  );
+  background-size: 300% 100%;
+  animation: pt-shimmer var(--dur-xlong) linear infinite;
+}
+
+.pt-sk--inline {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.pt-sk-stack {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+
+.pt-chead .pt-sk-stack {
+  width: auto;
+}
+
+.pt-idc__text.pt-sk-stack {
+  justify-items: center;
+}
+
+.pt-sk-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+
+.pt-sk-row + .pt-sk-row {
+  border-top: 1px solid var(--line);
+}
+
+.pt-sk-rows {
+  padding: 14px 22px 10px;
+}

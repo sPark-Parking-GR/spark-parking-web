@@ -1,11 +1,16 @@
-import { Skeleton, TableSkeleton } from '@/components/Skeleton'
+import { getTranslations } from 'next-intl/server'
+import { DetailSkeleton } from '@/components/portal/DetailSkeleton'
+import { PageLoading } from '@/components/portal/PageLoading'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('adminMobileUsers.detail')
+
   return (
-    <>
-      <Skeleton width={120} height={20} radius={8} />
-      <Skeleton width={320} height={36} radius={10} />
-      <TableSkeleton rows={4} columns={3} />
-    </>
+    <PageLoading
+      title={t('title')}
+      crumbs={[{ label: t('crumb'), href: '/admin/mobile-users' }, { label: t('title') }]}
+    >
+      <DetailSkeleton sections={4} facts={3} />
+    </PageLoading>
   )
 }

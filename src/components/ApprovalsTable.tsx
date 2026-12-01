@@ -1,6 +1,8 @@
 import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
 import { ApproveRequestButton } from './ApproveRequestButton'
 import { RejectRequestButton } from './RejectRequestButton'
+import { TableCard } from './portal/TableCard'
 import type { LifecycleApprovalRequest } from '@/lib/lifecycle-api'
 
 interface Props {
@@ -8,28 +10,29 @@ interface Props {
   currentUserId: string
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
 export async function ApprovalsTable({ items, currentUserId }: Props) {
   const t = await getTranslations('adminLifecycle')
+  const format = await getDashboardFormatters()
+  const date = (iso: string) =>
+    format.dateTime(new Date(iso), { dateStyle: 'medium', timeStyle: 'short' })
 
   return (
-    <div className="table-wrapper">
-      <table className="table">
+    <TableCard label={t('approvals.title')}>
+      <table className="pt-tbl pt-tbl--stack">
         <thead>
           <tr>
-            <th>{t('approvals.table.resource')}</th>
-            <th>{t('approvals.table.reason')}</th>
-            <th>{t('approvals.table.requestedBy')}</th>
-            <th>{t('approvals.table.requestedAt')}</th>
-            <th>{t('approvals.table.expiresAt')}</th>
-            <th>{t('approvals.table.actions')}</th>
+            <th scope="col">{t('approvals.table.resource')}</th>
+            <th scope="col">{t('approvals.table.reason')}</th>
+            <th scope="col">{t('approvals.table.requestedBy')}</th>
+            <th scope="col" className="pt-r">
+              {t('approvals.table.requestedAt')}
+            </th>
+            <th scope="col" className="pt-r">
+              {t('approvals.table.expiresAt')}
+            </th>
+            <th scope="col">
+              <span className="pt-sr">{t('approvals.table.actions')}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -38,15 +41,23 @@ export async function ApprovalsTable({ items, currentUserId }: Props) {
             const resourceLabel = `${t(`resourceType.${item.resourceType}`)} · ${item.resourceId.slice(0, 10)}`
             return (
               <tr key={item.id}>
-                <td className="table-facility mono table-code">{resourceLabel}</td>
-                <td className="text-secondary">{item.reason}</td>
-                <td className="text-secondary mono table-code">{item.requestedBy.slice(0, 10)}</td>
-                <td className="text-secondary">{dateFmt.format(new Date(item.createdAt))}</td>
-                <td className="text-secondary">{dateFmt.format(new Date(item.expiresAt))}</td>
-                <td>
-                  <div className="table-actions">
+                <td className="pt-ref pt-mono">{resourceLabel}</td>
+                <td data-label={t('approvals.table.reason')} className="pt-wrap pt-muted">
+                  {item.reason}
+                </td>
+                <td data-label={t('approvals.table.requestedBy')} className="pt-mono pt-muted">
+                  {item.requestedBy.slice(0, 10)}
+                </td>
+                <td data-label={t('approvals.table.requestedAt')} className="pt-r pt-muted">
+                  {date(item.createdAt)}
+                </td>
+                <td data-label={t('approvals.table.expiresAt')} className="pt-r pt-muted">
+                  {date(item.expiresAt)}
+                </td>
+                <td className="pt-c-actions">
+                  <div className="pt-cluster">
                     {isSelf ? (
-                      <span className="text-secondary">{t('approvals.selfRequestNote')}</span>
+                      <span className="pt-muted pt-small">{t('approvals.selfRequestNote')}</span>
                     ) : (
                       <ApproveRequestButton id={item.id} resourceLabel={resourceLabel} />
                     )}
@@ -58,6 +69,6 @@ export async function ApprovalsTable({ items, currentUserId }: Props) {
           })}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   )
 }

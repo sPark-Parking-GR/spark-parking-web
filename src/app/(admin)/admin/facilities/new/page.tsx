@@ -8,9 +8,15 @@ export default async function AdminNewFacilityPage() {
   const operators = await listOperatorsAction()
 
   return (
-    <>
-      <PageHeader title={t('actions.newFacility')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('actions.newFacility')}
+        crumbs={[
+          { label: t('list.title'), href: '/admin/facilities' },
+          { label: t('actions.newFacility') },
+        ]}
+      />
       <FacilityForm mode="create" isPlatformAdmin operators={operators} />
-    </>
+    </div>
   )
 }

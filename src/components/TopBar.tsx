@@ -1,4 +1,3 @@
-import { Search } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { ProfileLink } from '@/components/ProfileLink'
 import { MenuButton } from '@/components/NavDrawerControls'
@@ -6,6 +5,7 @@ import { TopBarTitle } from '@/components/TopBarTitle'
 import { SignOutButton } from '@/components/SignOutButton'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { CommandPalette } from '@/components/portal/CommandPalette'
 import type { NavItem } from '@/lib/nav'
 import type { ShellAccount } from '@/lib/shell-account'
 
@@ -28,21 +28,7 @@ export async function TopBar({ account, items, isPlatform }: TopBarProps) {
         <small>{subtitle}</small>
       </div>
       <div className="ds-spacer" />
-      <div className="ds-search" aria-disabled="true" data-tooltip={t('searchComingSoon')}>
-        <Search size={18} strokeWidth={1.8} aria-hidden="true" />
-        <span>{t('searchLabel')}</span>
-        <kbd>{t('soon')}</kbd>
-      </div>
-      <button
-        type="button"
-        className="ds-ibtn ds-search-btn"
-        aria-disabled="true"
-        aria-label={t('searchComingSoon')}
-        data-tooltip={t('searchComingSoon')}
-        data-tooltip-pos="bottom"
-      >
-        <Search size={20} strokeWidth={1.8} aria-hidden="true" />
-      </button>
+      <CommandPalette items={items} />
       <LanguageSwitch />
       <ThemeToggle />
       <span className="ds-vsep" aria-hidden="true" />

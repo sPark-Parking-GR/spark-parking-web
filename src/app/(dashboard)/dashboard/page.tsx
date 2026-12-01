@@ -10,6 +10,7 @@ import {
   RevenueSection,
 } from '@/components/dashboard-overview/Sections'
 import type { KpiConfig, KpiResult } from '@/components/dashboard-overview/Sections'
+import { PageHeader } from '@/components/PageHeader'
 import { listFacilities } from '@/lib/api'
 import { listBookings } from '@/lib/booking-api'
 import { listTariffPlans } from '@/lib/tariff-api'
@@ -185,16 +186,14 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
   }
 
   return (
-    <div className="ov">
-      <header className="ov-phead">
-        <div>
-          <h1>{t('title')}</h1>
-          <p>{t('description')}</p>
-        </div>
-        <PeriodControl active={preset} hrefs={hrefs} showPeriods={billingVisible} />
-      </header>
+    <div className="pt-page">
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={<PeriodControl active={preset} hrefs={hrefs} showPeriods={billingVisible} />}
+      />
 
-      <section className="ov-kpis" aria-label={t('kpiRegion')} data-count={cards.length}>
+      <section className="pt-kpis" aria-label={t('kpiRegion')} data-count={cards.length}>
         {cards.map((card, index) => (
           <KpiSection
             key={card.config.label}
@@ -206,7 +205,7 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
 
       {billingVisible && analytics && recentBookings ? (
         <>
-          <div className="ov-row2">
+          <div className="pt-row2">
             <RevenueSection analytics={analytics} />
             <OccupancySection analytics={analytics} />
           </div>
@@ -214,7 +213,7 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
             bookings={recentBookings}
             basePath={bookingsHref}
             viewAll={
-              <Link href={bookingsHref} className="ov-link">
+              <Link href={bookingsHref} className="pt-link">
                 {t('recentBookings.viewAll')}
                 <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
               </Link>

@@ -1,13 +1,15 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { AlertCircle } from 'lucide-react'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { SearchInput } from '@/components/SearchInput'
 import { UsersFilters } from '@/components/UsersFilters'
 import { UsersTable } from '@/components/UsersTable'
 import { Pagination } from '@/components/Pagination'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { buildQuery, requireSession } from '@/lib/dal'
 import { listUsers, IDENTITY_LIFECYCLE_STATUSES, IDENTITY_ROLES } from '@/lib/identity-api'
@@ -44,6 +46,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
   }
 
   const t = await getTranslations('adminUsers')
+  const tPortal = await getTranslations('portal')
   const params = await searchParams
   const q = params.q?.trim() ?? ''
   const role = parseRole(params.role)
@@ -73,20 +76,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
   const hasFilters = Boolean(q || role || params.lifecycleStatus)
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="table-toolbar">
+      <Toolbar>
         <SearchInput placeholder={t('searchPlaceholder')} />
-      </div>
-      <div className="table-toolbar table-toolbar--filters">
         <UsersFilters />
-      </div>
+      </Toolbar>
 
       {loadFailed ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('loadError')}
-        </p>
+        <ErrorState variant="card" message={t('loadError')} />
       ) : users && users.items.length > 0 ? (
         <>
           <UsersTable items={users.items} />
@@ -102,8 +100,15 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
         <EmptyState
           title={t('empty.title')}
           message={hasFilters ? t('emptyFiltered') : t('empty.message')}
+          action={
+            hasFilters ? (
+              <Link href="/admin/users" className="pt-btn pt-btn--sm">
+                {tPortal('clearFilters')}
+              </Link>
+            ) : undefined
+          }
         />
       )}
-    </>
+    </div>
   )
 }

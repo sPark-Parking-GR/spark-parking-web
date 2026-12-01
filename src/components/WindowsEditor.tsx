@@ -1,6 +1,6 @@
 'use client'
 
-import { Trash2 } from 'lucide-react'
+import { CalendarClock, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import {
   DAY_BITS,
@@ -11,12 +11,16 @@ import {
   makeKey,
 } from '@/lib/tariff-schema'
 import { DateTimePicker } from '@/components/pickers/DateTimePicker'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
 import { FieldInfo } from './FieldInfo'
 import type { TariffWindow } from '@/lib/tariff-api'
 
 interface Props {
   windows: TariffWindow[]
   onChange: (windows: TariffWindow[]) => void
+  index?: number
 }
 
 // WHY: mirrors the API validator (schedule-validation.ts). A day is valid only
@@ -43,19 +47,19 @@ function dayIsCovered(windows: TariffWindow[], bit: number): boolean {
   return cursor === 1440
 }
 
-export function WindowsEditor({ windows, onChange }: Props) {
+export function WindowsEditor({ windows, onChange, index }: Props) {
   const t = useTranslations('tariffs')
 
-  function update(index: number, patch: Partial<TariffWindow>) {
-    onChange(windows.map((w, i) => (i === index ? { ...w, ...patch } : w)))
+  function update(at: number, patch: Partial<TariffWindow>) {
+    onChange(windows.map((w, i) => (i === at ? { ...w, ...patch } : w)))
   }
 
-  function toggleDay(index: number, bit: number) {
-    const current = windows[index]
+  function toggleDay(at: number, bit: number) {
+    const current = windows[at]
     if (!current) return
     const nextMask =
       (current.dayMask & bit) === bit ? current.dayMask & ~bit : current.dayMask | bit
-    update(index, { dayMask: nextMask })
+    update(at, { dayMask: nextMask })
   }
 
   function addWindow() {
@@ -71,8 +75,8 @@ export function WindowsEditor({ windows, onChange }: Props) {
     ])
   }
 
-  function removeWindow(index: number) {
-    onChange(windows.filter((_, i) => i !== index))
+  function removeWindow(at: number) {
+    onChange(windows.filter((_, i) => i !== at))
   }
 
   const uncoveredDays = WEEKDAY_KEYS.map((_, i) => i)
@@ -84,102 +88,117 @@ export function WindowsEditor({ windows, onChange }: Props) {
     .map((i) => t(`windows.weekday.${WEEKDAY_KEYS[i]}`))
 
   return (
-    <section className="editor-section card">
-      <div className="editor-section__head">
-        <h3 className="h-heading">{t('windows.heading')}</h3>
-        <p className="text-secondary editor-section__hint">{t('windows.hint')}</p>
-      </div>
+    <Card index={index} labelledBy="tariff-windows-title">
+      <CardHead
+        titleId="tariff-windows-title"
+        icon={<CalendarClock size={20} strokeWidth={1.8} />}
+        tone="blue"
+        title={t('windows.heading')}
+        sub={t('windows.hint')}
+      />
+      <div className="pt-cbody pt-form">
+        <div className="pt-repeat">
+          {windows.map((win, i) => (
+            <div key={win.key} className="pt-repeat__row">
+              <Field
+                id={`tariff-window-${win.key}-label`}
+                label={t('windows.label')}
+                info={t('windows.info.label')}
+                className="pt-field--wide"
+              >
+                <input
+                  id={`tariff-window-${win.key}-label`}
+                  className="pt-input"
+                  type="text"
+                  value={win.label}
+                  onChange={(e) => update(i, { label: e.target.value })}
+                />
+              </Field>
 
-      <div className="editor-rows">
-        {windows.map((win, i) => (
-          <div key={win.key} className="editor-row windows-row">
-            <label className="field windows-row__label">
-              <span className="field__label">
-                {t('windows.label')}
-                <FieldInfo text={t('windows.info.label')} />
-              </span>
-              <input
-                className="input"
-                type="text"
-                value={win.label}
-                onChange={(e) => update(i, { label: e.target.value })}
-              />
-            </label>
-
-            <div className="field">
-              <span className="field__label">
-                {t('windows.days')}
-                <FieldInfo text={t('windows.info.days')} />
-              </span>
-              <div className="weekday-chips">
-                {WEEKDAY_KEYS.map((dayKey, di) => {
-                  const bit = DAY_BITS[di] ?? 0
-                  const active = (win.dayMask & bit) === bit
-                  return (
-                    <button
-                      key={dayKey}
-                      type="button"
-                      className={`weekday-chip${active ? ' weekday-chip--active' : ''}`}
-                      onClick={() => toggleDay(i, bit)}
-                      aria-pressed={active}
-                    >
-                      {t(`windows.weekday.${dayKey}`)}
-                    </button>
-                  )
-                })}
+              <div className="pt-field pt-field--wide">
+                <span className="pt-label" id={`tariff-window-${win.key}-days`}>
+                  {t('windows.days')}
+                  <FieldInfo text={t('windows.info.days')} />
+                </span>
+                <div
+                  className="pt-chips"
+                  role="group"
+                  aria-labelledby={`tariff-window-${win.key}-days`}
+                >
+                  {WEEKDAY_KEYS.map((dayKey, di) => {
+                    const bit = DAY_BITS[di] ?? 0
+                    const active = (win.dayMask & bit) === bit
+                    return (
+                      <button
+                        key={dayKey}
+                        type="button"
+                        className="pt-chip"
+                        onClick={() => toggleDay(i, bit)}
+                        aria-pressed={active}
+                      >
+                        {t(`windows.weekday.${dayKey}`)}
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
 
-            <div className="field windows-row__time">
-              <span className="field__label">
-                {t('windows.start')}
-                <FieldInfo text={t('windows.info.start')} />
-              </span>
-              <DateTimePicker
-                mode="time"
-                value={minutesToHHMM(win.startMinute)}
-                onChange={(v) => update(i, { startMinute: hhmmToMinutes(v) })}
-                ariaLabel={t('windows.startAria')}
-              />
-            </div>
+              <Field
+                id={`tariff-window-${win.key}-start`}
+                label={t('windows.start')}
+                info={t('windows.info.start')}
+              >
+                <DateTimePicker
+                  id={`tariff-window-${win.key}-start`}
+                  mode="time"
+                  value={minutesToHHMM(win.startMinute)}
+                  onChange={(v) => update(i, { startMinute: hhmmToMinutes(v) })}
+                  ariaLabel={t('windows.startAria')}
+                />
+              </Field>
 
-            <div className="field windows-row__time">
-              <span className="field__label">
-                {t('windows.end')}
-                <FieldInfo text={t('windows.info.end')} />
-              </span>
-              <DateTimePicker
-                mode="time"
-                value={minutesToHHMM(win.endMinute)}
-                onChange={(v) => update(i, { endMinute: hhmmToMinutes(v) })}
-                ariaLabel={t('windows.endAria')}
-              />
-            </div>
+              <Field
+                id={`tariff-window-${win.key}-end`}
+                label={t('windows.end')}
+                info={t('windows.info.end')}
+              >
+                <DateTimePicker
+                  id={`tariff-window-${win.key}-end`}
+                  mode="time"
+                  value={minutesToHHMM(win.endMinute)}
+                  onChange={(v) => update(i, { endMinute: hhmmToMinutes(v) })}
+                  ariaLabel={t('windows.endAria')}
+                />
+              </Field>
 
-            <button
-              type="button"
-              className="btn btn--icon btn--ghost-danger"
-              onClick={() => removeWindow(i)}
-              disabled={windows.length <= 1}
-              aria-label={t('windows.removeWindow')}
-              data-tooltip={t('windows.removeWindow')}
-              data-tooltip-pos="bottom"
-            >
-              <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-        ))}
+              <button
+                type="button"
+                className="pt-ibtn pt-ibtn--bad"
+                onClick={() => removeWindow(i)}
+                disabled={windows.length <= 1}
+                aria-label={t('windows.removeWindow')}
+                data-tooltip={t('windows.removeWindow')}
+                data-tooltip-pos="bottom"
+              >
+                <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {uncoveredDays.length > 0 ? (
+          <Notice tone="warn" role="status">
+            {t('windows.uncoveredWarning', { days: uncoveredDays.join(', ') })}
+          </Notice>
+        ) : null}
+
+        <div>
+          <button type="button" className="pt-btn pt-btn--sm" onClick={addWindow}>
+            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            {t('windows.addWindow')}
+          </button>
+        </div>
       </div>
-
-      {uncoveredDays.length > 0 ? (
-        <p className="editor-warning" role="status">
-          {t('windows.uncoveredWarning', { days: uncoveredDays.join(', ') })}
-        </p>
-      ) : null}
-
-      <button type="button" className="row-btn row-btn--add" onClick={addWindow}>
-        {t('windows.addWindow')}
-      </button>
-    </section>
+    </Card>
   )
 }

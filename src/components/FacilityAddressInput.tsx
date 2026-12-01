@@ -12,7 +12,10 @@ export function FacilityAddressInput(props: AddressAutocompleteProps) {
     default:
       return (
         <input
+          id={props.id}
           className={props.className}
+          aria-invalid={props.invalid ? true : undefined}
+          aria-describedby={props.describedBy}
           type="text"
           name={props.name}
           value={props.value}

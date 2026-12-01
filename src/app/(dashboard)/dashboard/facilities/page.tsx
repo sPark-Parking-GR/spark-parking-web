@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Plus, AlertCircle } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
@@ -9,6 +9,8 @@ import { ViewToggle } from '@/components/ViewToggle'
 import { FacilityMapView } from '@/components/FacilityMapView'
 import { SearchInput } from '@/components/SearchInput'
 import { Pagination } from '@/components/Pagination'
+import { Notice } from '@/components/portal/Notice'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { listFacilities } from '@/lib/api'
 import { hasHeadroomFor } from '@/lib/plan-headroom'
 import type { FacilityKind } from '@/lib/api'
@@ -32,6 +34,7 @@ interface PageProps {
 
 export default async function FacilitiesPage({ searchParams }: PageProps) {
   const t = await getTranslations('facilities')
+  const tPortal = await getTranslations('portal')
   const session = await requireSession()
 
   const params = await searchParams
@@ -55,16 +58,12 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
     view: params.view,
   }
 
-  const toolbar = (
-    <>
-      <div className="table-toolbar">
-        <SearchInput placeholder={t('list.searchPlaceholder')} />
-        <ViewToggle />
-      </div>
-      <div className="table-toolbar table-toolbar--filters">
-        <FacilityFilters />
-      </div>
-    </>
+  const toolbar = (count?: string) => (
+    <Toolbar count={count}>
+      <SearchInput placeholder={t('list.searchPlaceholder')} />
+      <FacilityFilters />
+      <ViewToggle />
+    </Toolbar>
   )
 
   const canCreateFacility = await hasHeadroomFor('facilities')
@@ -74,20 +73,20 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
       title={t('list.title')}
       actions={
         canCreateFacility ? (
-          <Link href="/dashboard/facilities/new" className="btn btn--primary">
-            <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+          <Link href="/dashboard/facilities/new" className="pt-btn pt-btn--pri">
+            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             {t('actions.newFacility')}
           </Link>
         ) : (
           <button
             type="button"
-            className="btn btn--primary"
+            className="pt-btn pt-btn--pri"
             disabled
             aria-disabled="true"
             data-tooltip={t('list.facilityLimitReached')}
             data-tooltip-pos="bottom"
           >
-            <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
             {t('actions.newFacility')}
           </button>
         )
@@ -97,28 +96,27 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
 
   const limitBanner =
     params.facilityLimit === '1' ? (
-      <p className="form-banner form-banner--warning" role="alert">
-        <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-        <span className="form-banner__body">
+      <Notice tone="warn" role="alert">
+        <span className="pt-cluster">
           <span>{t('list.facilityLimitReached')}</span>
-          <Link href="/dashboard/billing" className="btn btn--sm btn--secondary">
+          <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
             {t('actions.upgradePlan')}
           </Link>
         </span>
-      </p>
+      </Notice>
     ) : null
 
   if (isMap) {
     return (
-      <>
+      <div className="pt-page">
         {header}
         {limitBanner}
-        {toolbar}
+        {toolbar()}
         <FacilityMapView
           filters={{ q: q || undefined, isActive, isPublished, kind }}
           role={session.user.role}
         />
-      </>
+      </div>
     )
   }
 
@@ -139,20 +137,29 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
   const hasFilters = Boolean(q || isActive !== undefined || isPublished !== undefined || kind)
 
   return (
-    <>
+    <div className="pt-page">
       {header}
       {limitBanner}
-      {toolbar}
-      <div className="table-toolbar table-toolbar--count">
-        <span className="text-secondary table-toolbar__count">
-          {t('list.count', { count: total })}
-        </span>
-      </div>
+      {toolbar(t('list.count', { count: total }))}
 
       {items.length === 0 ? (
         <EmptyState
           title={t('list.emptyTitle')}
           message={hasFilters ? t('list.emptyFiltered') : t('list.emptyDefault')}
+          action={
+            hasFilters ? (
+              <Link
+                href={buildQuery('/dashboard/facilities', { view: params.view })}
+                className="pt-btn"
+              >
+                {tPortal('clearFilters')}
+              </Link>
+            ) : canCreateFacility ? (
+              <Link href="/dashboard/facilities/new" className="pt-btn pt-btn--pri pt-btn--sm">
+                {t('actions.newFacility')}
+              </Link>
+            ) : undefined
+          }
         />
       ) : (
         <>
@@ -160,6 +167,6 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
           <Pagination skip={skip} take={PAGE_SIZE} total={total} buildHref={buildHref} sticky />
         </>
       )}
-    </>
+    </div>
   )
 }

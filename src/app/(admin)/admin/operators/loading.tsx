@@ -1,20 +1,23 @@
-import { PageHeader } from '@/components/PageHeader'
-import { Skeleton, TableSkeleton } from '@/components/Skeleton'
+import { getTranslations } from 'next-intl/server'
+import { PageLoading } from '@/components/portal/PageLoading'
+import { Toolbar } from '@/components/portal/Toolbar'
+import { Skeleton, StatCardSkeleton, TableSkeleton } from '@/components/Skeleton'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('onboarding')
+
   return (
-    <>
-      <PageHeader title="Operators" />
-      <div className="stat-grid">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} height={94} radius={20} />
+    <PageLoading title={t('operators.title')} description={t('operators.description')}>
+      <div className="pt-kpis" data-count={4}>
+        {[0, 1, 2, 3].map((i) => (
+          <StatCardSkeleton key={i} index={i} />
         ))}
       </div>
-      <div className="table-toolbar">
-        <Skeleton width={280} height={42} radius={14} />
+      <Toolbar>
+        <Skeleton width={280} height={40} radius={12} />
         <Skeleton width={150} height={40} radius={12} />
-      </div>
+      </Toolbar>
       <TableSkeleton rows={6} columns={6} />
-    </>
+    </PageLoading>
   )
 }

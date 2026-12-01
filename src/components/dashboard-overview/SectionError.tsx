@@ -1,8 +1,7 @@
 'use client'
 
-import { RefreshCw, TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { StateBlock } from './StateBlock'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { useRefresh } from './useRouterRefresh'
 
 interface Props {
@@ -16,26 +15,18 @@ export function SectionError({ message, retryable = true, onRetry }: Props) {
   const { pending, refresh } = useRefresh()
 
   return (
-    <StateBlock
-      tone="error"
-      icon={<TriangleAlert size={26} strokeWidth={1.8} />}
-      title={t('errorTitle')}
+    <ErrorState
+      snug
       message={message ?? t('errorMessage')}
-    >
-      {retryable ? (
-        <button
-          type="button"
-          className="ov-btn ov-btn--pri"
-          disabled={pending}
-          onClick={() => {
-            onRetry?.()
-            refresh()
-          }}
-        >
-          <RefreshCw size={16} strokeWidth={1.8} aria-hidden="true" />
-          {t('retry')}
-        </button>
-      ) : null}
-    </StateBlock>
+      pending={pending}
+      onRetry={
+        retryable
+          ? () => {
+              onRetry?.()
+              refresh()
+            }
+          : undefined
+      }
+    />
   )
 }

@@ -1,6 +1,8 @@
 'use client'
 
+import { MapPinOff } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { StateBlock } from '@/components/portal/StateBlock'
 import { GoogleLocationPicker } from '@/components/maps/GoogleLocationPicker'
 
 export interface LocationPickerProps {
@@ -21,9 +23,13 @@ export function FacilityLocationPicker(props: LocationPickerProps) {
       return <GoogleLocationPicker {...props} />
     default:
       return (
-        <p className="facility-map__fallback">
-          {t('map.unsupportedProvider')} <code>{PROVIDER}</code>
-        </p>
+        <StateBlock
+          variant="bare"
+          compact
+          icon={<MapPinOff size={22} strokeWidth={1.8} />}
+          title={t('map.unavailableTitle')}
+          message={`${t('map.unsupportedProvider')} ${PROVIDER}`}
+        />
       )
   }
 }

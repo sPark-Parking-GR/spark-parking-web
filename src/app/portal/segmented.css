@@ -1,0 +1,95 @@
+/* ===== segmented control ===== */
+.pt-seg {
+  position: relative;
+  display: inline-flex;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px;
+  isolation: isolate;
+  max-width: 100%;
+}
+
+.pt-seg button {
+  position: relative;
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-base);
+}
+
+.pt-seg button:hover {
+  color: var(--fg);
+}
+
+.pt-seg button[aria-pressed='true'] {
+  color: var(--c-white);
+}
+
+.pt-seg__thumb {
+  position: absolute;
+  z-index: var(--z-base);
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--pri-2), var(--pri));
+  box-shadow: var(--glow);
+  transition:
+    transform var(--dur-enter) var(--ease-spring),
+    width var(--dur-enter) var(--ease-spring);
+}
+
+/* Before the thumb is measured (first paint, no JS) the pressed button carries the fill. */
+.pt-seg:not(:has(.pt-seg__thumb)) button[aria-pressed='true'] {
+  background: linear-gradient(180deg, var(--pri-2), var(--pri));
+  box-shadow: var(--glow);
+}
+
+@container content (max-width: 479px) {
+  .pt-seg--icons button span {
+    display: none;
+  }
+}
+
+.pt-mseg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 2px;
+  flex: none;
+}
+
+.pt-mseg button {
+  width: 32px;
+  height: 28px;
+  border: 0;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.pt-mseg button[aria-pressed='true'] {
+  background: var(--pri-soft);
+  color: var(--pri-text);
+}
+
+.pt-mseg button:disabled {
+  opacity: 0.5;
+}

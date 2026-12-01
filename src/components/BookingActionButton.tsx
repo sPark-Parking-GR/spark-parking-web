@@ -19,12 +19,17 @@ export function BookingActionButton({ id, kind }: { id: string; kind: Kind }) {
   )
 
   const label = kind === 'check-in' ? t('actions.checkIn') : t('actions.checkOut')
-  const className = kind === 'check-in' ? 'btn btn--primary' : 'btn btn--secondary'
+  const className = kind === 'check-in' ? 'pt-btn pt-btn--sm pt-btn--pri' : 'pt-btn pt-btn--sm'
 
   return (
-    <form action={formAction} className="booking-action">
+    <form action={formAction} className="pt-cluster">
       <input type="hidden" name="id" value={id} />
-      <button type="submit" className={className} disabled={isPending}>
+      <button
+        type="submit"
+        className={className}
+        disabled={isPending}
+        aria-busy={isPending ? true : undefined}
+      >
         {isPending ? (
           <>
             <Spinner size={15} />
@@ -35,7 +40,7 @@ export function BookingActionButton({ id, kind }: { id: string; kind: Kind }) {
         )}
       </button>
       {state && !state.ok ? (
-        <span className="booking-action__error" role="alert">
+        <span className="pt-msg pt-msg--err" role="alert">
           {t(`errors.${state.errorKey}`)}
         </span>
       ) : null}

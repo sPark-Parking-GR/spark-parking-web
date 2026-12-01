@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server'
+import { PageHeader } from '@/components/PageHeader'
 import { ProfileView } from '@/components/profile/ProfileView'
 import { requireSession } from '@/lib/dal'
 import { roleLabelFor } from '@/lib/shell-account-server'
@@ -22,11 +23,8 @@ export default async function ProfilePage() {
   const roleLabel = await roleLabelFor(session.user.role)
 
   return (
-    <div className="pf-page">
-      <header className="pf-phead">
-        <h1>{t('title')}</h1>
-        <p>{t('description')}</p>
-      </header>
+    <div className="pt-page">
+      <PageHeader title={t('title')} description={t('description')} />
       <ProfileView
         email={session.user.email}
         initialName={session.user.displayName ?? ''}

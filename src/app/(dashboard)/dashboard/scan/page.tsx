@@ -9,9 +9,9 @@ export default async function ScanPage() {
   const t = await getTranslations('scan')
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
       <QrScanner />
-    </>
+    </div>
   )
 }

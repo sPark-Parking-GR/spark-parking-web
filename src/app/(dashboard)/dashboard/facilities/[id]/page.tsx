@@ -1,7 +1,5 @@
-import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { ChevronLeft } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { FacilityForm } from '@/components/FacilityForm'
 import { DeleteFacilityButton } from '@/components/DeleteFacilityButton'
@@ -66,13 +64,12 @@ export default async function EditFacilityPage({ params, searchParams }: PagePro
   const t = await getTranslations('facilities')
 
   return (
-    <>
-      <Link href="/dashboard/facilities" className="facility-overview__back">
-        <ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-        {t('overview.backToFacilities')}
-      </Link>
-
+    <div className="pt-page">
       <PageHeader
+        crumbs={[
+          { label: t('list.title'), href: '/dashboard/facilities' },
+          { label: facility.name },
+        ]}
         title={facility.name}
         titleAccessory={
           <>
@@ -99,6 +96,6 @@ export default async function EditFacilityPage({ params, searchParams }: PagePro
       ) : (
         <FacilityOverviewPanel facility={facility} />
       )}
-    </>
+    </div>
   )
 }

@@ -1,46 +1,21 @@
 import Link from 'next/link'
-import { Check, CheckCheck, Clock, MapPin, RotateCcw, X } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { MapPin } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { BookingStatusBadge } from '@/components/BookingStatusBadge'
 import { maskAccessCode } from '@/lib/access-code'
 import type { BookingListItem, BookingStatus } from '@/lib/booking-api'
-import { createDashboardFormatters, intlLocale } from '@/lib/dashboard-format'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { titleCase } from '@/lib/booking-format'
 
-type PillKind = 'active' | 'confirmed' | 'completed' | 'cancelled' | 'pending'
-
-const PILL_BY_STATUS: Record<BookingStatus, { kind: PillKind; labelKey: string }> = {
-  CHECKED_IN: { kind: 'active', labelKey: 'active' },
-  CONFIRMED: { kind: 'confirmed', labelKey: 'confirmed' },
-  CHECKED_OUT: { kind: 'completed', labelKey: 'completed' },
-  CANCELLED: { kind: 'cancelled', labelKey: 'cancelled' },
-  EXPIRED: { kind: 'cancelled', labelKey: 'expired' },
-  PENDING_PAYMENT: { kind: 'pending', labelKey: 'pending' },
-  REFUND_PENDING: { kind: 'pending', labelKey: 'refundPending' },
-  REFUNDED: { kind: 'completed', labelKey: 'refunded' },
-}
-
-const PILL_ICON: Record<PillKind, ReactNode> = {
-  active: <span className="ov-pill__pd" aria-hidden="true" />,
-  confirmed: <Check size={13} strokeWidth={2.4} aria-hidden="true" />,
-  completed: <CheckCheck size={13} strokeWidth={2.4} aria-hidden="true" />,
-  cancelled: <X size={13} strokeWidth={2.4} aria-hidden="true" />,
-  pending: <Clock size={13} strokeWidth={2.4} aria-hidden="true" />,
-}
-
-export function BookingStatusPill({ status }: { status: BookingStatus }) {
-  const t = useTranslations('overview.status')
-  const pill = PILL_BY_STATUS[status]
-  return (
-    <span className={`ov-pill ov-pill--${pill.kind}`}>
-      {status === 'REFUND_PENDING' ? (
-        <RotateCcw size={13} strokeWidth={2.4} aria-hidden="true" />
-      ) : (
-        PILL_ICON[pill.kind]
-      )}
-      {t(pill.labelKey)}
-    </span>
-  )
+const LABEL_BY_STATUS: Record<BookingStatus, string> = {
+  CHECKED_IN: 'active',
+  CONFIRMED: 'confirmed',
+  CHECKED_OUT: 'completed',
+  CANCELLED: 'cancelled',
+  EXPIRED: 'expired',
+  PENDING_PAYMENT: 'pending',
+  REFUND_PENDING: 'refundPending',
+  REFUNDED: 'refunded',
 }
 
 interface Props {
@@ -49,17 +24,17 @@ interface Props {
   now?: Date
 }
 
+const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' }
+const DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
+
 function dayKey(date: Date): string {
   return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`
 }
 
 export function RecentBookings({ items, basePath, now = new Date() }: Props) {
   const t = useTranslations('overview.recentBookings')
-  const locale = useLocale()
-  const f = createDashboardFormatters(locale)
-  const tag = intlLocale(locale)
-  const time = new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' })
-  const day = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short' })
+  const tStatus = useTranslations('overview.status')
+  const f = useDashboardFormatters()
   const yesterday = new Date(now)
   yesterday.setDate(now.getDate() - 1)
 
@@ -71,24 +46,30 @@ export function RecentBookings({ items, basePath, now = new Date() }: Props) {
         ? t('today')
         : key === dayKey(yesterday)
           ? t('yesterday')
-          : day.format(start)
-    return `${label} · ${time.format(start)}–${time.format(new Date(item.endsAt))}`
+          : f.dateTime(start, DAY)
+    return `${label} · ${f.dateTime(start, TIME)}–${f.dateTime(item.endsAt, TIME)}`
   }
   const amount = (item: BookingListItem) =>
     f.money(item.finalPriceCents ?? item.quotedPriceCents, item.currency)
 
+  const status = (item: BookingListItem) => (
+    <BookingStatusBadge status={item.status} label={tStatus(LABEL_BY_STATUS[item.status])} />
+  )
+
   return (
-    <div className="ov-bk-body">
-      <table className="ov-tbl ov-rise" data-view="table">
+    <div className="pt-tblwrap">
+      <table className="pt-tbl pt-tbl--swap pt-rise" data-view="table">
         <thead>
           <tr>
             <th scope="col">{t('columns.booking')}</th>
             <th scope="col">{t('columns.facility')}</th>
-            <th scope="col" className="ov-col-vehicle">
+            <th scope="col" className="pt-c-opt">
               {t('columns.vehicle')}
             </th>
-            <th scope="col">{t('columns.when')}</th>
-            <th scope="col" className="ov-r">
+            <th scope="col" className="pt-r">
+              {t('columns.when')}
+            </th>
+            <th scope="col" className="pt-r">
               {t('columns.amount')}
             </th>
             <th scope="col">{t('columns.status')}</th>
@@ -97,36 +78,36 @@ export function RecentBookings({ items, basePath, now = new Date() }: Props) {
         <tbody>
           {items.map((item) => (
             <tr key={item.id}>
-              <td className="ov-ref">
+              <td className="pt-ref">
                 <Link href={`${basePath}/${item.id}`}>{maskAccessCode(item.accessCode)}</Link>
-                <span className="ov-plate">{item.vehiclePlate}</span>
+                <span className="pt-plate">{item.vehiclePlate}</span>
               </td>
               <td>{item.facility.name}</td>
-              <td className="ov-col-vehicle">{titleCase(item.vehicleType)}</td>
-              <td>{when(item)}</td>
-              <td className="ov-r ov-num">{amount(item)}</td>
-              <td>
-                <BookingStatusPill status={item.status} />
-              </td>
+              <td className="pt-c-opt">{titleCase(item.vehicleType)}</td>
+              <td className="pt-r">{when(item)}</td>
+              <td className="pt-r pt-num">{amount(item)}</td>
+              <td>{status(item)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <ul className="ov-blist" data-view="list">
+      <ul className="pt-list" data-view="list">
         {items.map((item, i) => (
-          <li key={item.id} className="ov-rise" style={{ ['--i' as string]: i }}>
-            <span className="ov-bico" aria-hidden="true">
+          <li key={item.id} className="pt-rise" style={{ ['--i' as string]: i }}>
+            <span className="pt-list__ic" aria-hidden="true">
               <MapPin size={20} strokeWidth={1.8} />
             </span>
-            <div className="ov-bmid">
-              <Link href={`${basePath}/${item.id}`}>{item.facility.name}</Link>
-              <span className="ov-sub2">
+            <div className="pt-list__main">
+              <Link href={`${basePath}/${item.id}`} className="pt-list__title">
+                {item.facility.name}
+              </Link>
+              <span className="pt-list__sub">
                 {maskAccessCode(item.accessCode)} · {when(item)}
               </span>
             </div>
-            <div className="ov-bright">
+            <div className="pt-list__end">
               <b>{amount(item)}</b>
-              <BookingStatusPill status={item.status} />
+              {status(item)}
             </div>
           </li>
         ))}

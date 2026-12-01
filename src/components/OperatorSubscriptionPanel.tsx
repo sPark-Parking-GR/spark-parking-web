@@ -1,14 +1,17 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
+import { Check, CreditCard, SlidersHorizontal, UserRoundCog } from 'lucide-react'
 import { SUBSCRIPTION_FEATURES } from '@spark/types'
 import { Spinner } from './Spinner'
 import { FieldInfo } from './FieldInfo'
+import { Card, CardHead } from './portal/Card'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
+import { StatusPill } from './portal/StatusPill'
+import type { Tone } from './portal/tone'
 import { assignOperatorPlanAction, setOperatorOverrideAction } from '@/lib/operator-plan-actions'
 import {
   FEATURE_LABEL_KEY,
@@ -18,7 +21,7 @@ import {
   bpsToPercentInput,
   percentInputToBps,
 } from '@/lib/operator-plan-schema'
-import { formatMoney } from '@/lib/booking-format'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import type { QuotaKey } from '@/lib/operator-plan-schema'
 import type { OperatorPlanView, OperatorSubscriptionView } from '@/lib/operator-plan-api'
 import type {
@@ -48,9 +51,9 @@ const USAGE_ROWS: { quota: QuotaKey; usage: keyof OperatorUsage }[] = [
   { quota: 'maxStaffSeats', usage: 'staffSeats' },
 ]
 
-const STATUS_VARIANT: Record<SubscriptionStatus, BadgeVariant> = {
-  TRIALING: 'warn',
-  ACTIVE: 'ok',
+const STATUS_TONE: Record<SubscriptionStatus, Tone> = {
+  TRIALING: 'blue',
+  ACTIVE: 'good',
   PAST_DUE: 'bad',
   CANCELLED: 'neutral',
 }
@@ -122,7 +125,11 @@ function limitInputValue(value: number | null): string {
 
 export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: Props) {
   const t = useTranslations('operatorPlans')
+  const format = useDashboardFormatters()
   const router = useRouter()
+  const ids = useId()
+  const planFieldId = `${ids}-plan`
+  const statusFieldId = `${ids}-status`
 
   const [planId, setPlanId] = useState(() => subscription.planId ?? '')
   const [status, setStatus] = useState<SubscriptionStatus>(() => subscription.status ?? 'ACTIVE')
@@ -180,55 +187,61 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
   )
 
   return (
-    <div className="panel-card panel-card--wide">
-      <div className="panel-card__header">
-        <h3 className="panel-card__title">{t('subscription.heading')}</h3>
-      </div>
-      <div className="panel-card__body panel-card__body--stack">
-        <div className="operator-detail-grid">
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('subscription.currentPlan')}</span>
-            <span className="operator-detail-grid__value">
-              {subscription.planName ?? t('subscription.noPlan')}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('subscription.status')}</span>
-            <span className="operator-detail-grid__value">
-              {subscription.status ? (
-                <Badge variant={STATUS_VARIANT[subscription.status]}>
-                  {t(`subscription.statusOptions.${STATUS_LABEL_KEY[subscription.status]}`)}
-                </Badge>
-              ) : (
-                <Badge variant="neutral">{t('subscription.noStatus')}</Badge>
-              )}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">
-              {t('subscription.source')}
-              <FieldInfo text={t('subscription.info.source')} />
-            </span>
-            <span className="operator-detail-grid__value">
-              {t(`subscription.sources.${SOURCE_LABEL_KEY[subscription.source]}`)}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('subscription.commission')}</span>
-            <span className="operator-detail-grid__value">
-              {t('subscription.commissionValue', {
-                percent: bpsToPercentInput(subscription.entitlements.commissionBps),
-              })}
-            </span>
-          </div>
+    <div className="pt-col">
+      <Card labelledBy={`${ids}-heading`}>
+        <CardHead
+          titleId={`${ids}-heading`}
+          icon={<CreditCard size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('subscription.heading')}
+        />
+        <div className="pt-cbody">
+          <dl className="pt-kv pt-kv--2">
+            <div className="pt-kv__item">
+              <dt>{t('subscription.currentPlan')}</dt>
+              <dd>{subscription.planName ?? t('subscription.noPlan')}</dd>
+            </div>
+            <div className="pt-kv__item">
+              <dt>{t('subscription.status')}</dt>
+              <dd>
+                {subscription.status ? (
+                  <StatusPill tone={STATUS_TONE[subscription.status]} size="sm">
+                    {t(`subscription.statusOptions.${STATUS_LABEL_KEY[subscription.status]}`)}
+                  </StatusPill>
+                ) : (
+                  <StatusPill tone="neutral" size="sm">
+                    {t('subscription.noStatus')}
+                  </StatusPill>
+                )}
+              </dd>
+            </div>
+            <div className="pt-kv__item">
+              <dt>
+                <span className="pt-cluster">
+                  {t('subscription.source')}
+                  <FieldInfo text={t('subscription.info.source')} />
+                </span>
+              </dt>
+              <dd>{t(`subscription.sources.${SOURCE_LABEL_KEY[subscription.source]}`)}</dd>
+            </div>
+            <div className="pt-kv__item">
+              <dt>{t('subscription.commission')}</dt>
+              <dd>
+                {t('subscription.commissionValue', {
+                  percent: bpsToPercentInput(subscription.entitlements.commissionBps),
+                })}
+              </dd>
+            </div>
+          </dl>
         </div>
-
-        <div className="table-wrapper">
-          <table className="table">
+        <div className="pt-tblwrap">
+          <table className="pt-tbl">
             <thead>
               <tr>
-                <th>{t('subscription.usageHeading')}</th>
-                <th>{t('subscription.usageColumn')}</th>
+                <th scope="col">{t('subscription.usageHeading')}</th>
+                <th scope="col" className="pt-r">
+                  {t('subscription.usageColumn')}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -237,7 +250,7 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
                 return (
                   <tr key={row.quota}>
                     <td>{t(`entitlements.${row.quota}`)}</td>
-                    <td>
+                    <td className="pt-r pt-num">
                       {t('subscription.usageValue', {
                         current: subscription.usage[row.usage],
                         limit: limit === null ? t('entitlements.unlimitedShort') : String(limit),
@@ -249,33 +262,28 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
             </tbody>
           </table>
         </div>
+      </Card>
 
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('subscription.assign.heading')}</h3>
-          </div>
-          <p className="text-secondary editor-section__hint">
-            {t('subscription.assign.description')}
-          </p>
-
+      <Card labelledBy={`${ids}-assign`}>
+        <CardHead
+          titleId={`${ids}-assign`}
+          icon={<UserRoundCog size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('subscription.assign.heading')}
+          sub={t('subscription.assign.description')}
+        />
+        <div className="pt-cbody pt-form">
           {assignError ? (
-            <p className="form-banner form-banner--error" role="alert">
-              <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+            <Notice tone="bad" role="alert">
               {assignError}
-            </p>
-          ) : null}
-          {assignDone && !assigning ? (
-            <p className="form-banner form-banner--success" role="status">
-              <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
-              {t('subscription.assign.saved')}
-            </p>
+            </Notice>
           ) : null}
 
-          <div className="field-grid">
-            <label className="field">
-              <span className="field__label">{t('subscription.assign.planLabel')}</span>
+          <div className="pt-grid2">
+            <Field id={planFieldId} label={t('subscription.assign.planLabel')}>
               <select
-                className="input"
+                id={planFieldId}
+                className="pt-select"
                 value={planId}
                 disabled={assigning}
                 onChange={(e) => setPlanId(e.target.value)}
@@ -283,15 +291,15 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
                 <option value="">{t('subscription.assign.choosePlan')}</option>
                 {selectablePlans.map((plan) => (
                   <option key={plan.id} value={plan.id}>
-                    {plan.name} — {formatMoney(plan.priceCents, plan.currency)}
+                    {plan.name} — {format.money(plan.priceCents, plan.currency)}
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="field">
-              <span className="field__label">{t('subscription.assign.statusLabel')}</span>
+            </Field>
+            <Field id={statusFieldId} label={t('subscription.assign.statusLabel')}>
               <select
-                className="input"
+                id={statusFieldId}
+                className="pt-select"
                 value={status}
                 disabled={assigning}
                 onChange={(e) => setStatus(e.target.value as SubscriptionStatus)}
@@ -302,14 +310,24 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
                   </option>
                 ))}
               </select>
-            </label>
+            </Field>
           </div>
-
-          <div className="form-actions">
+        </div>
+        <div className="pt-cfoot">
+          <span className="pt-cstat" role="status">
+            {assignDone && !assigning ? (
+              <>
+                <Check size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{t('subscription.assign.saved')}</span>
+              </>
+            ) : null}
+          </span>
+          <div className="pt-btns">
             <button
               type="button"
-              className="btn btn--primary"
+              className="pt-btn pt-btn--pri"
               disabled={assigning || planId === ''}
+              aria-busy={assigning}
               onClick={submitAssign}
             >
               {assigning ? (
@@ -322,35 +340,30 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
               )}
             </button>
           </div>
-        </section>
+        </div>
+      </Card>
 
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('subscription.override.heading')}</h3>
-          </div>
-          <p className="text-secondary editor-section__hint">
-            {t('subscription.override.description')}
-          </p>
-
+      <Card labelledBy={`${ids}-override`}>
+        <CardHead
+          titleId={`${ids}-override`}
+          icon={<SlidersHorizontal size={20} strokeWidth={1.8} />}
+          tone="amber"
+          title={t('subscription.override.heading')}
+          sub={t('subscription.override.description')}
+        />
+        <div className="pt-cbody pt-form">
           {overrideError ? (
-            <p className="form-banner form-banner--error" role="alert">
-              <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+            <Notice tone="bad" role="alert">
               {overrideError}
-            </p>
-          ) : null}
-          {overrideDone && !savingOverride ? (
-            <p className="form-banner form-banner--success" role="status">
-              <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
-              {t('subscription.override.saved')}
-            </p>
+            </Notice>
           ) : null}
 
           {QUOTA_KEYS.map((key) => {
             const quota = override.quotas[key]
             const unlimited = quota.value === null
             return (
-              <div className="field" key={key}>
-                <label className="checkbox-label">
+              <div className="pt-field" key={key}>
+                <label className="pt-check">
                   <input
                     type="checkbox"
                     checked={quota.enabled}
@@ -360,17 +373,18 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
                   {t(`entitlements.${key}`)}
                 </label>
                 {quota.enabled ? (
-                  <div className="field-grid">
+                  <div className="pt-grid2">
                     <input
-                      className="input"
+                      className="pt-input"
                       type="number"
                       min={0}
                       step={1}
+                      aria-label={t(`entitlements.${key}`)}
                       value={limitInputValue(quota.value)}
                       disabled={unlimited || savingOverride}
                       onChange={(e) => setQuota(key, { value: parseLimit(e.target.value) })}
                     />
-                    <label className="checkbox-label">
+                    <label className="pt-check">
                       <input
                         type="checkbox"
                         checked={unlimited}
@@ -385,8 +399,8 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
             )
           })}
 
-          <div className="field">
-            <label className="checkbox-label">
+          <div className="pt-field">
+            <label className="pt-check">
               <input
                 type="checkbox"
                 checked={override.commissionEnabled}
@@ -398,27 +412,31 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
               {t('entitlements.commission')}
             </label>
             {override.commissionEnabled ? (
-              <input
-                className="input"
-                type="number"
-                min={0}
-                max={100}
-                step={0.01}
-                value={commissionInput}
-                disabled={savingOverride}
-                onChange={(e) => {
-                  setCommissionInput(e.target.value)
-                  setOverride((prev) => ({
-                    ...prev,
-                    commissionBps: percentInputToBps(e.target.value),
-                  }))
-                }}
-              />
+              <div className="pt-affix">
+                <input
+                  className="pt-input"
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.01}
+                  aria-label={t('entitlements.commission')}
+                  value={commissionInput}
+                  disabled={savingOverride}
+                  onChange={(e) => {
+                    setCommissionInput(e.target.value)
+                    setOverride((prev) => ({
+                      ...prev,
+                      commissionBps: percentInputToBps(e.target.value),
+                    }))
+                  }}
+                />
+                <span aria-hidden="true">%</span>
+              </div>
             ) : null}
           </div>
 
-          <div className="field">
-            <label className="checkbox-label">
+          <div className="pt-field">
+            <label className="pt-check">
               <input
                 type="checkbox"
                 checked={override.featuresEnabled}
@@ -430,9 +448,9 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
               {t('entitlements.featuresLabel')}
             </label>
             {override.featuresEnabled ? (
-              <div className="checkbox-group">
+              <div className="pt-cluster">
                 {SUBSCRIPTION_FEATURES.map((feature) => (
-                  <label className="checkbox-label" key={feature}>
+                  <label className="pt-check" key={feature}>
                     <input
                       type="checkbox"
                       checked={override.features.includes(feature)}
@@ -452,12 +470,22 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
               </div>
             ) : null}
           </div>
-
-          <div className="form-actions">
+        </div>
+        <div className="pt-cfoot">
+          <span className="pt-cstat" role="status">
+            {overrideDone && !savingOverride ? (
+              <>
+                <Check size={16} strokeWidth={2} aria-hidden="true" />
+                <span>{t('subscription.override.saved')}</span>
+              </>
+            ) : null}
+          </span>
+          <div className="pt-btns">
             <button
               type="button"
-              className="btn btn--primary"
+              className="pt-btn pt-btn--pri"
               disabled={savingOverride}
+              aria-busy={savingOverride}
               onClick={submitOverride}
             >
               {savingOverride ? (
@@ -470,8 +498,8 @@ export function OperatorSubscriptionPanel({ operatorId, subscription, plans }: P
               )}
             </button>
           </div>
-        </section>
-      </div>
+        </div>
+      </Card>
     </div>
   )
 }

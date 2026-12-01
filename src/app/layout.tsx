@@ -2,17 +2,14 @@ import type { Metadata, Viewport } from 'next'
 import { Inter, Montserrat_Alternates } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import { NextIntlClientProvider } from 'next-intl'
-import { colors, cssVarsFor, radii, shadows } from '@spark/ui'
+import { tokenCss } from '@spark/ui'
 import { AppThemeProvider } from '../components/AppThemeProvider'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { PageTransitionOverlayProvider } from '../components/PageTransitionOverlay'
 import { resolveLocale } from '../i18n/locales'
-import { authThemeVars } from '../lib/auth-theme'
 import './globals.css'
-import './dashboard-tokens.css'
 import './dashboard-shell.css'
-import './dashboard-overview.css'
-import './profile.css'
+import './portal/index.css'
 
 const inter = Inter({
   subsets: ['latin', 'greek'],
@@ -41,18 +38,10 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
-const lightVars = cssVarsFor(colors.light, radii, shadows.light)
-const darkVars = cssVarsFor(colors.dark, radii, shadows.dark)
-
-// Dark is the default: it applies until the system says it prefers light, and an explicit
-// choice (data-theme, set from localStorage before first paint) always wins over both.
-const themeStyle = `
-:root{${darkVars}${authThemeVars('dark')}}
-@media (prefers-color-scheme: light){ :root:not([data-theme="dark"]){${lightVars}${authThemeVars('light')}} }
-:root[data-theme="dark"]{${darkVars}${authThemeVars('dark')}}
-[data-theme="dark"]{${darkVars}}
-:root[data-theme="light"]{${lightVars}${authThemeVars('light')}}
-`
+// The one token stylesheet, generated from @spark/ui: dark by default, the system's light
+// preference when no choice was made, and an explicit data-theme (set from localStorage before
+// first paint) always wins over both.
+const themeStyle = tokenCss()
 
 // Runs before first paint so a remembered theme never flashes the other one. Storage can be
 // blocked (private mode), hence the try/catch.

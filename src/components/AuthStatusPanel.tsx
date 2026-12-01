@@ -16,14 +16,14 @@ export function AuthStatusPanel({
   message: ReactNode
   children?: ReactNode
 }) {
-  const modifier = tone === 'info' ? '' : ` auth-check__icon--${tone}`
+  const modifier = tone === 'info' ? '' : ` pt-auth__status-icon--${tone}`
 
   return (
-    <div className="auth-form auth-check">
-      <span className={`auth-check__icon${modifier}`} aria-hidden="true">
+    <div className="pt-auth__form pt-auth__status">
+      <span className={`pt-auth__status-icon${modifier}`} aria-hidden="true">
         {icon}
       </span>
-      <p className="auth-card__context" role="status">
+      <p className="pt-auth__context" role="status">
         {message}
       </p>
       {children}

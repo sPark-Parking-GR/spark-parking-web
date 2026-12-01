@@ -39,8 +39,8 @@ export function LegalConsent({
   })
 
   return (
-    <div className="field field--consent">
-      <label className="consent" htmlFor={id}>
+    <div className="pt-auth__consent">
+      <label className="pt-check pt-check--sm pt-check--top" htmlFor={id}>
         <input
           ref={inputRef}
           id={id}
@@ -59,8 +59,16 @@ export function LegalConsent({
         />
         <span>
           {t.rich('consent', {
-            terms: (chunks) => <LegalDocLink document="terms">{chunks}</LegalDocLink>,
-            privacy: (chunks) => <LegalDocLink document="privacy">{chunks}</LegalDocLink>,
+            terms: (chunks) => (
+              <LegalDocLink document="terms" className="pt-ulink">
+                {chunks}
+              </LegalDocLink>
+            ),
+            privacy: (chunks) => (
+              <LegalDocLink document="privacy" className="pt-ulink">
+                {chunks}
+              </LegalDocLink>
+            ),
           })}
         </span>
       </label>
@@ -74,10 +82,14 @@ export function LegalFooterLinks() {
   const t = useTranslations('legal')
 
   return (
-    <nav className="legal-links" aria-label={t('linksLabel')}>
-      <LegalDocLink document="terms">{t('termsName')}</LegalDocLink>
+    <nav className="pt-linkrow" aria-label={t('linksLabel')}>
+      <LegalDocLink document="terms" className="pt-ulink">
+        {t('termsName')}
+      </LegalDocLink>
       <span aria-hidden="true">·</span>
-      <LegalDocLink document="privacy">{t('privacyName')}</LegalDocLink>
+      <LegalDocLink document="privacy" className="pt-ulink">
+        {t('privacyName')}
+      </LegalDocLink>
     </nav>
   )
 }

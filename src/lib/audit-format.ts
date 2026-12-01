@@ -1,6 +1,12 @@
+import type { DashboardFormatters } from './dashboard-format'
+
 type Translator = (key: string, values?: Record<string, string | number>) => string
 
-export function formatRelativeTime(iso: string, t: Translator): string {
+export function formatRelativeTime(
+  iso: string,
+  t: Translator,
+  format: DashboardFormatters,
+): string {
   const date = new Date(iso)
   const minutes = Math.floor((Date.now() - date.getTime()) / 60_000)
 
@@ -14,11 +20,7 @@ export function formatRelativeTime(iso: string, t: Translator): string {
   if (days === 1) return t('time.yesterday')
   if (days < 7) return t('time.daysAgo', { count: days })
 
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
+  return format.dateTime(date, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export type AuditTone = 'primary' | 'success' | 'warning' | 'danger'

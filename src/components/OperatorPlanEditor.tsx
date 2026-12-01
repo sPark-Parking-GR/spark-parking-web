@@ -1,9 +1,9 @@
 'use client'
 
 import { useActionState, useMemo, useReducer, useRef, useState } from 'react'
-import { useFormStatus } from 'react-dom'
+import type { FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { Eye, SlidersHorizontal, Tags } from 'lucide-react'
 import { SUBSCRIPTION_FEATURES } from '@spark/types'
 import { saveOperatorPlanAction } from '@/lib/operator-plan-actions'
 import {
@@ -16,7 +16,14 @@ import {
   operatorPlanDraftSchema,
   percentInputToBps,
 } from '@/lib/operator-plan-schema'
-import { FieldInfo } from './FieldInfo'
+import { Card, CardHead } from './portal/Card'
+import { CheckboxGroup } from './portal/CheckboxGroup'
+import { EditorForm } from './portal/EditorForm'
+import { Field } from './portal/Field'
+import { NullableNumberField } from './portal/NullableNumberField'
+import { SaveFooter } from './portal/SaveFooter'
+import { useUnsavedChangesGuard } from './portal/useUnsavedChangesGuard'
+import { PlanDetailsFields, PlanListingFields } from './subscription-plans/PlanFields'
 import type { QuotaKey } from '@/lib/operator-plan-schema'
 import type { OperatorPlanActionResult } from '@/lib/operator-plan-actions'
 import type { OperatorPlanDraft } from '@/lib/operator-plan-api'
@@ -35,6 +42,7 @@ type Action =
   | { type: 'entitlements'; patch: Partial<Entitlements> }
   | { type: 'quota'; key: QuotaKey; value: number | null }
   | { type: 'feature'; feature: SubscriptionFeature; enabled: boolean }
+  | { type: 'reset'; draft: OperatorPlanDraft }
 
 function reducer(draft: OperatorPlanDraft, action: Action): OperatorPlanDraft {
   switch (action.type) {
@@ -53,6 +61,8 @@ function reducer(draft: OperatorPlanDraft, action: Action): OperatorPlanDraft {
         : draft.entitlements.features.filter((feature) => feature !== action.feature)
       return { ...draft, entitlements: { ...draft.entitlements, features } }
     }
+    case 'reset':
+      return action.draft
     default:
       return draft
   }
@@ -67,18 +77,12 @@ function limitInputValue(value: number | null): string {
   return String(value)
 }
 
-function SubmitButton({ mode }: { mode: 'create' | 'edit' }) {
-  const { pending } = useFormStatus()
-  const t = useTranslations('operatorPlans')
-  return (
-    <button type="submit" className="btn btn--primary" disabled={pending}>
-      {pending
-        ? t('editor.saving')
-        : mode === 'create'
-          ? t('editor.createPlan')
-          : t('editor.saveChanges')}
-    </button>
-  )
+function initialLimits(plan: OperatorPlanDraft): Record<QuotaKey, number> {
+  return {
+    maxFacilities: plan.entitlements.maxFacilities ?? 0,
+    maxTariffPlans: plan.entitlements.maxTariffPlans ?? 0,
+    maxStaffSeats: plan.entitlements.maxStaffSeats ?? 0,
+  }
 }
 
 export function OperatorPlanEditor({ mode, planId, plan }: Props) {
@@ -86,19 +90,14 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
   const [draft, dispatch] = useReducer(reducer, plan)
 
   const boundSave = useMemo(() => saveOperatorPlanAction.bind(null, planId ?? null), [planId])
-  const [state, formAction] = useActionState(boundSave, INITIAL_STATE)
-
+  const [state, formAction, pending] = useActionState(boundSave, INITIAL_STATE)
   const [priceInput, setPriceInput] = useState(() => centsToAmountInput(plan.priceCents))
   const [commissionInput, setCommissionInput] = useState(() =>
     bpsToPercentInput(plan.entitlements.commissionBps),
   )
   // Restores the number an admin had typed when they toggle "Unlimited" off again, so the
   // checkbox is a reversible view of the same field rather than a destructive one.
-  const lastLimits = useRef<Record<QuotaKey, number>>({
-    maxFacilities: plan.entitlements.maxFacilities ?? 0,
-    maxTariffPlans: plan.entitlements.maxTariffPlans ?? 0,
-    maxStaffSeats: plan.entitlements.maxStaffSeats ?? 0,
-  })
+  const lastLimits = useRef<Record<QuotaKey, number>>(initialLimits(plan))
 
   const clientValidation = useMemo(() => {
     const parsed = operatorPlanDraftSchema.safeParse(draft)
@@ -108,6 +107,8 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
   }, [draft, t])
 
   const draftKey = JSON.stringify(draft)
+  const dirty = draftKey !== JSON.stringify(plan)
+  const guard = useUnsavedChangesGuard(dirty && !pending)
 
   function setQuota(key: QuotaKey, value: number | null) {
     if (value !== null && Number.isFinite(value)) {
@@ -116,265 +117,167 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
     dispatch({ type: 'quota', key, value })
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function discard() {
+    dispatch({ type: 'reset', draft: plan })
+    setPriceInput(centsToAmountInput(plan.priceCents))
+    setCommissionInput(bpsToPercentInput(plan.entitlements.commissionBps))
+    lastLimits.current = initialLimits(plan)
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     if (!clientValidation.ok) {
       e.preventDefault()
     }
   }
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} noValidate className="facility-form-card">
+    <EditorForm
+      action={formAction}
+      onSubmit={handleSubmit}
+      serverError={!state.ok ? (state.detail ?? t(state.errorKey)) : null}
+      issues={Array.from(new Set(clientValidation.issues))}
+      issuesTitle={t('editor.fixBeforeSaving')}
+    >
       <input type="hidden" name="draft" value={draftKey} />
+      {guard}
 
-      {!state.ok ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {state.detail ?? t(state.errorKey)}
-        </p>
-      ) : null}
-
-      {!clientValidation.ok ? (
-        <div className="form-banner form-banner--warning" role="status">
-          <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
-          <div className="form-banner__body">
-            <strong>{t('editor.fixBeforeSaving')}</strong>
-            <ul>
-              {Array.from(new Set(clientValidation.issues)).map((msg) => (
-                <li key={msg}>{msg}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : null}
-
-      <section className="editor-section card">
-        <div className="editor-section__head">
-          <h3 className="h-heading">{t('meta.heading')}</h3>
-        </div>
-
-        <div className="field-grid">
-          <label className="field">
-            <span className="field__label">
-              {t('meta.code')}
-              <FieldInfo text={t('meta.info.code')} />
-            </span>
-            <input
-              className="input"
-              type="text"
-              value={draft.code}
-              disabled={mode === 'edit'}
-              onChange={(e) =>
-                dispatch({ type: 'meta', patch: { code: e.target.value.toLowerCase() } })
-              }
-            />
-            {mode === 'edit' ? (
-              <span className="text-secondary editor-section__hint">{t('meta.codeImmutable')}</span>
-            ) : null}
-          </label>
-          <label className="field">
-            <span className="field__label">
-              {t('meta.name')}
-              <FieldInfo text={t('meta.info.name')} />
-            </span>
-            <input
-              className="input"
-              type="text"
-              value={draft.name}
-              onChange={(e) => dispatch({ type: 'meta', patch: { name: e.target.value } })}
-            />
-          </label>
-        </div>
-
-        <label className="field">
-          <span className="field__label">
-            {t('meta.description')}
-            <FieldInfo text={t('meta.info.description')} />
-          </span>
-          <textarea
-            className="input input--textarea"
-            rows={3}
-            value={draft.description}
-            onChange={(e) => dispatch({ type: 'meta', patch: { description: e.target.value } })}
-          />
-        </label>
-
-        <div className="field-grid">
-          <label className="field">
-            <span className="field__label">
-              {t('meta.price')}
-              <FieldInfo text={t('meta.info.price')} />
-            </span>
-            <input
-              className="input"
-              type="number"
-              min={0}
-              step={0.01}
-              value={priceInput}
-              onChange={(e) => {
-                setPriceInput(e.target.value)
-                dispatch({
-                  type: 'meta',
-                  patch: { priceCents: amountInputToCents(e.target.value) },
-                })
-              }}
-            />
-          </label>
-          <label className="field">
-            <span className="field__label">
-              {t('meta.currency')}
-              <FieldInfo text={t('meta.info.currency')} />
-            </span>
-            <input
-              className="input"
-              type="text"
-              maxLength={3}
-              value={draft.currency}
-              onChange={(e) =>
-                dispatch({ type: 'meta', patch: { currency: e.target.value.toUpperCase() } })
-              }
-            />
-          </label>
-        </div>
-
-        <label className="field">
-          <span className="field__label">
-            {t('meta.interval')}
-            <FieldInfo text={t('meta.info.interval')} />
-          </span>
-          <select
-            className="input"
-            value={draft.interval}
-            onChange={(e) =>
-              dispatch({ type: 'meta', patch: { interval: e.target.value as BillingInterval } })
-            }
-          >
-            {BILLING_INTERVALS.map((interval) => (
-              <option key={interval} value={interval}>
-                {t(`meta.intervalOptions.${interval === 'MONTHLY' ? 'monthly' : 'yearly'}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
-
-      <section className="editor-section card">
-        <div className="editor-section__head">
-          <h3 className="h-heading">{t('entitlements.heading')}</h3>
-        </div>
-        <p className="text-secondary editor-section__hint">{t('entitlements.hint')}</p>
-
-        {QUOTA_KEYS.map((key) => {
-          const value = draft.entitlements[key]
-          const unlimited = value === null
-          return (
-            <div className="field" key={key}>
-              <span className="field__label">
-                {t(`entitlements.${key}`)}
-                <FieldInfo text={t(`entitlements.info.${key}`)} />
-              </span>
-              <div className="field-grid">
-                <input
-                  className="input"
-                  type="number"
-                  min={0}
-                  step={1}
-                  value={limitInputValue(value)}
-                  disabled={unlimited}
-                  onChange={(e) => setQuota(key, parseLimit(e.target.value))}
-                />
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    checked={unlimited}
-                    onChange={(e) =>
-                      setQuota(key, e.target.checked ? null : lastLimits.current[key])
-                    }
-                  />
-                  {t('entitlements.unlimited')}
-                </label>
-              </div>
-            </div>
-          )
-        })}
-
-        <label className="field">
-          <span className="field__label">
-            {t('entitlements.commission')}
-            <FieldInfo text={t('entitlements.info.commissionBps')} />
-          </span>
-          <input
-            className="input"
-            type="number"
-            min={0}
-            max={100}
-            step={0.01}
-            value={commissionInput}
-            onChange={(e) => {
-              setCommissionInput(e.target.value)
-              dispatch({
-                type: 'entitlements',
-                patch: { commissionBps: percentInputToBps(e.target.value) },
-              })
+      <Card index={1} labelledBy="operator-plan-details">
+        <CardHead
+          titleId="operator-plan-details"
+          icon={<Tags size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('meta.heading')}
+        />
+        <div className="pt-cbody pt-form">
+          <PlanDetailsFields
+            namespace="operatorPlans"
+            mode={mode}
+            code={draft.code}
+            name={draft.name}
+            description={draft.description}
+            price={priceInput}
+            currency={draft.currency}
+            interval={draft.interval}
+            intervalOptions={BILLING_INTERVALS.map((interval) => ({
+              value: interval,
+              label: t(`meta.intervalOptions.${interval === 'MONTHLY' ? 'monthly' : 'yearly'}`),
+            }))}
+            codeHelp={t('meta.codeImmutable')}
+            onCode={(value) => dispatch({ type: 'meta', patch: { code: value.toLowerCase() } })}
+            onName={(name) => dispatch({ type: 'meta', patch: { name } })}
+            onDescription={(description) => dispatch({ type: 'meta', patch: { description } })}
+            onPrice={(value) => {
+              setPriceInput(value)
+              dispatch({ type: 'meta', patch: { priceCents: amountInputToCents(value) } })
             }}
-          />
-        </label>
-
-        <div className="field checkbox-group">
-          <span className="field__label">
-            {t('entitlements.featuresLabel')}
-            <FieldInfo text={t('entitlements.info.features')} />
-          </span>
-          {SUBSCRIPTION_FEATURES.map((feature) => (
-            <label className="checkbox-label" key={feature}>
-              <input
-                type="checkbox"
-                checked={draft.entitlements.features.includes(feature)}
-                onChange={(e) => dispatch({ type: 'feature', feature, enabled: e.target.checked })}
-              />
-              {t(`entitlements.features.${FEATURE_LABEL_KEY[feature]}`)}
-            </label>
-          ))}
-        </div>
-      </section>
-
-      <section className="editor-section card">
-        <div className="editor-section__head">
-          <h3 className="h-heading">{t('visibility.heading')}</h3>
-        </div>
-
-        <div className="field checkbox-group">
-          <label className="checkbox-label">
-            <input
-              type="checkbox"
-              checked={draft.isPublic}
-              onChange={(e) => dispatch({ type: 'meta', patch: { isPublic: e.target.checked } })}
-            />
-            {t('visibility.isPublic')}
-            <FieldInfo text={t('visibility.info.isPublic')} />
-          </label>
-        </div>
-
-        <label className="field">
-          <span className="field__label">
-            {t('visibility.sortOrder')}
-            <FieldInfo text={t('visibility.info.sortOrder')} />
-          </span>
-          <input
-            className="input"
-            type="number"
-            min={0}
-            step={1}
-            value={Number.isNaN(draft.sortOrder) ? '' : String(draft.sortOrder)}
-            onChange={(e) =>
-              dispatch({ type: 'meta', patch: { sortOrder: parseLimit(e.target.value) } })
+            onCurrency={(value) =>
+              dispatch({ type: 'meta', patch: { currency: value.toUpperCase() } })
+            }
+            onInterval={(value) =>
+              dispatch({ type: 'meta', patch: { interval: value as BillingInterval } })
             }
           />
-        </label>
-      </section>
+        </div>
+      </Card>
 
-      <div className="form-actions">
-        <SubmitButton mode={mode} />
-      </div>
-    </form>
+      <Card index={2} labelledBy="operator-plan-entitlements">
+        <CardHead
+          titleId="operator-plan-entitlements"
+          icon={<SlidersHorizontal size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('entitlements.heading')}
+          sub={t('entitlements.hint')}
+        />
+        <div className="pt-cbody pt-form">
+          <div className="pt-grid3">
+            {QUOTA_KEYS.map((key) => {
+              const value = draft.entitlements[key]
+              const unlimited = value === null
+              return (
+                <NullableNumberField
+                  key={key}
+                  id={`plan-${key}`}
+                  label={t(`entitlements.${key}`)}
+                  info={t(`entitlements.info.${key}`)}
+                  value={limitInputValue(value)}
+                  off={unlimited}
+                  offLabel={t('entitlements.unlimited')}
+                  onChange={(next) => setQuota(key, parseLimit(next))}
+                  onOffChange={(off) => setQuota(key, off ? null : lastLimits.current[key])}
+                />
+              )
+            })}
+          </div>
+
+          <div className="pt-grid2">
+            <Field
+              id="plan-commission"
+              label={t('entitlements.commission')}
+              info={t('entitlements.info.commissionBps')}
+            >
+              <input
+                id="plan-commission"
+                className="pt-input"
+                type="number"
+                min={0}
+                max={100}
+                step={0.01}
+                value={commissionInput}
+                onChange={(e) => {
+                  setCommissionInput(e.target.value)
+                  dispatch({
+                    type: 'entitlements',
+                    patch: { commissionBps: percentInputToBps(e.target.value) },
+                  })
+                }}
+              />
+            </Field>
+          </div>
+
+          <CheckboxGroup
+            legend={t('entitlements.featuresLabel')}
+            info={t('entitlements.info.features')}
+            options={SUBSCRIPTION_FEATURES.map((feature) => ({
+              value: feature,
+              label: t(`entitlements.features.${FEATURE_LABEL_KEY[feature]}`),
+            }))}
+            selected={draft.entitlements.features}
+            onToggle={(feature, enabled) =>
+              dispatch({ type: 'feature', feature: feature as SubscriptionFeature, enabled })
+            }
+          />
+        </div>
+      </Card>
+
+      <Card index={3} labelledBy="operator-plan-visibility">
+        <CardHead
+          titleId="operator-plan-visibility"
+          icon={<Eye size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('visibility.heading')}
+        />
+        <div className="pt-cbody pt-form">
+          <PlanListingFields
+            isPublicLabel={t('visibility.isPublic')}
+            isPublicInfo={t('visibility.info.isPublic')}
+            sortOrderLabel={t('visibility.sortOrder')}
+            sortOrderInfo={t('visibility.info.sortOrder')}
+            isPublic={draft.isPublic}
+            sortOrder={Number.isNaN(draft.sortOrder) ? '' : String(draft.sortOrder)}
+            onIsPublic={(isPublic) => dispatch({ type: 'meta', patch: { isPublic } })}
+            onSortOrder={(value) =>
+              dispatch({ type: 'meta', patch: { sortOrder: parseLimit(value) } })
+            }
+          />
+        </div>
+        <SaveFooter
+          dirty={dirty}
+          pending={pending}
+          disabled={!clientValidation.ok}
+          saveLabel={mode === 'create' ? t('editor.createPlan') : undefined}
+          onDiscard={discard}
+        />
+      </Card>
+    </EditorForm>
   )
 }

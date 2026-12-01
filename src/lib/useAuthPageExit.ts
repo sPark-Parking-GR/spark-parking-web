@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePageTransitionOverlay } from '@/components/PageTransitionOverlay'
 
-// Must match the exit animation duration in globals.css (fadeOutForward = 380ms).
+// Must match the exit animation duration in portal/auth.css (pt-auth-out = --dur-enter, 380ms).
 export const AUTH_EXIT_DURATION_MS = 380
 
 /**

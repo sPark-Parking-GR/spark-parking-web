@@ -1,13 +1,15 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { AlertCircle } from 'lucide-react'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { SearchInput } from '@/components/SearchInput'
 import { MobileUsersFilters } from '@/components/MobileUsersFilters'
 import { MobileUsersTable } from '@/components/MobileUsersTable'
 import { Pagination } from '@/components/Pagination'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { buildQuery, requireSession } from '@/lib/dal'
 import { listMobileUsers } from '@/lib/mobile-user-api'
@@ -43,6 +45,7 @@ export default async function AdminMobileUsersPage({ searchParams }: PageProps) 
   }
 
   const t = await getTranslations('adminMobileUsers')
+  const tPortal = await getTranslations('portal')
   const params = await searchParams
   const search = params.search?.trim() ?? ''
   const status = parseStatus(params.status)
@@ -71,20 +74,15 @@ export default async function AdminMobileUsersPage({ searchParams }: PageProps) 
   const hasFilters = Boolean(search || status || provider)
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="table-toolbar">
+      <Toolbar>
         <SearchInput param="search" placeholder={t('searchPlaceholder')} />
-      </div>
-      <div className="table-toolbar table-toolbar--filters">
         <MobileUsersFilters />
-      </div>
+      </Toolbar>
 
       {loadFailed ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('loadError')}
-        </p>
+        <ErrorState variant="card" message={t('loadError')} />
       ) : users && users.items.length > 0 ? (
         <>
           <MobileUsersTable items={users.items} />
@@ -100,8 +98,15 @@ export default async function AdminMobileUsersPage({ searchParams }: PageProps) 
         <EmptyState
           title={t('empty.title')}
           message={hasFilters ? t('emptyFiltered') : t('empty.message')}
+          action={
+            hasFilters ? (
+              <Link href="/admin/mobile-users" className="pt-btn pt-btn--sm">
+                {tPortal('clearFilters')}
+              </Link>
+            ) : undefined
+          }
         />
       )}
-    </>
+    </div>
   )
 }

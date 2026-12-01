@@ -1,0 +1,62 @@
+/* ===== panes: one step's content at a time, sliding in from the side the person moved ===== */
+.pt-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pt-pane {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 520px;
+}
+
+.pt-pane--forward {
+  animation: pt-slide-in var(--dur-enter) var(--ease-spring) both;
+}
+
+.pt-pane--back {
+  animation: pt-slide-back var(--dur-enter) var(--ease-spring) both;
+}
+
+@keyframes pt-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pt-slide-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pt-pane h3 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  outline: none;
+}
+
+.pt-pane > .pt-lead {
+  margin: -8px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-md);
+}
+
+.pt-cluster--loose {
+  --gap: 10px 16px;
+}

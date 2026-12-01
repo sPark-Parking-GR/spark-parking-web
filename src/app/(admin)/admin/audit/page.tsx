@@ -1,14 +1,28 @@
-import { getFormatter, getTranslations } from 'next-intl/server'
+import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
+import { Activity } from 'lucide-react'
 import { AuditFilters } from '@/components/AuditFilters'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { SearchInput } from '@/components/SearchInput'
+import { Card, IconTile } from '@/components/portal/Card'
+import { Toolbar } from '@/components/portal/Toolbar'
+import type { Tone } from '@/components/portal/tone'
 import { listAuditLog } from '@/lib/audit-api'
 import { actionLabel, actionTone, formatRelativeTime } from '@/lib/audit-format'
+import type { AuditTone } from '@/lib/audit-format'
 import { buildQuery, loadPage, requireSession } from '@/lib/dal'
 
 const PAGE_SIZE = 20
+
+const ROW_TONE: Record<AuditTone, Tone> = {
+  primary: 'pri',
+  success: 'good',
+  warning: 'warn',
+  danger: 'bad',
+}
 
 interface PageProps {
   searchParams: Promise<{ skip?: string; action?: string; actorQuery?: string }>
@@ -18,7 +32,8 @@ export default async function AuditPage({ searchParams }: PageProps) {
   await requireSession()
 
   const t = await getTranslations('insights.audit')
-  const format = await getFormatter()
+  const tPortal = await getTranslations('portal')
+  const format = await getDashboardFormatters()
   const { skip: skipParam, action, actorQuery } = await searchParams
   const skip = Math.max(0, parseInt(skipParam ?? '0', 10) || 0)
   const actorQueryTrimmed = actorQuery?.trim() || undefined
@@ -34,57 +49,63 @@ export default async function AuditPage({ searchParams }: PageProps) {
   const hasFilters = Boolean(action || actorQueryTrimmed)
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="table-toolbar">
+      <Toolbar>
         <SearchInput param="actorQuery" placeholder={t('filters.actorPlaceholder')} />
-      </div>
-      <div className="table-toolbar table-toolbar--filters">
         <AuditFilters />
-      </div>
+      </Toolbar>
 
       {items.length === 0 ? (
-        <div className="audit-card">
-          <EmptyState
-            title={t('emptyTitle')}
-            message={hasFilters ? t('emptyFiltered') : t('emptyMessage')}
-          />
-        </div>
+        <EmptyState
+          title={t('emptyTitle')}
+          message={hasFilters ? t('emptyFiltered') : t('emptyMessage')}
+          action={
+            hasFilters ? (
+              <Link href="/admin/audit" className="pt-btn pt-btn--sm">
+                {tPortal('clearFilters')}
+              </Link>
+            ) : undefined
+          }
+        />
       ) : (
         <>
-          <div className="audit-card">
-            {items.map((entry) => {
-              const absolute = format.dateTime(new Date(entry.createdAt), {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              })
-              return (
-                <div key={entry.id} className={`audit-row audit-row--${actionTone(entry.action)}`}>
-                  <span className="audit-row__avatar" aria-hidden="true">
-                    <span className="audit-row__dot" />
-                  </span>
-                  <div className="audit-row__body">
-                    <p className="audit-row__line">
-                      <b className="audit-row__actor">{entry.actorName ?? t('system')}</b>{' '}
-                      {actionLabel(t, entry.action)}
-                    </p>
-                    <p className="audit-row__target" title={entry.entityId}>
-                      {entry.entityType} ·{' '}
-                      {entry.entityLabel
-                        ? `${entry.entityLabel} (${entry.entityId.slice(0, 10)})`
-                        : entry.entityId.slice(0, 10)}
-                    </p>
-                  </div>
-                  <time className="audit-row__when" dateTime={entry.createdAt} title={absolute}>
-                    {formatRelativeTime(entry.createdAt, t)}
-                  </time>
-                </div>
-              )
-            })}
-          </div>
-          <Pagination skip={skip} take={PAGE_SIZE} total={total} buildHref={buildHref} />
+          <Card index={0} label={t('title')}>
+            <ul className="pt-list">
+              {items.map((entry) => {
+                const absolute = format.dateTime(new Date(entry.createdAt), {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })
+                return (
+                  <li key={entry.id}>
+                    <IconTile tone={ROW_TONE[actionTone(entry.action)]} size="sm">
+                      <Activity size={18} strokeWidth={1.8} />
+                    </IconTile>
+                    <div className="pt-list__main">
+                      <span className="pt-list__title">
+                        {entry.actorName ?? t('system')} {actionLabel(t, entry.action)}
+                      </span>
+                      <span className="pt-list__sub pt-trunc" title={entry.entityId}>
+                        {entry.entityType} ·{' '}
+                        {entry.entityLabel
+                          ? `${entry.entityLabel} (${entry.entityId.slice(0, 10)})`
+                          : entry.entityId.slice(0, 10)}
+                      </span>
+                    </div>
+                    <div className="pt-list__end">
+                      <time className="pt-small pt-dim" dateTime={entry.createdAt} title={absolute}>
+                        {formatRelativeTime(entry.createdAt, t, format)}
+                      </time>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </Card>
+          <Pagination skip={skip} take={PAGE_SIZE} total={total} buildHref={buildHref} sticky />
         </>
       )}
-    </>
+    </div>
   )
 }

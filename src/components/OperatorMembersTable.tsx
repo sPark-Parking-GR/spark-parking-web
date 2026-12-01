@@ -1,4 +1,5 @@
-import { getTranslations } from 'next-intl/server'
+import { useTranslations } from 'next-intl'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { ChangeMemberRoleButton } from './ChangeMemberRoleButton'
 import { RemoveMemberButton } from './RemoveMemberButton'
 import type { OperatorMemberSummary, OperatorStatus } from '@/lib/operator-actions'
@@ -12,73 +13,78 @@ interface Props {
   currentUserId: string
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
-
-export async function OperatorMembersTable({
+export function OperatorMembersTable({
   operatorId,
   operatorStatus,
   members,
   canGrantRoles,
   currentUserId,
 }: Props) {
-  const t = await getTranslations('onboarding.detail.members')
-  const tRole = await getTranslations('onboarding.detail.members.roleOptions')
+  const t = useTranslations('onboarding.detail.members')
+  const tRole = useTranslations('onboarding.detail.members.roleOptions')
+  const format = useDashboardFormatters()
   const adminCount = members.filter((m) => m.role === 'ADMIN').length
 
   return (
-    <div className="table-wrapper">
-      <table className="table">
-        <thead>
-          <tr>
-            <th>{t('email')}</th>
-            <th>{t('role')}</th>
-            <th>{t('joined')}</th>
-            <th>{t('actions')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((member) => {
-            const isSelf = member.userId === currentUserId
-            const isSoleAdmin =
-              operatorStatus === 'VERIFIED' && member.role === 'ADMIN' && adminCount === 1
+    <table className="pt-tbl pt-tbl--stack">
+      <thead>
+        <tr>
+          <th scope="col">{t('email')}</th>
+          <th scope="col">{t('role')}</th>
+          <th scope="col" className="pt-r">
+            {t('joined')}
+          </th>
+          <th scope="col">
+            <span className="pt-sr">{t('actions')}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {members.map((member) => {
+          const isSelf = member.userId === currentUserId
+          const isSoleAdmin =
+            operatorStatus === 'VERIFIED' && member.role === 'ADMIN' && adminCount === 1
 
-            return (
-              <tr key={member.userId}>
-                <td>{member.email}</td>
-                <td className="text-secondary">{tRole(member.role)}</td>
-                <td className="text-secondary">{dateFmt.format(new Date(member.createdAt))}</td>
-                <td>
-                  {!canGrantRoles ? (
-                    <span className="text-secondary">—</span>
-                  ) : isSelf ? (
-                    <span className="text-secondary">{t('selfNote')}</span>
-                  ) : isSoleAdmin ? (
-                    <span className="text-secondary">{t('soleAdminNote')}</span>
-                  ) : (
-                    <div className="table-actions">
-                      <ChangeMemberRoleButton
-                        operatorId={operatorId}
-                        userId={member.userId}
-                        email={member.email}
-                        currentRole={member.role as OperatorMemberRole}
-                      />
-                      <RemoveMemberButton
-                        operatorId={operatorId}
-                        userId={member.userId}
-                        email={member.email}
-                      />
-                    </div>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
-    </div>
+          return (
+            <tr key={member.userId}>
+              <td className="pt-wrap">{member.email}</td>
+              <td data-label={t('role')} className="pt-muted">
+                {tRole(member.role)}
+              </td>
+              <td data-label={t('joined')} className="pt-r pt-muted">
+                {format.dateTime(new Date(member.createdAt), {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </td>
+              <td className="pt-c-actions">
+                {!canGrantRoles ? (
+                  <span className="pt-dim">—</span>
+                ) : isSelf ? (
+                  <span className="pt-dim">{t('selfNote')}</span>
+                ) : isSoleAdmin ? (
+                  <span className="pt-dim">{t('soleAdminNote')}</span>
+                ) : (
+                  <div className="pt-cluster">
+                    <ChangeMemberRoleButton
+                      operatorId={operatorId}
+                      userId={member.userId}
+                      email={member.email}
+                      currentRole={member.role as OperatorMemberRole}
+                    />
+                    <RemoveMemberButton
+                      operatorId={operatorId}
+                      userId={member.userId}
+                      email={member.email}
+                    />
+                  </div>
+                )}
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
   )
 }

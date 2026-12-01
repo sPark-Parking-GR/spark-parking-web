@@ -27,14 +27,14 @@ export function FloatingInput({
   const trailing =
     trailingProp ??
     (valid === undefined ? null : (
-      <span className={`float-field__ok${valid ? ' float-field__ok--on' : ''}`} aria-hidden="true">
+      <span className={`pt-float__ok${valid ? ' pt-float__ok--on' : ''}`} aria-hidden="true">
         <Check size={18} strokeWidth={2.4} />
       </span>
     ))
 
   return (
-    <div className="float-field">
-      <span className="float-field__icon" aria-hidden="true">
+    <div className="pt-float">
+      <span className="pt-float__icon" aria-hidden="true">
         {icon}
       </span>
       <input
@@ -42,9 +42,9 @@ export function FloatingInput({
         ref={ref}
         id={id}
         placeholder=" "
-        className={`input float-field__input${trailing ? ' float-field__input--trailing' : ''}${className ? ` ${className}` : ''}`}
+        className={`pt-float__input${trailing ? ' pt-float__input--trailing' : ''}${className ? ` ${className}` : ''}`}
       />
-      <label className="float-field__label" htmlFor={id}>
+      <label className="pt-float__label" htmlFor={id}>
         {label}
       </label>
       {trailing}

@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Notice } from '@/components/portal/Notice'
 import { TeamInviteForm } from '@/components/TeamInviteForm'
 import { TeamMembersTable } from '@/components/TeamMembersTable'
 import { TeamInvitesTable } from '@/components/TeamInvitesTable'
@@ -33,10 +34,10 @@ export default async function TeamPage() {
 
   if (!operatorId) {
     return (
-      <>
+      <div className="pt-page">
         <PageHeader title={t('title')} description={t('description')} />
         <EmptyState title={t('operatorMissing.title')} message={t('operatorMissing.message')} />
-      </>
+      </div>
     )
   }
 
@@ -51,29 +52,23 @@ export default async function TeamPage() {
     throw err
   }
 
+  const hasSeatHeadroom = await hasHeadroomFor('staffSeats')
+
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
-      <p className="text-secondary">{t('explainer')}</p>
+      <Notice tone="info">{t('explainer')}</Notice>
 
-      <TeamInviteForm hasSeatHeadroom={await hasHeadroomFor('staffSeats')} />
+      <TeamInviteForm hasSeatHeadroom={hasSeatHeadroom} />
 
-      {members.length === 0 ? (
-        <EmptyState title={t('empty.title')} message={t('empty.message')} />
-      ) : (
-        <TeamMembersTable
-          operatorId={operatorId}
-          members={members}
-          currentUserId={session.user.id}
-        />
-      )}
+      <TeamMembersTable
+        operatorId={operatorId}
+        members={members}
+        currentUserId={session.user.id}
+        canInvite={hasSeatHeadroom}
+      />
 
-      <h3 className="h-heading">{t('invites.title')}</h3>
-      {invites.length === 0 ? (
-        <p className="text-secondary">{t('invites.empty')}</p>
-      ) : (
-        <TeamInvitesTable items={invites} />
-      )}
-    </>
+      <TeamInvitesTable items={invites} canInvite={hasSeatHeadroom} />
+    </div>
   )
 }

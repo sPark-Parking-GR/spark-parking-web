@@ -11,7 +11,7 @@ import { AuthBanner } from '@/components/AuthBanner'
 import { PasswordField } from '@/components/PasswordField'
 import { PasswordLengthMeter } from '@/components/PasswordLengthMeter'
 import { PasswordRules } from '@/components/PasswordRules'
-import { Stepper } from '@/components/profile/Stepper'
+import { StepIndicator } from '@/components/StepIndicator'
 import { Spinner } from '@/components/Spinner'
 import { peekAuthEmail, stashAuthEmail } from '@/lib/auth-handoff'
 import { resetPasswordAction } from '@/lib/password-reset-actions'
@@ -90,19 +90,19 @@ export function ResetPasswordForm({
 
   if (state.invalidToken) {
     return (
-      <div className="auth-form auth-check">
-        <span className="auth-check__icon auth-check__icon--warn" aria-hidden="true">
+      <div className="pt-auth__form pt-auth__status">
+        <span className="pt-auth__status-icon pt-auth__status-icon--warn" aria-hidden="true">
           <Clock size={28} strokeWidth={1.75} />
         </span>
-        <p className="auth-card__context" role="status">
+        <p className="pt-auth__context" role="status">
           {t('invalidText')}
         </p>
-        <Link href="/forgot-password" className="btn btn--primary btn--block auth-submit">
+        <Link href="/forgot-password" className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block">
           {t('sendNewLink')}
           <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
         </Link>
-        <p className="auth-card__forgot">
-          <Link href="/login" className="auth-back">
+        <p className="pt-auth__links">
+          <Link href="/login" className="pt-auth__back">
             <ArrowLeft size={16} strokeWidth={2.25} aria-hidden="true" />
             {t('backToLogin')}
           </Link>
@@ -112,10 +112,10 @@ export function ResetPasswordForm({
   }
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
+    <form action={formAction} className="pt-auth__form" noValidate>
       {/* The emailed link is steps one and two done: the password was confirmed and the
           mailbox proved. Only the choice of a new one is left. */}
-      <Stepper current={3} />
+      <StepIndicator current={3} />
 
       {email ? (
         <input
@@ -126,7 +126,7 @@ export function ResetPasswordForm({
           readOnly
           tabIndex={-1}
           aria-hidden="true"
-          className="auth-sr-only"
+          className="pt-sr"
         />
       ) : null}
 
@@ -152,7 +152,7 @@ export function ResetPasswordForm({
 
       <button
         type="submit"
-        className="btn btn--primary btn--block auth-submit"
+        className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block"
         disabled={isPending}
         aria-busy={isPending}
       >

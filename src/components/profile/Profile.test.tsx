@@ -5,6 +5,11 @@ import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../../messages/en.json'
+import { ToastProvider } from '@/components/portal/Toast'
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}))
 
 const updateProfileAction = vi.hoisted(() => vi.fn())
 const changePasswordAction = vi.hoisted(() => vi.fn())
@@ -23,7 +28,9 @@ const EMAIL = 'anna@centralpark.gr'
 function renderProfile(initialName = 'Anna Papadaki') {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <ProfileView email={EMAIL} initialName={initialName} roleLabel="Operator admin" />
+      <ToastProvider>
+        <ProfileView email={EMAIL} initialName={initialName} roleLabel="Operator admin" />
+      </ToastProvider>
     </NextIntlClientProvider>,
   )
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
@@ -61,6 +68,22 @@ describe('profile details', () => {
     await user.click(screen.getByRole('button', { name: 'Discard' }))
     expect(nameField()).toHaveValue('Anna Papadaki')
     expect(screen.getByText('All changes saved')).toBeInTheDocument()
+  })
+
+  it('warns before the page unloads while the name is unsaved, and stops after Discard', async () => {
+    const user = renderProfile()
+    const unload = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(unload()).toBe(false)
+    await user.type(nameField(), ' Jr')
+    expect(unload()).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(unload()).toBe(false)
   })
 
   it('follows the name live in the identity card, including the initials', async () => {
@@ -147,7 +170,7 @@ describe('profile without a saved name', () => {
 
     expect(card).toHaveTextContent('AN')
     expect(card.querySelectorAll('small')).toHaveLength(0)
-    expect(card.querySelector('.pf-idc__fallback')).toHaveTextContent(EMAIL)
+    expect(card.querySelector('.pt-idc__fallback')).toHaveTextContent(EMAIL)
     expect(screen.getByText('Add your name', { selector: 'b' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Add your name/ }))
@@ -159,7 +182,7 @@ describe('profile without a saved name', () => {
     await user.type(nameField(), 'Anna Papadaki')
 
     const card = screen.getByRole('complementary')
-    expect(card.querySelector('.pf-idc__fallback')).toBeNull()
+    expect(card.querySelector('.pt-idc__fallback')).toBeNull()
     expect(card).toHaveTextContent(EMAIL)
   })
 })
@@ -172,7 +195,9 @@ describe('password flow', () => {
   it('pairs the credentials for password managers with a hidden username', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <ProfileView email={EMAIL} initialName="A" roleLabel="Operator admin" />
+        <ToastProvider>
+          <ProfileView email={EMAIL} initialName="A" roleLabel="Operator admin" />
+        </ToastProvider>
       </NextIntlClientProvider>,
     )
 

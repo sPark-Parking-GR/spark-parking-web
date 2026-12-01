@@ -1,0 +1,80 @@
+/* ===== centred figure body (gauge with its caption and legend beside or below) ===== */
+.pt-cbody--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 290px;
+  padding: 8px 22px 22px;
+}
+
+.pt-cbody--center > .pt-state {
+  margin: 0;
+  width: 100%;
+}
+
+.pt-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+}
+
+/* One line of caption text with a leading icon. */
+.pt-cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pt-cap svg {
+  color: var(--dim);
+}
+
+.pt-legend {
+  display: flex;
+  gap: 16px;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.pt-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pt-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--pri-2);
+}
+
+.pt-legend i.is-free {
+  background: var(--card-2);
+  box-shadow: inset 0 0 0 1px var(--line-hi);
+}
+
+@container content (min-width: 640px) and (max-width: 1079px) {
+  .pt-cbody--center {
+    flex-direction: row;
+    justify-content: center;
+    gap: 40px;
+    min-height: 0;
+    padding: 16px 22px 24px;
+  }
+
+  .pt-cbody--center > .pt-side {
+    align-items: flex-start;
+  }
+
+  .pt-cbody--center > .pt-gauge {
+    width: 240px;
+  }
+}

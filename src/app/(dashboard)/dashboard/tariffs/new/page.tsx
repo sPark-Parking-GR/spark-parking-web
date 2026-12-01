@@ -39,12 +39,18 @@ export default async function NewTariffPlanPage() {
   const t = await getTranslations('tariffs')
 
   return (
-    <>
-      <PageHeader title={t('new.pageTitle')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('new.pageTitle')}
+        crumbs={[
+          { label: t('list.title'), href: '/dashboard/tariffs' },
+          { label: t('new.pageTitle') },
+        ]}
+      />
       <TariffEditor
         mode="create"
         plan={buildDefaultDraft(t('new.defaultName'), t('new.defaultWindowLabel'))}
       />
-    </>
+    </div>
   )
 }

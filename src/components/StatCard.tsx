@@ -1,9 +1,20 @@
+import Link from 'next/link'
 import { Info } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { toneClass } from './portal/tone'
+import type { Tone } from './portal/tone'
 
-export type StatTone = 'primary' | 'success' | 'warning' | 'neutral' | 'error'
+export type StatTone = 'primary' | 'success' | 'warning' | 'neutral' | 'error' | Tone
 
+const LEGACY_TONE: Record<string, Tone> = {
+  primary: 'blue',
+  success: 'green',
+  warning: 'amber',
+  error: 'bad',
+}
+
+/** KPI tile (`.pt-kpi`); place inside `.pt-kpis` with `data-count`. */
 export function StatCard({
   label,
   value,
@@ -12,6 +23,8 @@ export function StatCard({
   tone = 'primary',
   index = 0,
   trend,
+  href,
+  warn,
 }: {
   label: string
   value: ReactNode
@@ -20,30 +33,42 @@ export function StatCard({
   tone?: StatTone
   index?: number
   trend?: string
+  /** Makes the whole tile a link (the info button stays clickable above it). */
+  href?: string
+  /** Shows `trend` in the warning colour, e.g. "Couldn't load". */
+  warn?: boolean
 }) {
+  const resolved = LEGACY_TONE[tone] ?? (tone as Tone)
+
   return (
-    <div className="stat-card" style={{ animationDelay: `${index * 70}ms` }}>
-      <div className="stat-card__head">
+    <article
+      className={`pt-card pt-kpi pt-rise${warn ? ' pt-kpi--err' : ''}`}
+      style={{ '--i': index } as CSSProperties}
+    >
+      {href ? <Link href={href} className="pt-kpi__link" aria-label={label} /> : null}
+      <div className="pt-kpi__top">
         {Icon ? (
-          <span className={`stat-card__icon stat-card__icon--${tone}`} aria-hidden="true">
-            <Icon size={18} strokeWidth={2} />
+          <span className={`pt-tile pt-tile--sm ${toneClass(resolved)}`} aria-hidden="true">
+            <Icon size={19} strokeWidth={1.8} />
           </span>
         ) : null}
-        <span className="stat-card__label text-secondary">{label}</span>
+        <span className="pt-kpi__lbl">{label}</span>
         {hint ? (
-          <span
-            className="stat-card__info"
+          <button
+            type="button"
+            className="pt-info"
             data-tooltip={hint}
-            tabIndex={0}
-            role="note"
+            data-tooltip-pos="bottom"
             aria-label={hint}
           >
-            <Info size={14} strokeWidth={2} aria-hidden="true" />
-          </span>
+            <Info size={16} strokeWidth={1.8} aria-hidden="true" />
+          </button>
         ) : null}
       </div>
-      <span className="stat-card__value">{value}</span>
-      {trend ? <span className="stat-card__trend text-secondary">{trend}</span> : null}
-    </div>
+      <div>
+        <div className="pt-kpi__val">{value}</div>
+        <div className={`pt-kpi__sub${warn ? ' pt-kpi__sub--warn' : ''}`}>{trend}</div>
+      </div>
+    </article>
   )
 }
