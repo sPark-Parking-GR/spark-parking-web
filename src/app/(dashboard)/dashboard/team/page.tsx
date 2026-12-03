@@ -8,7 +8,7 @@ import { TeamMembersTable } from '@/components/TeamMembersTable'
 import { TeamInvitesTable } from '@/components/TeamInvitesTable'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
-import { getMyOperatorId, getOperatorMembers, listMemberInvites } from '@/lib/team-api'
+import { getMyAdminOperatorId, getOperatorMembers, listMemberInvites } from '@/lib/team-api'
 import { hasHeadroomFor } from '@/lib/plan-headroom'
 import type { TeamMemberInvite, TeamMemberSummary } from '@/lib/team-types'
 
@@ -30,7 +30,14 @@ export default async function TeamPage() {
     // table below, so the page still renders with an empty pending-invites section.
   }
 
-  const operatorId = await getMyOperatorId(invites)
+  let operatorId: string | null
+  try {
+    operatorId = await getMyAdminOperatorId()
+  } catch (err) {
+    if (err instanceof AuthRequiredError) redirect('/login')
+    if (err instanceof ApiError && err.status === 403) redirect('/login?error=restricted')
+    throw err
+  }
 
   if (!operatorId) {
     return (

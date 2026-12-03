@@ -10,6 +10,7 @@ import {
   ScrollText,
   Trash2,
   ShieldCheck,
+  Flag,
   ShieldPlus,
   Store,
   Users,
@@ -44,4 +45,5 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   admins: ShieldPlus,
   settings: Settings,
   ingestion: DatabaseZap,
+  facilityReports: Flag,
 }

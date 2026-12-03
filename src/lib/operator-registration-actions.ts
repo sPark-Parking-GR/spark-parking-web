@@ -6,6 +6,7 @@ import type { AuthResult } from '@spark/types'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@spark/types'
 import { emailField } from '@/lib/email-schema'
 import { legalAcceptanceFields, toLegalAcceptance } from './legal-schema'
+import { forwardingFetch } from './forwarding-fetch'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
@@ -32,7 +33,7 @@ const registerOperatorSchema = z.object({
 // explanation rather than a form that always fails on submit.
 export async function checkRegisterAvailabilityAction(): Promise<RegisterAvailabilityResult> {
   try {
-    const response = await fetch(`${BASE_URL}/auth/register/operator/availability`, {
+    const response = await forwardingFetch(`${BASE_URL}/auth/register/operator/availability`, {
       cache: 'no-store',
     })
     if (!response.ok) return { enabled: false }
@@ -56,7 +57,7 @@ export async function registerOperatorAction(input: {
 
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}/auth/register/operator`, {
+    response = await forwardingFetch(`${BASE_URL}/auth/register/operator`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

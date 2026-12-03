@@ -70,13 +70,29 @@ describe('ingestion navigation', () => {
   })
 })
 
+describe('facility reports navigation', () => {
+  const HREF = '/admin/reports'
+
+  it('is listed in the review group for platform admins and super admins', () => {
+    expect(navForAdmin('platform_admin').some((item) => item.href === HREF)).toBe(true)
+    expect(navForPlatformAdmin('super_admin').some((item) => item.href === HREF)).toBe(true)
+  })
+
+  it('stays out of operator sidebars', () => {
+    for (const role of ['operator_admin', 'operator_staff'] as const) {
+      expect(navForOperator(role, true).some((item) => item.href === HREF)).toBe(false)
+      expect(navForAdmin(role).some((item) => item.href === HREF)).toBe(false)
+    }
+  })
+})
+
 describe('sidebar grouping', () => {
   it('lists every platform admin route under the specified groups, in order', () => {
     const groups = groupNavItems(navForPlatformAdmin('super_admin'))
     expect(groups.map((group) => [group.id, group.items.map((item) => item.icon)])).toEqual([
       ['operations', ['overview', 'analytics', 'bookings', 'scan']],
       ['network', ['operatorDirectory', 'facilities', 'tariffs', 'operatorPlans', 'driverPlans']],
-      ['review', ['onboarding', 'approvals', 'ingestion']],
+      ['review', ['onboarding', 'approvals', 'facilityReports', 'ingestion']],
       ['accounts', ['users', 'mobileUsers', 'admins']],
       ['system', ['audit', 'trash', 'settings']],
     ])

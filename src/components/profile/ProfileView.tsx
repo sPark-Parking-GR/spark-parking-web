@@ -2,22 +2,27 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import type { MfaStatus } from '@spark/types'
 import { useToast } from '@/components/portal/Toast'
 import { DETAILS_ID, IdentityCard } from './IdentityCard'
 import { DetailsCard } from './DetailsCard'
 import { PasswordCard } from './PasswordCard'
+import { SessionsCard } from './SessionsCard'
+import { TwoStepCard } from './TwoStepCard'
 
 interface ProfileViewProps {
   email: string
   initialName: string
   roleLabel: string
+  /** Null when it could not be loaded; the card says so rather than guessing. */
+  mfa: MfaStatus | null
 }
 
 /**
  * Owns what the cards share: the saved name, the name as it is being typed (so the identity
  * card follows keystrokes), and the toast. Each card still owns its own form.
  */
-export function ProfileView({ email, initialName, roleLabel }: ProfileViewProps) {
+export function ProfileView({ email, initialName, roleLabel, mfa }: ProfileViewProps) {
   const t = useTranslations('profile')
   const nameRef = useRef<HTMLInputElement>(null)
   const [savedName, setSavedName] = useState(initialName)
@@ -54,6 +59,8 @@ export function ProfileView({ email, initialName, roleLabel }: ProfileViewProps)
           nameRef={nameRef}
         />
         <PasswordCard email={email} onToast={show} />
+        <TwoStepCard status={mfa} />
+        <SessionsCard />
       </div>
     </div>
   )

@@ -1,7 +1,11 @@
+import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import type { MfaStatus } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { ProfileView } from '@/components/profile/ProfileView'
+import { AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
+import { getMfaStatus } from '@/lib/mfa-api'
 import { roleLabelFor } from '@/lib/shell-account-server'
 
 /**
@@ -21,6 +25,12 @@ export default async function ProfilePage() {
   const session = await requireSession()
   const t = await getTranslations('profile')
   const roleLabel = await roleLabelFor(session.user.role)
+  let mfa: MfaStatus | null = null
+  try {
+    mfa = await getMfaStatus()
+  } catch (err) {
+    if (err instanceof AuthRequiredError) redirect('/login')
+  }
 
   return (
     <div className="pt-page">
@@ -29,6 +39,7 @@ export default async function ProfilePage() {
         email={session.user.email}
         initialName={session.user.displayName ?? ''}
         roleLabel={roleLabel}
+        mfa={mfa}
       />
     </div>
   )

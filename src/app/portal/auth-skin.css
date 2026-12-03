@@ -416,3 +416,22 @@
   --s-pri-text: var(--c-glacier);
   --s-ring: 0 0 0 3px var(--c-sky-28);
 }
+
+/* ----- secrets shown once: the code list and the setup key on the dark surface ----- */
+.pt-auth .pt-codes {
+  background: var(--login-input);
+  border-color: var(--login-input-line);
+  color: var(--login-fg);
+}
+
+.pt-auth .pt-codes li::marker {
+  color: var(--login-dim);
+}
+
+.pt-auth .pt-secret {
+  color: var(--login-fg);
+}
+
+.pt-auth .pt-qr {
+  box-shadow: none;
+}

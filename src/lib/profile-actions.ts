@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { apiFetch, ApiError, AuthRequiredError } from './api'
 import { forgotPasswordAction } from './password-reset-actions'
-import { getActiveSession, refreshSessionUser } from './session'
+import { clearAllSessions, getActiveSession, refreshSessionUser } from './session'
 
 const profileSchema = z.object({
   // Empty clears the name back to the email, which is a legitimate thing to want and the
@@ -107,4 +107,31 @@ export async function requestOwnPasswordResetAction(
 
   const result = await forgotPasswordAction({ email: session.user.email })
   return result.ok ? { ok: true } : { ok: false, errorKey: 'errors.genericError' }
+}
+
+export type SignOutEverywhereResult = {
+  ok: false
+  errorKey: 'errors.genericError' | 'errors.rateLimited'
+}
+
+/**
+ * Ends every session of the caller's own account, this one included: the API moves the
+ * account's revocation watermark, and neither auth provider can re-issue a token without
+ * the password, so the only honest next screen is the sign-in page. A session the API
+ * already refuses is treated the same way — the person asked to be signed out, and is.
+ */
+export async function signOutEverywhereAction(): Promise<SignOutEverywhereResult> {
+  try {
+    await apiFetch<void>('/auth/revoke-sessions', { method: 'POST' })
+  } catch (err) {
+    if (!(err instanceof AuthRequiredError)) {
+      if (err instanceof ApiError && err.status === 429) {
+        return { ok: false, errorKey: 'errors.rateLimited' }
+      }
+      return { ok: false, errorKey: 'errors.genericError' }
+    }
+  }
+
+  await clearAllSessions()
+  redirect('/login')
 }

@@ -45,6 +45,7 @@
 @import './steps.css';
 @import './panes.css';
 @import './password.css';
+@import './secret.css';
 @import './skeleton-steps.css';
 @import './refresh.css';
 @import './table-swap.css';

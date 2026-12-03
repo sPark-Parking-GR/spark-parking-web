@@ -30,6 +30,12 @@ export interface SessionData {
    */
   remember?: boolean
   /**
+   * The API's MFA session token, for an account that passed its second factor at sign-in. It
+   * travels beside the bearer token on every API call; the API refuses that account's bearer
+   * token without it. Never sent to the browser.
+   */
+  mfaToken?: string
+  /**
    * Dashboard cookie only: the wall-clock moment the session is over, fixed at sign-in and never
    * extended by a token refresh. A browser-session cookie is sealed without an expiry (iron-session
    * has no other way to leave `Max-Age` off), so this is the only server-side bound it has —
@@ -57,7 +63,7 @@ export function isDashboardRole(role: UserRole | undefined): boolean {
 // NEXT_PUBLIC_* are needed then — see the CI workflow), so an eager module-level throw
 // here fails the build itself. Deferring to a getter means iron-session only reads
 // `.password` — and this only throws — when a request actually opens or seals a session.
-function getSessionPassword(): string {
+export function getSessionPassword(): string {
   const password = process.env['SESSION_SECRET']
   if (!password || password.length < 32) {
     throw new Error('SESSION_SECRET must be set and at least 32 characters long')
@@ -255,6 +261,8 @@ export async function setSession(scope: SessionScope, data: SessionData): Promis
   session.refreshToken = data.refreshToken
   session.expiresAt = data.expiresAt
   session.user = data.user
+  if (data.mfaToken === undefined) delete session.mfaToken
+  else session.mfaToken = data.mfaToken
   if (data.adminSessionExpiresAt === undefined) delete session.adminSessionExpiresAt
   else session.adminSessionExpiresAt = data.adminSessionExpiresAt
   if (data.remember === undefined) delete session.remember
@@ -269,16 +277,21 @@ export async function clearSession(scope: SessionScope): Promise<void> {
   session.destroy()
 }
 
+/**
+ * `notAfter` caps the session: a sign-in that passed a second factor ends when the API stops
+ * honouring that proof, rather than leaving a cookie behind that the API will refuse.
+ */
 export async function establishSessions(
   data: Omit<SessionData, 'remember' | 'endsAt'>,
-  { remember }: { remember: boolean },
+  { remember, notAfter }: { remember: boolean; notAfter?: number },
 ): Promise<void> {
   const isPlatformTier = isPlatformRole(data.user.role)
+  const deadline = sessionDeadline(remember)
   await setSession('dashboard', {
     ...data,
     adminSessionExpiresAt: isPlatformTier ? Date.now() + ADMIN_TTL_SECONDS * 1000 : undefined,
     remember,
-    endsAt: sessionDeadline(remember),
+    endsAt: notAfter === undefined ? deadline : Math.min(deadline, notAfter),
   })
   if (isPlatformTier) {
     await setSession('admin', data)

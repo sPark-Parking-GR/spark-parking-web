@@ -52,6 +52,19 @@ export const IDENTITY_PERMISSIONS = [
   /** Suspend, reactivate, sign out or erase a mobile (rider) account. */
   'identity:mobile.manage',
   /**
+   * Export the audit log in bulk. In this family rather than beside platform:tenant.read
+   * because an export hands over, in one file, every actor's name, IP and request trail and
+   * every payload unredacted — account data, at a scale no single page view reaches.
+   */
+  'identity:audit.export',
+  /**
+   * Remove another account's second factor (a lost authenticator), which signs it out
+   * everywhere and makes it enrol again. In this family because it lowers the protection on
+   * an account, and a platform admin who could do it to a peer could walk past that peer's
+   * second factor with nothing but their password.
+   */
+  'identity:user.mfa_reset',
+  /**
    * Issue an invite that mints a platform administrator. Deliberately NOT super-admin-only:
    * recruiting a peer is a separate act from managing accounts, and platform admins hold
    * this one permission and nothing else from this family.
@@ -159,8 +172,9 @@ export interface PasswordResetRequest {
 export interface TokenVerificationResult {
   user: AuthUser
   isExpired: boolean
-  // Epoch SECONDS, straight from the JWT `iat` claim — the unit every issuer uses, and
-  // what session revocation compares against. Not milliseconds like `expiresAt`.
+  // Epoch SECONDS: when the session this token belongs to began, which is what session
+  // revocation compares against. The JWT `iat` for authjs; Firebase's `auth_time`, which
+  // survives a refresh where `iat` does not. Not milliseconds like `expiresAt`.
   issuedAt: number
 }
 

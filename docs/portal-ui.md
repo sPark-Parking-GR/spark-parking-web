@@ -606,3 +606,13 @@ pt-btn--lg pt-btn--block` (`--ok` for "done", `--ghost` for the outlined one), `
 `--base-*` tokens (48px buttons with the brand glow, the dark input, the tone triplets), all in
 `portal/auth-skin.css`. Markup is identical on both surfaces; add a rule there, never a second class.
 When `login-` / `base-` fold into the portal set, that file is deleted.
+
+## Additions: secrets shown once (two-step verification)
+
+`portal/secret.css`: `pt-qr` frames a QR code (`QrCode` renders it from `uqr`'s module matrix as
+plain SVG) on a white quiet zone in every theme, because scanners need the contrast; `pt-secret` is
+a key to type by hand (monospace, `user-select: all`, breaks anywhere); `pt-codes` is an `<ol>` of
+one-time codes, two to a row. `RecoveryCodesPanel` composes `pt-codes` with copy and download
+buttons; `TwoStepSetup` composes the whole enrolment (QR, key, code field, then the codes) and is
+used by both the forced enrolment page and the profile card. On the logged-out surface their skin
+comes from `auth-skin.css`, like every other primitive there.

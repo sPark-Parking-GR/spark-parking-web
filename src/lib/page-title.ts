@@ -7,6 +7,7 @@ export type PageTitleKey =
 
 type AuthTitle =
   | 'login'
+  | 'twoStepSetup'
   | 'register'
   | 'forgotPassword'
   | 'resetPassword'
@@ -20,6 +21,7 @@ const doc = (key: AuthTitle): PageTitleKey => ({ namespace: 'documentTitle', key
 // Longest prefix wins, so a detail page (/admin/facilities/42) shares its menu's title and
 // the more specific entries below can override a shorter parent.
 const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
+  ['/login/two-step', doc('twoStepSetup')],
   ['/login', doc('login')],
   ['/register', doc('register')],
   ['/forgot-password', doc('forgotPassword')],
@@ -51,6 +53,7 @@ const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
   ['/admin/mobile-users', nav('mobileUsers')],
   ['/admin/admins', nav('admins')],
   ['/admin/ingestion', nav('ingestion')],
+  ['/admin/reports', nav('facilityReports')],
   ['/admin/settings', nav('settings')],
   ['/admin', nav('overview')],
 ]

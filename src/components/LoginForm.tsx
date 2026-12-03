@@ -16,11 +16,12 @@ import { stashAuthEmail, takeAuthEmail } from '@/lib/auth-handoff'
 import { emailField } from '@/lib/email-schema'
 import { forgetRecentLogin, readRecentLogins, rememberRecentLogin } from '@/lib/recent-logins'
 import type { RecentLogin } from '@/lib/recent-logins'
+import { LoginTwoStepForm } from './two-step/LoginTwoStepForm'
 
 type LoginErrorKind = SignInErrorKey | 'passwordRequired'
 type LoginError = { kind: LoginErrorKind; message: string }
 type LoginState = { error: LoginError | null }
-type Step = 'email' | 'password'
+type Step = 'email' | 'password' | 'code'
 
 const INITIAL_STATE: LoginState = { error: null }
 
@@ -91,6 +92,8 @@ export function LoginForm({
   const [cooldown, setCooldown] = useState(0)
   const [slow, setSlow] = useState(false)
   const [succeeded, setSucceeded] = useState(false)
+  // Set when the second-factor step sent the person back here because its sign-in expired.
+  const [challengeExpired, setChallengeExpired] = useState(false)
   // Read after mount: localStorage does not exist during server render.
   const [recents, setRecents] = useState<RecentLogin[]>([])
 
@@ -115,6 +118,7 @@ export function LoginForm({
         return { error: null }
       }
 
+      setChallengeExpired(false)
       const fromField = formData.get('from')
       const remembered = formData.get('remember') === 'on'
       const result = await signInAction(
@@ -133,6 +137,20 @@ export function LoginForm({
           setCooldownEnd(Date.now() + seconds * 1000)
         }
         return { error: { kind: result.errorKey, message: t(result.errorKey) } }
+      }
+
+      // A second factor is due: the code step comes next on this card, or, for an account that must
+      // first set one up, the setup page. Not signed in yet either way.
+      if ('mfa' in result) {
+        if (result.mfa === 'code') {
+          setPassword('')
+          setStaggered(false)
+          setDirection('forward')
+          setStep('code')
+        } else {
+          onLoginSuccess(result.redirectTo)
+        }
+        return { error: null }
       }
 
       if (remembered) rememberRecentLogin(parsedEmail.data)
@@ -249,6 +267,27 @@ export function LoginForm({
   const itemClass = (extra: string) => `${extra}${staggered ? ' pt-auth__item' : ''}`.trim()
 
   const submitDisabled = isPending || cooldown > 0 || succeeded
+
+  if (step === 'code') {
+    return (
+      <LoginTwoStepForm
+        email={email}
+        onVerified={(redirectTo) => {
+          if (remember) rememberRecentLogin(email)
+          onLoginSuccess(redirectTo)
+        }}
+        onRestart={(reason) => {
+          setDirection('back')
+          if (reason === 'expired') {
+            setChallengeExpired(true)
+            setStep('password')
+          } else {
+            setStep('email')
+          }
+        }}
+      />
+    )
+  }
 
   return (
     <form
@@ -372,6 +411,14 @@ export function LoginForm({
             aria-hidden="true"
             className="pt-sr"
           />
+
+          {challengeExpired && !banner ? (
+            <AuthBanner id={alertId} tone="warn">
+              <span>
+                <strong>{t('challengeExpired')}</strong> {t('twoStep.challengeExpiredHint')}
+              </span>
+            </AuthBanner>
+          ) : null}
 
           {banner ? (
             <AuthBanner

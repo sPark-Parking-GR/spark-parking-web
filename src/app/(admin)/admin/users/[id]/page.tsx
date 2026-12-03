@@ -7,8 +7,10 @@ import {
   Clock,
   History,
   IdCard,
+  LogOut,
   ShieldCheck,
   ShieldOff,
+  ShieldPlus,
   TriangleAlert,
   UserRoundCog,
   X,
@@ -19,6 +21,8 @@ import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { SuspendUserButton } from '@/components/SuspendUserButton'
 import { RestoreUserButton } from '@/components/RestoreUserButton'
+import { RevokeUserSessionsButton } from '@/components/RevokeUserSessionsButton'
+import { ResetUserMfaButton } from '@/components/ResetUserMfaButton'
 import { AssignUserRoleButton } from '@/components/AssignUserRoleButton'
 import { DemoteUserButton } from '@/components/DemoteUserButton'
 import { ApproveUserDemotionButton } from '@/components/ApproveUserDemotionButton'
@@ -82,6 +86,7 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
   }
   const canWriteLifecycle = hasPlatformPermission(session.user.role, 'identity:user.lifecycle')
   const canAssignRole = hasPlatformPermission(session.user.role, 'identity:role.assign')
+  const canResetMfa = hasPlatformPermission(session.user.role, 'identity:user.mfa_reset')
   const canManageBilling = hasPlatformPermission(session.user.role, 'platform:billing.manage')
 
   const { id } = await params
@@ -273,10 +278,57 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
                     label: t('identity.fields.sessionsValidFrom'),
                     value: user.sessionsValidFrom ? dateTime(user.sessionsValidFrom) : none,
                   },
+                  {
+                    label: t('identity.fields.mfa'),
+                    value:
+                      user.mfa.enabled && user.mfa.enabledAt
+                        ? t('mfa.on', { date: dateTime(user.mfa.enabledAt) })
+                        : user.mfa.enrollmentRequired
+                          ? t('mfa.resetPending')
+                          : t('mfa.off'),
+                  },
                 ]}
               />
             </div>
           </Card>
+
+          {canWriteLifecycle && !isSelf && !user.anonymisedAt ? (
+            <Card labelledBy="user-sessions">
+              <CardHead
+                titleId="user-sessions"
+                icon={<LogOut size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('sessions.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <p className="pt-muted">{t('sessions.explain')}</p>
+                <div className="pt-cluster">
+                  <RevokeUserSessionsButton id={user.id} email={user.email} />
+                </div>
+              </div>
+            </Card>
+          ) : null}
+
+          {canResetMfa && user.mfa.enabled && !user.anonymisedAt ? (
+            <Card labelledBy="user-mfa">
+              <CardHead
+                titleId="user-mfa"
+                icon={<ShieldPlus size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('mfa.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <p className="pt-muted">{t('mfa.explain')}</p>
+                {isSelf ? (
+                  <Notice tone="info">{t('mfa.selfNote')}</Notice>
+                ) : (
+                  <div className="pt-cluster">
+                    <ResetUserMfaButton id={user.id} email={user.email} />
+                  </div>
+                )}
+              </div>
+            </Card>
+          ) : null}
 
           <Card labelledBy="user-lifecycle">
             <CardHead

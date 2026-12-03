@@ -45,12 +45,14 @@
       "billing": "Your subscription plan, usage and upgrade requests",
       "mobileUsers": "Rider accounts from the mobile app, with suspend, session and erasure controls",
       "settings": "Switch platform-wide features such as bookings and billing on or off",
-      "ingestion": "Run, pause and monitor the OpenStreetMap parking import"
+      "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
+      "facilityReports": "Rider-reported problems with facilities, to review or dismiss"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
     "settings": "System settings",
-    "ingestion": "Ingestion"
+    "ingestion": "Ingestion",
+    "facilityReports": "Facility reports"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -111,7 +113,8 @@
     "resetPassword": "Reset password",
     "acceptTerms": "Accept terms",
     "acceptInvite": "Accept invite",
-    "acceptAdminInvite": "Accept admin invite"
+    "acceptAdminInvite": "Accept admin invite",
+    "twoStepSetup": "Set up two-step verification"
   },
   "login": {
     "tagline": "Make Parking Smart",
@@ -157,7 +160,26 @@
     "heroSubtitle": "Occupancy, bookings and revenue for every lot you operate, updated as it happens.",
     "rememberMe": "Keep me signed in for 7 days",
     "recentTitle": "Recent sign-ins on this device",
-    "recentRemove": "Remove {email} from recent sign-ins"
+    "recentRemove": "Remove {email} from recent sign-ins",
+    "twoStep": {
+      "heading": "Two-step verification",
+      "codeHint": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication code",
+      "recoveryHint": "Enter one of the recovery codes you saved when you set up two-step verification. Each one works once.",
+      "recoveryLabel": "Recovery code",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use your authenticator app instead",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "startOver": "Sign in with a different account",
+      "codeInvalidHint": "Codes change every 30 seconds. Use the one showing now.",
+      "challengeExpiredHint": "Enter your password again to continue.",
+      "tooManyAttemptsHint": "Two-step verification is locked for now. Try again when the timer ends.",
+      "refusedHint": "Contact sPark support if you believe this is a mistake.",
+      "failedHint": "Check your connection or try again in a moment.",
+      "setupExpiredHint": "Sign in again to continue."
+    },
+    "challengeExpired": "This sign-in has expired."
   },
   "forgotPassword": {
     "tagline": "Make Parking Smart",
@@ -1852,7 +1874,81 @@
         "lifecyclePurgeApproved": "approved a permanent deletion",
         "lifecyclePurgeRejected": "rejected a permanent deletion",
         "lifecyclePurged": "completed a permanent deletion",
-        "ingestionBacklogUpdated": "turned the parking import on or off"
+        "ingestionBacklogUpdated": "turned the parking import on or off",
+        "authSignedIn": "signed in",
+        "authSignInFailed": "failed to sign in",
+        "authSignedOut": "signed out",
+        "authMfaEnrolled": "set up two-factor authentication",
+        "authMfaDisabled": "turned off two-factor authentication",
+        "authMfaChallengeFailed": "failed a two-factor check",
+        "bookingPaymentFailed": "recorded a failed booking payment",
+        "bookingRetentionPurged": "deleted an expired booking record",
+        "paymentSucceededAfterFinalState": "recorded a payment for an already closed booking",
+        "paymentSucceededAfterExpiry": "recorded a payment for an expired booking",
+        "paymentRefundedExternally": "recorded a refund made outside sPark",
+        "walletEntryRetentionPurged": "deleted an expired wallet record",
+        "facilityReportStatusChanged": "changed a facility report's status",
+        "operatorSelfRegistered": "registered as an operator",
+        "operatorVerified": "verified an operator",
+        "operatorSubscriptionBillingEventProcessed": "processed an operator billing event",
+        "operatorSubscriptionProviderSubscriptionCancelled": "cancelled a replaced operator subscription with the provider",
+        "operatorSubscriptionProviderCancelFailed": "could not cancel an operator subscription with the provider",
+        "driverSubscriptionProviderSubscriptionCancelled": "cancelled a replaced driver plan with the provider",
+        "driverSubscriptionProviderCancelFailed": "could not cancel a driver plan with the provider",
+        "driverSubscriptionRetentionPurged": "deleted an expired driver plan record",
+        "userSessionsRevoked": "signed a user out everywhere",
+        "inviteSuperseded": "replaced an invite",
+        "adminInviteSuperseded": "replaced a platform admin invite",
+        "mobileAuthSignedUp": "signed up in the app",
+        "mobileAuthReactivated": "reactivated their app account",
+        "mobileAuthIdentityLinked": "linked a sign-in method",
+        "mobileAuthCredentialsSuperseded": "replaced an unverified app sign-in",
+        "mobileAuthEmailVerified": "verified their app email",
+        "mobileAuthDeactivated": "deactivated their app account",
+        "mobileAuthAccountDeleted": "deleted their app account",
+        "mobileAuthUnverifiedAccountExpired": "removed an unverified app account",
+        "mobilePasswordResetRequested": "asked for an app password reset",
+        "mobilePasswordResetCompleted": "reset their app password",
+        "mobilePasswordChangeRequested": "confirmed their app password to change it",
+        "mobilePasswordChanged": "changed their app password",
+        "mobileUserSuspended": "suspended a rider",
+        "mobileUserReactivated": "reactivated a rider",
+        "mobileUserSessionsRevoked": "signed a rider out everywhere",
+        "mobileUserErased": "erased a rider's account",
+        "mobileUserRetentionPurged": "deleted an expired rider account",
+        "systemFlagUpdated": "changed a system switch",
+        "auditExported": "exported the audit log",
+        "auditPayloadViewed": "viewed an audit entry's details",
+        "authMfaChallengeIssued": "was asked for a two-factor code",
+        "authMfaRecoveryUsed": "used a two-factor recovery code",
+        "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
+        "authMfaReset": "reset two-factor authentication"
+      },
+      "detail": {
+        "open": "Details",
+        "title": "Audit entry",
+        "close": "Close",
+        "when": "When",
+        "actor": "Actor",
+        "role": "Role",
+        "action": "Action",
+        "subject": "Subject",
+        "ip": "IP address",
+        "requestId": "Request ID",
+        "none": "—",
+        "changes": "Changes",
+        "field": "Field",
+        "before": "Before",
+        "after": "After",
+        "details": "Details",
+        "noPayload": "No details were recorded for this entry.",
+        "redacted": "Withheld",
+        "notFound": "This entry could not be found."
+      },
+      "export": {
+        "csv": "Export CSV",
+        "json": "Export JSON",
+        "hint": "Downloads up to 10,000 entries matching the current filters. The export is itself recorded in the audit log."
       }
     }
   },
@@ -2045,7 +2141,8 @@
           "emailVerified": "Email verified",
           "created": "Created",
           "updated": "Last updated",
-          "sessionsValidFrom": "Sessions valid from"
+          "sessionsValidFrom": "Sessions valid from",
+          "mfa": "Two-step verification"
         },
         "verified": "Verified",
         "unverified": "Not verified",
@@ -2082,6 +2179,16 @@
         "reasonLabel": "Reason",
         "confirm": "Save role",
         "confirming": "Saving…"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "explain": "Signs this account out of every browser and device it is signed in on. Nothing else changes: they can sign straight back in with their password.",
+        "trigger": "Revoke sessions",
+        "modalTitle": "Revoke all sessions",
+        "modalText": "Every signed-in session of {email} ends now, on every device.",
+        "confirm": "Revoke sessions",
+        "confirming": "Revoking…",
+        "done": "Sessions revoked"
       },
       "suspend": {
         "trigger": "Suspend",
@@ -2135,7 +2242,21 @@
         "title": "Recent activity",
         "empty": "No recorded activity for this account yet."
       },
-      "crumb": "Users"
+      "crumb": "Users",
+      "mfa": {
+        "on": "On since {date}",
+        "off": "Off",
+        "resetPending": "Reset: must be set up again",
+        "title": "Two-step verification",
+        "explain": "For someone who lost their phone and their recovery codes. Their two-step verification is removed, they are signed out everywhere, and they must set it up again at their next sign-in.",
+        "trigger": "Reset two-step verification",
+        "modalTitle": "Reset two-step verification",
+        "modalText": "{email} loses their authenticator and recovery codes, is signed out on every device, and must set up two-step verification again at the next sign-in.",
+        "confirm": "Reset",
+        "confirming": "Resetting…",
+        "done": "Two-step verification reset",
+        "selfNote": "You cannot reset your own. Ask another super admin, or sign in with a recovery code."
+      }
     }
   },
   "team": {
@@ -2428,6 +2549,19 @@
       "stepDone": "Done:",
       "stepOf": "Step {current} of {total}"
     },
+    "sessions": {
+      "heading": "Signed-in devices",
+      "description": "Lost a device, or signed in somewhere you shouldn't have stayed signed in? End every session at once.",
+      "trigger": "Sign out everywhere",
+      "modalTitle": "Sign out everywhere",
+      "modalText": "This ends every session of your account, on every device — including this one. You will need to sign in again.",
+      "confirm": "Sign out everywhere",
+      "confirming": "Signing out…",
+      "errors": {
+        "genericError": "Could not sign you out everywhere. Try again.",
+        "rateLimited": "Too many attempts. Wait a minute and try again."
+      }
+    },
     "changePassword": {
       "heading": "Change password",
       "description": "Enter the password you use now and we'll email you a link to set the new one.",
@@ -2638,6 +2772,52 @@
     "errors": {
       "forbidden": "You do not have permission to change system settings.",
       "genericError": "Could not update the setting. Try again."
+    }
+  },
+  "adminReports": {
+    "title": "Facility reports",
+    "description": "Problems riders reported about a facility. Review each report or dismiss it.",
+    "loadError": "Could not load facility reports. The platform API request failed — try reloading the page.",
+    "showOpen": "Show open reports",
+    "filters": {
+      "statusAria": "Filter by status",
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed",
+      "ALL": "All statuses"
+    },
+    "status": {
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed"
+    },
+    "reason": {
+      "closed": "Facility is closed",
+      "paid": "Facility is paid",
+      "wrongPin": "Pin is in the wrong place",
+      "other": "Other"
+    },
+    "table": {
+      "facility": "Facility",
+      "reason": "Reason",
+      "status": "Status",
+      "created": "Reported",
+      "actions": "Actions"
+    },
+    "actions": {
+      "REVIEWED": "Mark reviewed",
+      "DISMISSED": "Dismiss"
+    },
+    "empty": {
+      "title": "No reports",
+      "open": "There are no open facility reports.",
+      "filtered": "No reports match this filter."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "This report no longer exists.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "genericError": "Something went wrong. Try again."
     }
   },
   "ingestion": {
@@ -2881,6 +3061,83 @@
     "breadcrumbs": {
       "label": "Breadcrumb",
       "unavailable": "Unavailable"
+    }
+  },
+  "twoStep": {
+    "errors": {
+      "codeInvalid": "That code didn't work.",
+      "challengeExpired": "This sign-in has expired.",
+      "setupExpired": "The setup expired. Start again for a new code.",
+      "tooManyAttempts": "Too many incorrect codes. Try again later.",
+      "refused": "We couldn't sign you in.",
+      "failed": "Something went wrong. Try again.",
+      "requiredForRole": "Your role requires two-step verification, so it can't be turned off."
+    },
+    "setup": {
+      "loading": "Preparing your setup…",
+      "retry": "Try again",
+      "scanTitle": "Scan this code with your authenticator app",
+      "scanHint": "Google Authenticator, Microsoft Authenticator, 1Password or any app with time-based codes will do.",
+      "qrLabel": "QR code to add sPark to your authenticator app",
+      "manualToggle": "Can't scan it? Enter the key by hand",
+      "manualLabel": "Setup key",
+      "copyKey": "Copy key",
+      "keyCopied": "Key copied",
+      "codeLabel": "6-digit code from the app",
+      "confirm": "Turn on",
+      "confirming": "Turning on…"
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "hint": "If you lose your phone, each code signs you in once. They are shown only now: keep them somewhere safe, such as a password manager.",
+      "listLabel": "Recovery codes",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "download": "Download .txt",
+      "downloaded": "Downloaded",
+      "fileHeading": "sPark recovery codes",
+      "fileNote": "Each code works once. Keep this file somewhere safe.",
+      "saved": "I have saved my recovery codes",
+      "continue": "Continue"
+    },
+    "page": {
+      "title": "Set up two-step verification",
+      "context": "Your role requires a second step at sign-in. It takes about a minute.",
+      "heroTitle": "One more step keeps it yours.",
+      "heroSubtitle": "A code from your phone at every sign-in means a stolen password is not enough to get in.",
+      "expired": "This sign-in has expired.",
+      "expiredHint": "Sign in again to set up two-step verification.",
+      "backToSignIn": "Back to sign in"
+    },
+    "card": {
+      "heading": "Two-step verification",
+      "description": "A code from your phone at every sign-in, so a stolen password is not enough.",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "since": "On since {date}",
+      "required": "Required for your role",
+      "recoveryLeft": "{count, plural, one {# recovery code left} other {# recovery codes left}}",
+      "setUp": "Set up",
+      "regenerate": "New recovery codes",
+      "regenerateTitle": "Generate new recovery codes",
+      "regenerateText": "Your current recovery codes stop working. Enter a code from your authenticator app to continue.",
+      "regenerateConfirm": "Generate",
+      "regenerating": "Generating…",
+      "newCodesTitle": "Your new recovery codes",
+      "done": "Done",
+      "disable": "Turn off",
+      "disableTitle": "Turn off two-step verification",
+      "disableText": "Your account will be protected by your password alone. Enter a code from your authenticator app, or a recovery code.",
+      "disableConfirm": "Turn off",
+      "disabling": "Turning off…",
+      "disabled": "Two-step verification is off",
+      "codeLabel": "Code from the app",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use a code from the app instead",
+      "recoveryLabel": "Recovery code",
+      "signInAgain": "Two-step verification is on. Sign in again with your password and a code from the app.",
+      "signInAgainButton": "Sign in again",
+      "loadError": "Could not load your two-step verification settings. Refresh the page to try again."
     }
   }
 }
