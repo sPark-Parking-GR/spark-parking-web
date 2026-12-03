@@ -104,6 +104,14 @@ function buildOpeningHours(
   return { is24h: false, schedule }
 }
 
+// Only the business form renders the amenity chips; for any other kind the field is absent
+// (undefined), which must not read as "cleared" and wipe the stored list.
+function parseAmenities(formData: FormData): string[] | undefined {
+  const kind = formData.get('kind')
+  if (kind !== 'BUSINESS' && kind !== null) return undefined
+  return formData.getAll('amenities').map((v) => String(v))
+}
+
 function parseVehicleTypes(formData: FormData): string[] {
   return formData.getAll('vehicleTypes').map((v) => String(v))
 }
@@ -121,7 +129,7 @@ export async function createFacilityAction(
     onlineQuota: formData.get('onlineQuota'),
     vehicleTypes: parseVehicleTypes(formData),
     heightRestrictionCm: formData.get('heightRestrictionCm') || null,
-    amenities: formData.get('amenities'),
+    amenities: parseAmenities(formData),
     cancellationPolicy: formData.get('cancellationPolicy'),
     is24h: formData.get('is24h') === 'true',
     openTime: formData.get('openTime'),
@@ -169,12 +177,7 @@ export async function createFacilityAction(
     ...(isBusiness
       ? { openingHours: buildOpeningHours(is24h, openTime ?? undefined, closeTime ?? undefined) }
       : {}),
-    amenities: amenities
-      ? amenities
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [],
+    amenities: amenities ?? [],
     cancellationPolicy: cancellationPolicy ?? '',
     ...(operatorId ? { operatorId } : {}),
     // Only ever submitted by the platform-admin kind selector; every other caller
@@ -211,7 +214,7 @@ export async function updateFacilityAction(
     onlineQuota: formData.get('onlineQuota'),
     vehicleTypes: parseVehicleTypes(formData),
     heightRestrictionCm: formData.get('heightRestrictionCm') || null,
-    amenities: formData.get('amenities'),
+    amenities: parseAmenities(formData),
     cancellationPolicy: formData.get('cancellationPolicy'),
     is24h: formData.get('is24h') === 'true',
     openTime: formData.get('openTime'),
@@ -261,14 +264,7 @@ export async function updateFacilityAction(
     ...(onlineQuota !== undefined ? { onlineQuota } : {}),
     ...(vehicleTypes && vehicleTypes.length > 0 ? { vehicleTypes } : {}),
     ...(isBusiness && heightRestrictionCm !== undefined ? { heightRestrictionCm } : {}),
-    ...(amenities !== undefined
-      ? {
-          amenities: amenities
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
-        }
-      : {}),
+    ...(amenities !== undefined ? { amenities } : {}),
     ...(cancellationPolicy !== undefined ? { cancellationPolicy } : {}),
     ...(isBusiness
       ? { openingHours: buildOpeningHours(is24h, openTime ?? undefined, closeTime ?? undefined) }
