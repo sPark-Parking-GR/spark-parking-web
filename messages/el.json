@@ -1949,6 +1949,7 @@
         "authMfaRecoveryRegenerated": "δημιούργησε νέους κωδικούς ανάκτησης δύο παραγόντων",
         "authMfaReset": "επανέφερε τον έλεγχο ταυτότητας δύο παραγόντων",
         "operatorProfileUpdated": "ενημέρωσε τα στοιχεία της επιχείρησής του",
+        "operatorTaxIdClaimed": "πρόσθεσε ΑΦΜ στην επαληθευμένη επιχείρησή του",
         "operatorOnboardingCompleted": "ολοκλήρωσε τη ρύθμιση της επιχείρησης",
         "operatorSubscriptionTrialStarted": "ξεκίνησε δωρεάν δοκιμή",
         "operatorSubscriptionTrialReminderSent": "έλαβε υπενθύμιση για τη δοκιμή",

@@ -140,6 +140,7 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   'operator.suspended': { key: 'operatorSuspended', tone: 'danger' },
   'operator.reactivated': { key: 'operatorReactivated', tone: 'success' },
   'operator.profile_updated': { key: 'operatorProfileUpdated', tone: 'primary' },
+  'operator.tax_id_claimed': { key: 'operatorTaxIdClaimed', tone: 'warning' },
   'operator.onboarding_completed': { key: 'operatorOnboardingCompleted', tone: 'success' },
 
   'operator_member.removed': { key: 'operatorMemberRemoved', tone: 'danger' },

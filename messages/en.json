@@ -1949,6 +1949,7 @@
         "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
         "authMfaReset": "reset two-factor authentication",
         "operatorProfileUpdated": "updated their business details",
+        "operatorTaxIdClaimed": "added a tax ID to their verified business",
         "operatorOnboardingCompleted": "finished business setup",
         "operatorSubscriptionTrialStarted": "started a free trial",
         "operatorSubscriptionTrialReminderSent": "was sent a trial reminder",
