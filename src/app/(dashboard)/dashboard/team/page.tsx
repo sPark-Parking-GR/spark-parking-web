@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { supportTags } from '@/components/support-tags'
 import { Notice } from '@/components/portal/Notice'
 import { TeamInviteForm } from '@/components/TeamInviteForm'
 import { TeamMembersTable } from '@/components/TeamMembersTable'
@@ -45,7 +46,10 @@ export default async function TeamPage() {
     return (
       <div className="pt-page">
         <PageHeader title={t('title')} description={t('description')} />
-        <EmptyState title={t('operatorMissing.title')} message={t('operatorMissing.message')} />
+        <EmptyState
+          title={t('operatorMissing.title')}
+          message={t.rich('operatorMissing.message', supportTags())}
+        />
       </div>
     )
   }

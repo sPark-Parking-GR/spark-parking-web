@@ -40,7 +40,7 @@ export function AuthNote({
 }: {
   tone: 'ok' | 'warn'
   title: string
-  hint?: string
+  hint?: ReactNode
   leaving?: boolean
   onGone?: () => void
 }) {

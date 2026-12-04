@@ -4,7 +4,7 @@ interface Props {
   tone?: 'empty' | 'error'
   icon: ReactNode
   title: string
-  message?: string
+  message?: ReactNode
   /** `inset` sits under a card head; `card` stands in for a whole card; `bare` is unframed. */
   variant?: 'inset' | 'card' | 'bare'
   /** Shrinks the icon tile, for states inside small cards. */

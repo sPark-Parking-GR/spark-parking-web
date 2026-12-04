@@ -7,6 +7,7 @@ import { Card, CardHead } from '@/components/portal/Card'
 import { Field, describedBy } from '@/components/portal/Field'
 import { Notice } from '@/components/portal/Notice'
 import { Spinner } from '@/components/Spinner'
+import { supportTags } from '@/components/support-tags'
 import { saveBusinessProfileAction } from '@/lib/onboarding-actions'
 import type { BusinessProfileResult } from '@/lib/onboarding-actions'
 import type { BusinessProfileField } from '@/lib/business-profile-schema'
@@ -38,7 +39,7 @@ export function BusinessDetailsForm({ initial, locked }: Props) {
     setValues((prev) => ({ ...prev, [field]: value }))
   const error = (field: BusinessProfileField) => {
     const key = failure?.fieldErrors?.[field]
-    return key ? t(`errors.${key}`) : undefined
+    return key ? t.rich(`errors.${key}`, supportTags()) : undefined
   }
 
   const lockedFields = (['legalName', 'taxId'] as const).filter((field) => locked[field])
@@ -48,7 +49,9 @@ export function BusinessDetailsForm({ initial, locked }: Props) {
     props: { type?: string; autoComplete?: string; required?: boolean; maxLength: number },
   ) => {
     const id = `business-${field}`
-    const help = locked[field as 'legalName' | 'taxId'] ? t('lockedHint') : t(`help.${field}`)
+    const help = locked[field as 'legalName' | 'taxId']
+      ? t.rich('lockedHint', supportTags())
+      : t(`help.${field}`)
     return (
       <Field
         id={id}
@@ -89,7 +92,7 @@ export function BusinessDetailsForm({ initial, locked }: Props) {
           <input type="hidden" name="lockedFields" value={lockedFields.join(',')} />
           {failure && !failure.fieldErrors ? (
             <Notice tone="bad" role="alert">
-              {failure.detail ?? t(`errors.${failure.errorKey}`)}
+              {failure.detail ?? t.rich(`errors.${failure.errorKey}`, supportTags())}
             </Notice>
           ) : null}
           <div className="pt-grid2">
