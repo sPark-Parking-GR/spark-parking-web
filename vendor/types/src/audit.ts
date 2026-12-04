@@ -65,6 +65,10 @@ export const AUDIT_ACTIONS = [
   'facility.bulk.assignTariff',
 
   'facility_report.status_changed',
+  'review.hidden',
+  'review.restored',
+  'review.replied',
+  'review.reply_deleted',
 
   'tariff_plan.created',
   'tariff_plan.updated',

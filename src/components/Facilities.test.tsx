@@ -337,6 +337,51 @@ describe('FacilityForm', () => {
     await user.click(van)
     expect(van).toHaveAttribute('aria-pressed', 'true')
   })
+
+  it('renders amenity chips grouped by category, with only vocabulary values pre-selected', () => {
+    renderIntl(<FacilityForm mode="edit" facility={{ ...FACILITY, amenities: ['cctv', 'wifi'] }} />)
+
+    for (const name of [
+      'Access',
+      'Security',
+      'Vehicles',
+      'Accessibility',
+      'Payment',
+      'Convenience',
+    ]) {
+      expect(screen.getByRole('group', { name })).toBeInTheDocument()
+    }
+    const security = within(screen.getByRole('group', { name: 'Security' }))
+    expect(security.getAllByRole('button')).toHaveLength(3)
+    expect(security.getByRole('button', { name: 'CCTV' })).toHaveAttribute('aria-pressed', 'true')
+    expect(security.getByRole('button', { name: 'Well lit' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    expect(screen.queryByText(/wifi/i)).toBeNull()
+  })
+
+  it('toggles amenities by keyboard and submits each pick as a hidden input', async () => {
+    const user = userEvent.setup()
+    const { container } = renderIntl(
+      <FacilityForm mode="edit" facility={{ ...FACILITY, amenities: ['cctv'] }} />,
+    )
+    const hidden = () =>
+      Array.from(
+        container.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="amenities"]'),
+      ).map((i) => i.value)
+
+    expect(hidden()).toEqual(['cctv'])
+    const valet = screen.getByRole('button', { name: 'Valet' })
+    valet.focus()
+    await user.keyboard('{Enter}')
+    expect(valet).toHaveAttribute('aria-pressed', 'true')
+    expect(hidden()).toEqual(['cctv', 'valet'])
+
+    await user.click(screen.getByRole('button', { name: 'CCTV' }))
+    expect(hidden()).toEqual(['valet'])
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument()
+  })
 })
 
 describe('PublishFacilityToggle', () => {

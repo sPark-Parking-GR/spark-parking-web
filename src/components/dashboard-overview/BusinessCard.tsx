@@ -1,16 +1,19 @@
 import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { Building2 } from 'lucide-react'
 import { Card, CardHead } from '@/components/portal/Card'
 import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
 import { Notice } from '@/components/portal/Notice'
 import { StatusPill } from '@/components/portal/StatusPill'
+import { StarRating } from '@/components/ratings/StarRating'
 import { getFacilityForEdit } from '@/lib/api'
 import { businessStatus, nextSetupStep } from '@/lib/business-status'
 import type { BusinessStatus } from '@/lib/business-status'
 import { loadOnboarding } from '@/lib/onboarding-api'
 import { ONBOARDING_PATH } from '@/lib/onboarding-gate'
 import { loadPlanUsage } from '@/lib/plan-usage-api'
+import { loadOperatorRatingsOverview } from '@/lib/ratings-api'
+import { formatRatingAverage } from '@/lib/ratings-format'
 import { trialState } from '@/lib/trial-state'
 
 const STATUS_TONE = {
@@ -25,10 +28,14 @@ export async function BusinessCard() {
   const [onboarding, usage] = await Promise.all([loadOnboarding(), loadPlanUsage()])
   if (!onboarding) return null
 
-  const t = await getTranslations('businessCard')
-  const facility = onboarding.facilityId
-    ? await getFacilityForEdit(onboarding.facilityId).catch(() => null)
-    : null
+  const [t, locale] = await Promise.all([getTranslations('businessCard'), getLocale()])
+  const [facility, ratings] = onboarding.facilityId
+    ? await Promise.all([
+        getFacilityForEdit(onboarding.facilityId).catch(() => null),
+        loadOperatorRatingsOverview(onboarding.facilityId),
+      ])
+    : [null, null]
+  const rating = ratings && ratings.summary.count > 0 ? ratings.summary : null
   const status = businessStatus(onboarding.operatorStatus, facility)
   const next = nextSetupStep(onboarding.steps)
   const trial = trialState(usage)
@@ -69,6 +76,22 @@ export async function BusinessCard() {
               ),
             },
             { label: t('facility.address'), value: facility?.address ?? '—' },
+            ...(rating
+              ? [
+                  {
+                    label: t('rating.label'),
+                    value: (
+                      <Link href="/dashboard/ratings" className="pt-link pt-cluster">
+                        <StarRating value={rating.average} />
+                        {t('rating.summary', {
+                          average: formatRatingAverage(rating.average, locale),
+                          count: rating.count,
+                        })}
+                      </Link>
+                    ),
+                  },
+                ]
+              : []),
             {
               label: t('plan.label'),
               value: trialLabel ? `${planLabel} · ${trialLabel}` : planLabel,

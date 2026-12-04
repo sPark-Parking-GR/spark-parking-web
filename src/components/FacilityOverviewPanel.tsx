@@ -8,6 +8,7 @@ import { StatusPill } from '@/components/portal/StatusPill'
 import { StatCard } from '@/components/StatCard'
 import { VEHICLE_ICON } from '@/components/vehicle-icons'
 import type { AdminFacility } from '@/lib/api'
+import { groupSelectedAmenities, humanizeAmenityKey } from '@/lib/facility-amenities'
 import type { VehicleType } from '@spark/types'
 
 const WEEKDAYS = [
@@ -27,6 +28,8 @@ function hourFraction(hhmm: string): number {
 
 export async function FacilityOverviewPanel({ facility }: { facility: AdminFacility }) {
   const t = await getTranslations('facilities')
+  const tAmenities = await getTranslations('amenities')
+  const amenities = groupSelectedAmenities(facility.amenities)
 
   const hoursRows = WEEKDAYS.map((day) => {
     const entry = facility.openingHours.is24h ? null : facility.openingHours.schedule?.[day]
@@ -165,12 +168,28 @@ export async function FacilityOverviewPanel({ facility }: { facility: AdminFacil
             {facility.amenities.length === 0 ? (
               <p className="pt-muted">{t('overview.noAmenities')}</p>
             ) : (
-              <div className="pt-cluster">
-                {facility.amenities.map((amenity) => (
-                  <StatusPill key={amenity} tone="neutral">
-                    {amenity}
-                  </StatusPill>
+              <div className="pt-col">
+                {amenities.groups.map((group) => (
+                  <div key={group.category} className="pt-field">
+                    <span className="pt-label">{tAmenities(`categories.${group.category}`)}</span>
+                    <div className="pt-cluster">
+                      {group.keys.map((key) => (
+                        <StatusPill key={key} tone="neutral">
+                          {tAmenities(`items.${key}`)}
+                        </StatusPill>
+                      ))}
+                    </div>
+                  </div>
                 ))}
+                {amenities.legacy.length > 0 ? (
+                  <div className="pt-cluster">
+                    {amenities.legacy.map((key) => (
+                      <StatusPill key={key} tone="neutral">
+                        {humanizeAmenityKey(key)}
+                      </StatusPill>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             )}
           </div>

@@ -123,6 +123,8 @@ head), not the route boundary.
 | `@/components/portal/Field`                          | label + control + error + help; `describedBy(id,{help,error})`                                                                   |
 | `@/components/portal/SaveFooter`                     | editor save bar: status, Discard, Save; sticky on phones when dirty                                                              |
 | `@/components/portal/Notice`                         | inline banner, `tone` info/good/warn/bad                                                                                         |
+| `@/components/portal/LockedFeature`                  | upsell card for a section the plan lacks: blurred placeholder, `title`, `pitch`, `UpgradeLink` (see below)                       |
+| `@/components/ratings/StarRating`                    | `pt-stars`: five stars filled to a fractional `value`, value as accessible name                                                  |
 | `@/components/portal/StateBlock`                     | dashed empty/error panel, `variant` inset/card/bare                                                                              |
 | `@/components/portal/ErrorState`                     | StateBlock tone error + optional retry; `snug` = 38px button for small cards                                                     |
 | `@/components/portal/Toast`                          | `useToast()` → `{ show(text, tone?) }`; the shell mounts one `ToastProvider`, nothing renders a toast itself                     |
@@ -136,7 +138,7 @@ head), not the route boundary.
 | `@/components/Skeleton`                              | `Skeleton`, `FieldSkeleton`, `CardHeadSkeleton`, `EditorSectionSkeleton`, `TableSkeleton`, `StatCardSkeleton`, `ListSkeleton`    |
 | `@/components/FieldInfo`, `Spinner`, `FloatingInput` | info tooltip button, spinner, floating-label input (auto-skinned in `.pt-page`)                                                  |
 | `@/components/PasswordField`                         | `FloatingInput` + show/hide toggle + caps-lock hint; its `.field` wrapper is skinned in `.pt-page`                               |
-| `@/components/portal/Stepper`                        | generic step indicator (`steps`, zero-based `current`, pre-translated labels); `--steps` sets the column count               |
+| `@/components/portal/Stepper`                        | generic step indicator (`steps`, zero-based `current`, pre-translated labels); `--steps` sets the column count                   |
 | `@/components/StepIndicator`                         | three-step indicator of the password-change flow (also on the reset-password page)                                               |
 | `@/components/BookingStatusBadge`                    | booking status to `StatusPill` (one tone/icon table for every booking surface; pass the label)                                   |
 
@@ -444,6 +446,14 @@ otherwise; pending = `disabled` + `aria-busy` + `<Spinner size={15} />`). A `pt-
   `sort`); `empty` renders a `StateBlock` (with an optional `action`) instead of the table, and a page that
   draws its own empty state omits it. `linked` makes the whole row click through. Server-component
   friendly; the sort pieces below are the only client code in it. See "Sortable tables".
+- `@/components/portal/LockedFeature` — generic stand-in for any plan-gated section (ratings insights
+  today, business insights next). Props: `titleId`, `title`, `pitch` (what the plan adds, one or two
+  sentences), optional `upgradeLabel`, `preview` (decorative placeholder, never real data; defaults to
+  blurred meter rows) and `index`. The preview is `aria-hidden` and `inert`; the control is
+  `UpgradeLink`, which says "contact sPark" while billing is off. Render it when the entitlement is
+  missing instead of the section, and hide any write controls.
+- `pt-stars` / `pt-feed` (`portal/rating.css`) — star rating (`--fill` is the filled percent) and a
+  list of posts (head, body, nested `pt-feed__reply`); built for reviews but not tied to them.
 - `@/components/portal/ConfirmDialog` — confirm pattern for resend / revoke / remove: copy, optional
   controls (`children`), `notice`, Cancel + confirm (`tone` pri | danger). Confirms through
   `onConfirm` + `pending`; while `pending` it cannot be dismissed. Drive it with `useConfirmAction`.

@@ -7,9 +7,13 @@ import { Tabs } from '@/components/portal/Tabs'
 interface Props {
   active: string
   showManagers?: boolean
+  /** Operator view: the facility's ratings overview. */
+  showRatings?: boolean
+  /** Platform view: the facility's reviews, with moderation. */
+  showReviews?: boolean
 }
 
-export function FacilityDetailTabs({ active, showManagers }: Props) {
+export function FacilityDetailTabs({ active, showManagers, showRatings, showReviews }: Props) {
   const t = useTranslations('facilities')
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -25,6 +29,8 @@ export function FacilityDetailTabs({ active, showManagers }: Props) {
   const items = [
     { key: 'overview', label: t('detail.overviewTab') },
     { key: 'manage', label: t('detail.manageTab') },
+    ...(showRatings ? [{ key: 'ratings', label: t('detail.ratingsTab') }] : []),
+    ...(showReviews ? [{ key: 'reviews', label: t('detail.reviewsTab') }] : []),
     ...(showManagers ? [{ key: 'managers', label: t('detail.managersTab') }] : []),
   ].map((item) => ({
     href: hrefFor(item.key),

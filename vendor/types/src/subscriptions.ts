@@ -12,9 +12,9 @@
  * one plan's JSON is indistinguishable from a feature nobody bought, and the failure is
  * silent in the direction that matters: the customer paid and the check returns false.
  *
- * Every member is wired to a real gate, except the two marked as listed ahead of theirs. A
+ * Every member is wired to a real gate, except the one marked as listed ahead of its gate. A
  * flag with no enforcement behind it sells nothing and reads, to everyone downstream, exactly
- * like one that does, so no plan grants those two until their gates exist.
+ * like one that does, so no plan grants it until its gate exists.
  */
 export const SUBSCRIPTION_FEATURES = [
   /** Unlocks period-over-period comparison on the reporting surface. */
@@ -34,16 +34,15 @@ export const SUBSCRIPTION_FEATURES = [
   /**
    * Unlocks the full ratings surface for an operator: every review with filters, the star
    * distribution, per-amenity averages, trend, area benchmark and owner replies.
-   *
-   * Listed ahead of its gate, which lands with facility ratings: a plan can only be edited to
-   * grant a feature this list already knows, and a running API rejects a plan blob naming one
-   * it does not, so the name has to ship one release before any plan carries it.
    */
   'ratings.insights',
   /**
    * Unlocks the advanced business-insights views: long daily series, the funnel, the area
-   * benchmark and busiest hours. Listed ahead of its gate for the same reason as
-   * `ratings.insights`; the gate lands with business insights.
+   * benchmark and busiest hours.
+   *
+   * Listed ahead of its gate, which lands with business insights: a plan can only be edited to
+   * grant a feature this list already knows, and a running API rejects a plan blob naming one
+   * it does not, so the name has to ship one release before any plan carries it.
    */
   'insights.advanced',
 ] as const
