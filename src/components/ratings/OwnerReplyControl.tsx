@@ -9,6 +9,7 @@ import type { PublicReview } from '@spark/types'
 import { REVIEW_BODY_MAX_LENGTH } from '@spark/types'
 import { UpgradeLink } from '@/components/PlanGate'
 import { ConfirmDialog } from '@/components/portal/ConfirmDialog'
+import { Notice } from '@/components/portal/Notice'
 import { TextareaField } from '@/components/portal/TextareaField'
 import { useConfirmAction } from '@/components/portal/useConfirmAction'
 import { deleteReplyAction, replyToReviewAction } from '@/lib/ratings-actions'
@@ -121,10 +122,15 @@ export function OwnerReplyControl({ review }: { review: PublicReview }) {
   const router = useRouter()
   const refresh = () => router.refresh()
 
+  const t = useTranslations('ratings.reply')
+
   return (
-    <div className="pt-cluster">
-      <ReplyDialog review={review} onDone={refresh} />
-      {review.ownerReply ? <DeleteReplyDialog review={review} onDone={refresh} /> : null}
+    <div className="pt-stack">
+      {review.ownerReply?.stale ? <Notice tone="warn">{t('staleNudge')}</Notice> : null}
+      <div className="pt-cluster">
+        <ReplyDialog review={review} onDone={refresh} />
+        {review.ownerReply ? <DeleteReplyDialog review={review} onDone={refresh} /> : null}
+      </div>
     </div>
   )
 }

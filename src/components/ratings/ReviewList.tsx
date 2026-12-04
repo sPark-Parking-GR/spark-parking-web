@@ -47,6 +47,11 @@ function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactN
       {review.ownerReply ? (
         <div className="pt-feed__reply">
           <b>{t('ownerReply')}</b>
+          {review.ownerReply.stale ? (
+            <StatusPill tone="warn" size="sm">
+              {t('replyStale')}
+            </StatusPill>
+          ) : null}
           <p>{review.ownerReply.body}</p>
           <span className="pt-feed__meta">
             {f.dateTime(review.ownerReply.repliedAt, { dateStyle: 'medium' })}

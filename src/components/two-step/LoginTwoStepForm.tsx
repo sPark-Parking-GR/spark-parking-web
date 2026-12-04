@@ -8,6 +8,7 @@ import { MFA_CODE_DIGITS } from '@spark/types'
 import { AuthBanner } from '@/components/AuthBanner'
 import { FloatingInput } from '@/components/FloatingInput'
 import { Spinner } from '@/components/Spinner'
+import { supportTags } from '@/components/support-tags'
 import { verifyTwoStepAction, type TwoStepErrorKey } from '@/lib/mfa-sign-in-actions'
 
 interface Props {
@@ -138,7 +139,8 @@ export function LoginTwoStepForm({ email, onVerified, onRestart }: Props) {
         {error ? (
           <AuthBanner id={alertId} tone={error === 'tooManyAttempts' ? 'warn' : 'error'}>
             <span>
-              <strong>{tTwoStep(`errors.${error}`)}</strong> {t(`twoStep.${error}Hint`)}
+              <strong>{tTwoStep(`errors.${error}`)}</strong>{' '}
+              {t.rich(`twoStep.${error}Hint`, supportTags())}
             </span>
           </AuthBanner>
         ) : null}

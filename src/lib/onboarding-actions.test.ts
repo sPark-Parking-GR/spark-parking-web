@@ -58,16 +58,6 @@ describe('saveBusinessProfileAction', () => {
     expect(updateOperatorProfile).not.toHaveBeenCalled()
   })
 
-  it('maps TAX_ID_TAKEN to an error on the tax id field', async () => {
-    updateOperatorProfile.mockRejectedValue(new ApiError('taken', 409, undefined, 'TAX_ID_TAKEN'))
-    const result = await saveBusinessProfileAction(null, form(filled))
-    expect(result).toEqual({
-      ok: false,
-      errorKey: 'taxIdTaken',
-      fieldErrors: { taxId: 'taxIdTaken' },
-    })
-  })
-
   it.each(['legalName', 'taxId'])('maps IDENTITY_LOCKED on %s to that field', async (field) => {
     updateOperatorProfile.mockRejectedValue(
       new ApiError('locked', 409, undefined, 'IDENTITY_LOCKED', field),

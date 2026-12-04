@@ -69,6 +69,7 @@ export const AUDIT_ACTIONS = [
   'review.restored',
   'review.replied',
   'review.reply_deleted',
+  'review.burst_detected',
 
   'tariff_plan.created',
   'tariff_plan.updated',
@@ -87,6 +88,7 @@ export const AUDIT_ACTIONS = [
   'operator.suspended',
   'operator.reactivated',
   'operator.profile_updated',
+  'operator.tax_id_claimed',
   'operator.onboarding_completed',
 
   'operator_member.removed',

@@ -24,6 +24,7 @@ vi.mock('next/navigation', () => ({
   },
 }))
 
+import { REVIEW_MODERATION_REASON_MAX_LENGTH } from '@spark/types'
 import { ApiError, AuthRequiredError } from './api'
 import { deleteReplyAction, replyToReviewAction, setReviewStatusAction } from './ratings-actions'
 
@@ -136,11 +137,51 @@ describe('setReviewStatusAction', () => {
 
   it.each(['platform_admin', 'super_admin'])('lets %s hide and restore', async (role) => {
     sessionAs(role)
-    expect(await setReviewStatusAction('r1', 'HIDDEN')).toEqual({ ok: true })
+    expect(await setReviewStatusAction('r1', 'HIDDEN', ' Spam ')).toEqual({ ok: true })
+    expect(apiFetch).toHaveBeenLastCalledWith('/admin/reviews/r1', {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'HIDDEN', reason: 'Spam' }),
+    })
     expect(await setReviewStatusAction('r1', 'PUBLISHED')).toEqual({ ok: true })
     expect(apiFetch).toHaveBeenLastCalledWith('/admin/reviews/r1', {
       method: 'PATCH',
       body: JSON.stringify({ status: 'PUBLISHED' }),
+    })
+  })
+
+  it.each([undefined, '', '  ', 'ab', 'x'.repeat(REVIEW_MODERATION_REASON_MAX_LENGTH + 1)])(
+    'will not hide with the reason %j, and does not call the API',
+    async (reason) => {
+      sessionAs('platform_admin')
+      expect(await setReviewStatusAction('r1', 'HIDDEN', reason)).toEqual({
+        ok: false,
+        errorKey: 'errors.invalidReason',
+      })
+      expect(apiFetch).not.toHaveBeenCalled()
+    },
+  )
+
+  it('accepts a reason of exactly the maximum length', async () => {
+    sessionAs('platform_admin')
+    const reason = 'x'.repeat(REVIEW_MODERATION_REASON_MAX_LENGTH)
+    expect(await setReviewStatusAction('r1', 'HIDDEN', reason)).toEqual({ ok: true })
+  })
+
+  it('drops a reason sent with a restore', async () => {
+    sessionAs('platform_admin')
+    await setReviewStatusAction('r1', 'PUBLISHED', 'left over')
+    expect(apiFetch).toHaveBeenCalledWith('/admin/reviews/r1', {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'PUBLISHED' }),
+    })
+  })
+
+  it('maps an API 400 on a hide to the reason field error', async () => {
+    sessionAs('platform_admin')
+    apiFetch.mockRejectedValue(new ApiError('bad', 400))
+    expect(await setReviewStatusAction('r1', 'HIDDEN', 'Spam')).toEqual({
+      ok: false,
+      errorKey: 'errors.invalidReason',
     })
   })
 

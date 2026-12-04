@@ -162,12 +162,46 @@ describe('RatingsPanel', () => {
   it('keeps staff read-only', async () => {
     api.getOperatorRatingsOverview.mockResolvedValue(UNLOCKED)
     api.listOperatorReviews.mockResolvedValue({
-      items: [review({ ownerReply: { body: 'Thanks!', repliedAt: '2026-11-21T10:00:00.000Z' } })],
+      items: [
+        review({
+          ownerReply: { body: 'Thanks!', repliedAt: '2026-11-21T10:00:00.000Z', stale: false },
+        }),
+      ],
       nextCursor: null,
     })
     await renderPanel(false)
     expect(screen.getByText('Thanks!')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /reply/i })).toBeNull()
+  })
+
+  it('flags a reply to an earlier version and nudges the owner to update it', async () => {
+    api.getOperatorRatingsOverview.mockResolvedValue(UNLOCKED)
+    api.listOperatorReviews.mockResolvedValue({
+      items: [
+        review({
+          ownerReply: { body: 'Thanks!', repliedAt: '2026-11-21T10:00:00.000Z', stale: true },
+        }),
+      ],
+      nextCursor: null,
+    })
+    await renderPanel(true)
+    expect(screen.getByText('Replied to an earlier version')).toBeInTheDocument()
+    expect(screen.getByText(/edited this review after your reply/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit reply' })).toBeInTheDocument()
+  })
+
+  it('shows no stale marker on a current reply', async () => {
+    api.getOperatorRatingsOverview.mockResolvedValue(UNLOCKED)
+    api.listOperatorReviews.mockResolvedValue({
+      items: [
+        review({
+          ownerReply: { body: 'Thanks!', repliedAt: '2026-11-21T10:00:00.000Z', stale: false },
+        }),
+      ],
+      nextCursor: null,
+    })
+    await renderPanel(true)
+    expect(screen.queryByText('Replied to an earlier version')).toBeNull()
   })
 
   it('passes the filters to the API and says when nothing matches', async () => {

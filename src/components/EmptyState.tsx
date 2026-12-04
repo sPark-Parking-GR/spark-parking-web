@@ -11,7 +11,7 @@ export function EmptyState({
   action,
 }: {
   title: string
-  message: string
+  message: ReactNode
   icon?: LucideIcon
   /** `card` stands alone in the page; `inset` sits inside a card, under its head. */
   variant?: 'card' | 'inset' | 'bare'

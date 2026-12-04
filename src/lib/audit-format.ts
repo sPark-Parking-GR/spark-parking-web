@@ -119,6 +119,7 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   'review.restored': { key: 'reviewRestored', tone: 'success' },
   'review.replied': { key: 'reviewReplied', tone: 'success' },
   'review.reply_deleted': { key: 'reviewReplyDeleted', tone: 'danger' },
+  'review.burst_detected': { key: 'reviewBurstDetected', tone: 'warning' },
 
   'tariff_plan.created': { key: 'tariffPlanCreated', tone: 'success' },
   'tariff_plan.updated': { key: 'tariffPlanUpdated', tone: 'warning' },
@@ -139,6 +140,7 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   'operator.suspended': { key: 'operatorSuspended', tone: 'danger' },
   'operator.reactivated': { key: 'operatorReactivated', tone: 'success' },
   'operator.profile_updated': { key: 'operatorProfileUpdated', tone: 'primary' },
+  'operator.tax_id_claimed': { key: 'operatorTaxIdClaimed', tone: 'warning' },
   'operator.onboarding_completed': { key: 'operatorOnboardingCompleted', tone: 'success' },
 
   'operator_member.removed': { key: 'operatorMemberRemoved', tone: 'danger' },

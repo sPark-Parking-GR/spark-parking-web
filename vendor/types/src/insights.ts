@@ -83,6 +83,7 @@ export const OPERATOR_ALERT_KINDS = [
   'PENDING_VERIFICATION',
   'FACILITY_UNPUBLISHED',
   'NO_TARIFF',
+  'REVIEW_EDITED_AFTER_REPLY',
 ] as const
 
 export type OperatorAlertKind = (typeof OPERATOR_ALERT_KINDS)[number]

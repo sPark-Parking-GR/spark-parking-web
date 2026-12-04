@@ -127,7 +127,7 @@
     "forbiddenMessage": "This account does not have access to the admin dashboard.",
     "forbiddenMessageHint": "Sign in with an operator or platform administrator account.",
     "restrictedMessage": "Your account no longer has access to the dashboard.",
-    "restrictedMessageHint": "Contact sPark support if you believe this is a mistake.",
+    "restrictedMessageHint": "Contact <support>sPark support</support> if you believe this is a mistake.",
     "emailLabel": "Work email",
     "passwordLabel": "Password",
     "signIn": "Sign in",
@@ -180,7 +180,7 @@
       "codeInvalidHint": "Codes change every 30 seconds. Use the one showing now.",
       "challengeExpiredHint": "Enter your password again to continue.",
       "tooManyAttemptsHint": "Two-step verification is locked for now. Try again when the timer ends.",
-      "refusedHint": "Contact sPark support if you believe this is a mistake.",
+      "refusedHint": "Contact <support>sPark support</support> if you believe this is a mistake.",
       "failedHint": "Check your connection or try again in a moment.",
       "setupExpiredHint": "Sign in again to continue."
     },
@@ -460,6 +460,7 @@
       "invalidOperator": "Invalid operator.",
       "suspendForbidden": "You are not allowed to suspend operators.",
       "reactivateForbidden": "You are not allowed to reactivate operators.",
+      "taxIdAlreadyVerified": "Another verified business already uses this tax ID. Resolve the duplicate before reactivating this one.",
       "operatorNotFound": "Operator not found.",
       "invalidInput": "Invalid input."
     },
@@ -1948,13 +1949,15 @@
         "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
         "authMfaReset": "reset two-factor authentication",
         "operatorProfileUpdated": "updated their business details",
+        "operatorTaxIdClaimed": "added a tax ID to their verified business",
         "operatorOnboardingCompleted": "finished business setup",
         "operatorSubscriptionTrialStarted": "started a free trial",
         "operatorSubscriptionTrialReminderSent": "was sent a trial reminder",
         "reviewHidden": "hid a review",
         "reviewRestored": "restored a hidden review",
         "reviewReplied": "replied to a review",
-        "reviewReplyDeleted": "deleted a reply to a review"
+        "reviewReplyDeleted": "deleted a reply to a review",
+        "reviewBurstDetected": "unusual review activity was detected"
       },
       "detail": {
         "open": "Details",
@@ -2419,7 +2422,7 @@
     },
     "operatorMissing": {
       "title": "Could not load your team",
-      "message": "We could not determine your operator account. Try again shortly, or contact support if the problem continues."
+      "message": "We could not determine your operator account. Try again shortly, or <support>contact support</support> if the problem continues."
     },
     "errors": {
       "forbidden": "You do not have permission to do this.",
@@ -3183,7 +3186,7 @@
   },
   "planGate": {
     "upgrade": "Upgrade your plan",
-    "contactUs": "Contact sPark to change your plan."
+    "contactUs": "<support>Contact sPark</support> to change your plan."
   },
   "trial": {
     "choosePlan": "Choose a plan",
@@ -3198,7 +3201,7 @@
     "gate": {
       "title": "Choose a plan to continue",
       "sub": "Your free trial has ended. Pick a plan to add facilities, tariffs and team members again.",
-      "noPlans": "No plans are available to pick right now. Contact sPark to continue."
+      "noPlans": "No plans are available to pick right now. <support>Contact sPark</support> to continue."
     }
   },
   "setup": {
@@ -3220,7 +3223,7 @@
       "sub": "These appear on invoices and help us verify your business.",
       "saving": "Saving…",
       "continue": "Save and continue",
-      "lockedHint": "Verified businesses cannot change this here. Contact support to change it.",
+      "lockedHint": "Verified businesses cannot change this here. <support>Contact support</support> to change it.",
       "fields": {
         "legalName": "Legal name",
         "taxId": "Tax ID (VAT number)",
@@ -3242,8 +3245,7 @@
         "phoneInvalid": "Enter a valid phone number.",
         "websiteInvalid": "Enter a web address starting with http:// or https://",
         "billingAddressTooLong": "The address is too long.",
-        "taxIdTaken": "A business with this tax ID is already registered.",
-        "identityLocked": "This field can no longer be changed here. Contact support.",
+        "identityLocked": "This field can no longer be changed here. <support>Contact support</support>.",
         "invalidData": "Some details are not valid.",
         "forbidden": "Only the account owner can edit business details.",
         "genericError": "Something went wrong. Try again."
@@ -3407,7 +3409,8 @@
     "review": {
       "verifiedVisit": "Verified visit",
       "amenityRatings": "Ratings by amenity",
-      "ownerReply": "Reply from the business"
+      "ownerReply": "Reply from the business",
+      "replyStale": "Replied to an earlier version"
     },
     "distribution": {
       "title": "Star distribution",
@@ -3462,20 +3465,27 @@
       "deleteText": "The reply is removed from the review for everyone. You can write a new one later.",
       "deleteConfirm": "Delete reply",
       "deleting": "Deleting…",
-      "deleted": "Reply deleted"
+      "deleted": "Reply deleted",
+      "staleNudge": "The rider edited this review after your reply. Check whether your reply still fits and update it."
     },
     "moderation": {
       "hide": "Hide",
       "unhide": "Restore",
       "hideTitle": "Hide this review?",
-      "hideText": "It disappears from the car park and from its rating. The rider is not told, and the review can be restored.",
+      "hideText": "It disappears from the car park and from its rating. The rider sees the reason below, and the review can be restored.",
       "unhideTitle": "Restore this review?",
       "unhideText": "It becomes public again and counts towards the rating.",
       "cancel": "Cancel",
       "working": "Working…",
       "hidden": "Review hidden",
       "restored": "Review restored",
-      "hiddenBadge": "Hidden"
+      "hiddenBadge": "Hidden",
+      "authorSuspended": "Author suspended",
+      "authorSuspendedHelp": "Excluded from public lists and ratings while the account is suspended.",
+      "reasonLabel": "Reason for hiding (shown to the author)",
+      "reasonInvalid": "Enter a reason of 3 to 500 characters.",
+      "reasonRejected": "The reason was not accepted. Check its length and try again.",
+      "reasonShown": "Reason shown to the author: {reason}"
     },
     "admin": {
       "title": "Reviews",
@@ -3488,6 +3498,7 @@
       "notFound": "That review no longer exists.",
       "rateLimited": "Too many requests. Wait a moment and try again.",
       "invalidData": "That could not be saved. Check the text and try again.",
+      "invalidReason": "The reason was not accepted. Enter 3 to 500 characters.",
       "featureRequired": "Replying to reviews is not part of your plan.",
       "trialExpired": "Your free trial has ended. Choose a plan to continue.",
       "genericError": "Something went wrong. Try again."
@@ -3626,6 +3637,7 @@
       "viewAll": "See all {count} unread alerts",
       "fallbackFacility": "Your car park",
       "unknownValue": "—",
+      "reminder": "Reminder {number} of {max}",
       "kinds": {
         "LOW_REVIEW": "{facility} received a {rating}-star review.",
         "RATING_DROP": "The rating of {facility} dropped from {from} to {to}.",
@@ -3637,7 +3649,8 @@
         "QUOTA_REACHED": "You have reached the limit of your plan for {resource, select, facilities {car parks} tariffPlans {tariff plans} staffSeats {team members} other {this resource}}: {limit}.",
         "PENDING_VERIFICATION": "{facility} is waiting for sPark to verify your business. It is not visible to riders yet.",
         "FACILITY_UNPUBLISHED": "{facility} is not published, so riders cannot see it.",
-        "NO_TARIFF": "{facility} has no tariff, so riders cannot book it."
+        "NO_TARIFF": "{facility} has no tariff, so riders cannot book it.",
+        "REVIEW_EDITED_AFTER_REPLY": "A rider edited the {rating}-star review you replied to. Check whether your reply still fits."
       },
       "actions": {
         "LOW_REVIEW": "Read it",
@@ -3650,7 +3663,8 @@
         "QUOTA_REACHED": "See plans",
         "PENDING_VERIFICATION": "Open car park",
         "FACILITY_UNPUBLISHED": "Open car park",
-        "NO_TARIFF": "Set a tariff"
+        "NO_TARIFF": "Set a tariff",
+        "REVIEW_EDITED_AFTER_REPLY": "See ratings"
       },
       "errors": {
         "forbidden": "You do not have permission to do that.",

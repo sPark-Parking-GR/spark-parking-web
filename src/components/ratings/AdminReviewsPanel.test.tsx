@@ -38,6 +38,8 @@ const review = (id: string, status: AdminReview['status'], body: string): AdminR
   verifiedVisit: false,
   createdAt: '2026-11-20T10:00:00.000Z',
   updatedAt: '2026-11-20T10:00:00.000Z',
+  moderationReason: status === 'HIDDEN' ? 'Spam' : null,
+  authorSuspended: false,
   ownerReply: null,
   mine: false,
 })
@@ -73,6 +75,26 @@ describe('AdminReviewsPanel', () => {
     const published = screen.getByText('Fine').closest('li') as HTMLElement
     expect(within(published).queryByText('Hidden')).toBeNull()
     expect(within(published).getByRole('button', { name: 'Hide' })).toBeInTheDocument()
+  })
+
+  it('shows the reason of a hidden review and flags a suspended author', async () => {
+    api.listAdminReviews.mockResolvedValue({
+      items: [{ ...review('r2', 'HIDDEN', 'Rude text'), authorSuspended: true }],
+      nextCursor: null,
+    })
+    await renderPanel()
+    const item = screen.getByText('Rude text').closest('li') as HTMLElement
+    expect(within(item).getByText('Reason shown to the author: Spam')).toBeInTheDocument()
+    expect(within(item).getByText('Author suspended')).toBeInTheDocument()
+  })
+
+  it('shows no suspension badge for an active author', async () => {
+    api.listAdminReviews.mockResolvedValue({
+      items: [review('r1', 'PUBLISHED', 'Fine')],
+      nextCursor: null,
+    })
+    await renderPanel()
+    expect(screen.queryByText('Author suspended')).toBeNull()
   })
 
   it('pages with the cursor the API returned', async () => {

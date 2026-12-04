@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { Tags } from 'lucide-react'
 import type { UserRole } from '@spark/types'
 import { BillingPlanCatalog } from './BillingPlanCatalog'
+import { supportTags } from './support-tags'
 import { Card, CardHead } from '@/components/portal/Card'
 import { Notice } from '@/components/portal/Notice'
 import { listOperatorPlanCatalog } from '@/lib/operator-subscription-api'
@@ -42,7 +43,9 @@ export async function TrialExpiredGate({ role }: { role: UserRole }) {
         {canChoose && plans.length > 0 ? (
           <BillingPlanCatalog plans={plans} currentPlanCode={null} />
         ) : (
-          <Notice tone="warn">{canChoose ? t('gate.noPlans') : t('expired.messageStaff')}</Notice>
+          <Notice tone="warn">
+            {canChoose ? t.rich('gate.noPlans', supportTags()) : t('expired.messageStaff')}
+          </Notice>
         )}
       </div>
     </Card>

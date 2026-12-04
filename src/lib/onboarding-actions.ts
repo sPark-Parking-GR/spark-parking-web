@@ -17,9 +17,6 @@ const FIELDS = ['legalName', 'taxId', 'phone', 'website', 'billingAddress'] as c
 function mapProfileError(err: unknown): BusinessProfileResult {
   if (err instanceof AuthRequiredError) redirect('/login')
   if (err instanceof ApiError) {
-    if (err.status === 409 && err.code === 'TAX_ID_TAKEN') {
-      return { ok: false, errorKey: 'taxIdTaken', fieldErrors: { taxId: 'taxIdTaken' } }
-    }
     if (err.status === 409 && err.code === 'IDENTITY_LOCKED') {
       const field = err.field === 'legalName' ? 'legalName' : 'taxId'
       return {

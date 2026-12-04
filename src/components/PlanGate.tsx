@@ -4,6 +4,7 @@ import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
+import { supportTags } from './support-tags'
 
 const BillingContext = createContext(true)
 
@@ -29,7 +30,7 @@ export function useBillingEnabled(): boolean {
 export function UpgradeLink({ label }: { label?: string }) {
   const t = useTranslations('planGate')
   const billingEnabled = useBillingEnabled()
-  if (!billingEnabled) return <span className="pt-muted">{t('contactUs')}</span>
+  if (!billingEnabled) return <span className="pt-muted">{t.rich('contactUs', supportTags())}</span>
   return (
     <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
       {label ?? t('upgrade')}
