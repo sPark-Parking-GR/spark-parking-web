@@ -1288,7 +1288,9 @@
       "features": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       },
       "info": {
         "maxFacilities": "How many facilities the operator may have at once. Creating one past the limit is refused until they upgrade or remove one.",
@@ -1343,7 +1345,8 @@
         "exempt": "Exempt — no limits apply",
         "subscription": "The assigned plan",
         "subscriptionOverride": "The assigned plan, with a negotiated override",
-        "default": "The platform default plan"
+        "default": "The platform default plan",
+        "trialExpired": "Trial ended — nothing new can be created until a plan is chosen"
       },
       "info": {
         "source": "Where the limits in force come from: an exemption, the assigned plan, that plan adjusted by a negotiated override, or the platform's default plan when there is no subscription."
@@ -1922,7 +1925,11 @@
         "authMfaChallengeIssued": "was asked for a two-factor code",
         "authMfaRecoveryUsed": "used a two-factor recovery code",
         "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
-        "authMfaReset": "reset two-factor authentication"
+        "authMfaReset": "reset two-factor authentication",
+        "operatorProfileUpdated": "updated their business details",
+        "operatorOnboardingCompleted": "finished business setup",
+        "operatorSubscriptionTrialStarted": "started a free trial",
+        "operatorSubscriptionTrialReminderSent": "was sent a trial reminder"
       },
       "detail": {
         "open": "Details",
@@ -2447,7 +2454,9 @@
       "names": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       }
     },
     "plans": {

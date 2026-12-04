@@ -82,6 +82,8 @@ export const AUDIT_ACTIONS = [
   'operator.purged',
   'operator.suspended',
   'operator.reactivated',
+  'operator.profile_updated',
+  'operator.onboarding_completed',
 
   'operator_member.removed',
   'operator_member.role_changed',
@@ -91,6 +93,8 @@ export const AUDIT_ACTIONS = [
   'operator_subscription.override_set',
   'operator_subscription.upgrade_requested',
   'operator_subscription.quota_threshold_warned',
+  'operator_subscription.trial_started',
+  'operator_subscription.trial_reminder_sent',
   'operator_subscription.billing_event_processed',
   'operator_subscription.provider_subscription_cancelled',
   'operator_subscription.provider_cancel_failed',

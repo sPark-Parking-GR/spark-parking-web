@@ -16,6 +16,8 @@ export const FEATURE_LABEL_KEY: Record<SubscriptionFeature, string> = {
   'analytics.advanced': 'analyticsAdvanced',
   'support.priority': 'supportPriority',
   'team.management': 'teamManagement',
+  'ratings.insights': 'ratingsInsights',
+  'insights.advanced': 'insightsAdvanced',
 }
 
 export const STATUS_LABEL_KEY: Record<SubscriptionStatus, string> = {

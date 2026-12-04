@@ -133,6 +133,8 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   'operator.purged': { key: 'operatorPurged', tone: 'danger' },
   'operator.suspended': { key: 'operatorSuspended', tone: 'danger' },
   'operator.reactivated': { key: 'operatorReactivated', tone: 'success' },
+  'operator.profile_updated': { key: 'operatorProfileUpdated', tone: 'primary' },
+  'operator.onboarding_completed': { key: 'operatorOnboardingCompleted', tone: 'success' },
 
   'operator_member.removed': { key: 'operatorMemberRemoved', tone: 'danger' },
   'operator_member.role_changed': { key: 'operatorMemberRoleChanged', tone: 'warning' },
@@ -149,6 +151,14 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   },
   'operator_subscription.quota_threshold_warned': {
     key: 'operatorSubscriptionQuotaThresholdWarned',
+    tone: 'warning',
+  },
+  'operator_subscription.trial_started': {
+    key: 'operatorSubscriptionTrialStarted',
+    tone: 'primary',
+  },
+  'operator_subscription.trial_reminder_sent': {
+    key: 'operatorSubscriptionTrialReminderSent',
     tone: 'warning',
   },
   'operator_subscription.billing_event_processed': {

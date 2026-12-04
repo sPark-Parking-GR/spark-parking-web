@@ -43,6 +43,7 @@ const SOURCE_LABEL_KEY: Record<EntitlementSource, string> = {
   subscription: 'subscription',
   'subscription+override': 'subscriptionOverride',
   default: 'default',
+  trial_expired: 'trialExpired',
 }
 
 const USAGE_ROWS: { quota: QuotaKey; usage: keyof OperatorUsage }[] = [
