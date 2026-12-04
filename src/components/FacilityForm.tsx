@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Building2, Clock, Eye, FileText, MapPin, ParkingSquare } from 'lucide-react'
 import { buildFacilityFormSchema, VEHICLE_TYPE_OPTIONS } from '@/lib/facility-schema'
+import { isFacilityAmenity } from '@spark/types'
+import { AMENITY_GROUPS } from '@/lib/facility-amenities'
 import { KIND_OPTIONS } from '@/lib/facility-display'
 import { createFacilityAction, updateFacilityAction } from '@/lib/facility-actions'
 import type { FacilityActionResult } from '@/lib/facility-actions'
@@ -56,7 +58,7 @@ interface Values {
   totalCapacity: string
   onlineQuota: string
   heightRestrictionCm: string
-  amenities: string
+  amenities: string[]
   cancellationPolicy: string
   operatorId: string
   vehicleTypes: string[]
@@ -81,7 +83,7 @@ function readFacilityFormRaw(form: HTMLFormElement) {
     onlineQuota: fd.get('onlineQuota'),
     vehicleTypes: fd.getAll('vehicleTypes'),
     heightRestrictionCm: fd.get('heightRestrictionCm') || null,
-    amenities: fd.get('amenities'),
+    amenities: fd.getAll('amenities'),
     cancellationPolicy: fd.get('cancellationPolicy'),
     is24h: fd.get('is24h') === 'true',
     openTime: fd.get('openTime'),
@@ -119,7 +121,7 @@ function initialValues(facility?: AdminFacility): Values {
     onlineQuota: facility?.onlineQuota != null ? String(facility.onlineQuota) : '',
     heightRestrictionCm:
       facility?.heightRestrictionCm != null ? String(facility.heightRestrictionCm) : '',
-    amenities: facility?.amenities.join(', ') ?? '',
+    amenities: (facility?.amenities ?? []).filter(isFacilityAmenity),
     cancellationPolicy: facility?.cancellationPolicy ?? '',
     operatorId: '',
     vehicleTypes: facility?.vehicleTypes ?? ['car'],
@@ -147,6 +149,7 @@ export function FacilityForm({
 }: Props) {
   const t = useTranslations('facilities')
   const router = useRouter()
+  const tAmenities = useTranslations('amenities')
   const tOperatorStatus = useTranslations('onboarding')
   const { show } = useToast()
   const [values, setValues] = useState<Values>(() => initialValues(facility))
@@ -540,17 +543,52 @@ export function FacilityForm({
             sub={t('form.policyAmenitiesSub')}
           />
           <div className="pt-cbody pt-form">
-            <Field id="facility-amenities" label={t('form.amenitiesLabel')}>
-              <input
-                id="facility-amenities"
-                className="pt-input"
-                type="text"
-                name="amenities"
-                value={values.amenities}
-                onChange={(e) => update({ amenities: e.target.value })}
-                disabled={isPending}
-              />
-            </Field>
+            <div className="pt-field">
+              <span className="pt-label" id="amenities-label">
+                {t('form.amenitiesLabel')}
+              </span>
+              <p className="pt-help" id="amenities-hint">
+                {t('form.amenitiesHint')}
+              </p>
+              {AMENITY_GROUPS.map((group) => (
+                <div key={group.category} className="pt-field">
+                  <span className="pt-label" id={`amenities-${group.category}-label`}>
+                    {tAmenities(`categories.${group.category}`)}
+                  </span>
+                  <div
+                    className="pt-chips"
+                    role="group"
+                    aria-labelledby={`amenities-${group.category}-label`}
+                    aria-describedby="amenities-hint"
+                  >
+                    {group.keys.map((key) => {
+                      const active = values.amenities.includes(key)
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          className="pt-chip"
+                          aria-pressed={active}
+                          disabled={isPending}
+                          onClick={() =>
+                            update({
+                              amenities: active
+                                ? values.amenities.filter((v) => v !== key)
+                                : [...values.amenities, key],
+                            })
+                          }
+                        >
+                          {tAmenities(`items.${key}`)}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+              {values.amenities.map((value) => (
+                <input key={value} type="hidden" name="amenities" value={value} />
+              ))}
+            </div>
             <Field id="facility-cancellation" label={t('form.cancellationPolicyLabel')}>
               <textarea
                 id="facility-cancellation"

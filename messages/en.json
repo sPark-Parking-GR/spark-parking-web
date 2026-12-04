@@ -780,7 +780,8 @@
       "onlineQuotaLabel": "Online quota",
       "vehicleTypesLabel": "Vehicle types",
       "heightRestrictionLabel": "Height restriction (cm, optional)",
-      "amenitiesLabel": "Amenities (comma-separated, optional)",
+      "amenitiesLabel": "Amenities (optional)",
+      "amenitiesHint": "Pick everything this facility offers. Anything previously saved that is not in this list is dropped when you save.",
       "cancellationPolicyLabel": "Cancellation policy (optional)",
       "opens": "Opens",
       "closes": "Closes",
@@ -3295,6 +3296,43 @@
       "facilities": "Facilities",
       "tariffs": "Pricing",
       "team": "Team"
+    }
+  },
+  "amenities": {
+    "categories": {
+      "access": "Access",
+      "security": "Security",
+      "vehicles": "Vehicles",
+      "accessibility": "Accessibility",
+      "payment": "Payment",
+      "convenience": "Convenience"
+    },
+    "items": {
+      "24h_access": "24-hour access",
+      "covered": "Covered",
+      "underground": "Underground",
+      "gated_entry": "Gated entry",
+      "reservable": "Reservable",
+      "cctv": "CCTV",
+      "security_staff": "Security staff",
+      "well_lit": "Well lit",
+      "ev_charging": "EV charging",
+      "motorcycle_parking": "Motorcycle parking",
+      "bike_parking": "Bike parking",
+      "oversized_vehicles": "Oversized vehicles",
+      "car_wash": "Car wash",
+      "valet": "Valet",
+      "disabled_spaces": "Disabled spaces",
+      "step_free_access": "Step-free access",
+      "elevator": "Elevator",
+      "family_spaces": "Family spaces",
+      "card_payment": "Card payment",
+      "contactless": "Contactless",
+      "cash_payment": "Cash payment",
+      "plate_recognition": "Plate recognition",
+      "restrooms": "Restrooms",
+      "shuttle": "Shuttle",
+      "park_ride": "Park & ride"
     }
   }
 }
