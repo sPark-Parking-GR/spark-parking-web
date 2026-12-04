@@ -9,7 +9,9 @@ import { TeamInvitesTable } from '@/components/TeamInvitesTable'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
 import { getMyAdminOperatorId, getOperatorMembers, listMemberInvites } from '@/lib/team-api'
-import { hasHeadroomFor } from '@/lib/plan-headroom'
+import { loadQuotaGate } from '@/lib/plan-headroom'
+import { TrialExpiredGate } from '@/components/TrialExpiredGate'
+import { UpgradeLink } from '@/components/PlanGate'
 import type { TeamMemberInvite, TeamMemberSummary } from '@/lib/team-types'
 
 export default async function TeamPage() {
@@ -59,14 +61,26 @@ export default async function TeamPage() {
     throw err
   }
 
-  const hasSeatHeadroom = await hasHeadroomFor('staffSeats')
+  const gate = await loadQuotaGate('staffSeats')
+  const hasSeatHeadroom = gate.state === 'open' || gate.state === 'unknown'
 
   return (
     <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
       <Notice tone="info">{t('explainer')}</Notice>
 
-      <TeamInviteForm hasSeatHeadroom={hasSeatHeadroom} />
+      {gate.state === 'trial_expired' ? (
+        <TrialExpiredGate role={session.user.role} />
+      ) : gate.state === 'feature_missing' ? (
+        <Notice tone="warn" role="status" title={t('featureMissing.title')}>
+          <span className="pt-cluster">
+            <span>{t('featureMissing.message')}</span>
+            <UpgradeLink label={t('upgradeCta')} />
+          </span>
+        </Notice>
+      ) : (
+        <TeamInviteForm hasSeatHeadroom={hasSeatHeadroom} />
+      )}
 
       <TeamMembersTable
         operatorId={operatorId}

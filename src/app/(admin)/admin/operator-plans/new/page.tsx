@@ -23,6 +23,7 @@ function buildDefaultDraft(): OperatorPlanDraft {
     },
     isPublic: true,
     sortOrder: 0,
+    trialDays: null,
   }
 }
 

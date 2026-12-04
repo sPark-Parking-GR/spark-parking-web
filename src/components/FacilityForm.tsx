@@ -2,7 +2,7 @@
 
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Building2, Clock, Eye, FileText, MapPin, ParkingSquare } from 'lucide-react'
 import { buildFacilityFormSchema, VEHICLE_TYPE_OPTIONS } from '@/lib/facility-schema'
@@ -28,6 +28,7 @@ import { SaveFooter } from '@/components/portal/SaveFooter'
 import { useUnsavedChangesGuard } from '@/components/portal/useUnsavedChangesGuard'
 import { SwitchField } from '@/components/portal/SwitchField'
 import { useToast } from '@/components/portal/Toast'
+import { UpgradeLink } from '@/components/PlanGate'
 import type { OperatorSummary } from '@/lib/operator-actions'
 
 interface TariffProps {
@@ -43,6 +44,8 @@ interface Props {
   isPlatformAdmin?: boolean
   tariff?: TariffProps
   operators?: OperatorSummary[]
+  /** Where a successful create goes instead of the facilities list (the setup wizard). */
+  returnTo?: string
 }
 
 interface Values {
@@ -140,8 +143,10 @@ export function FacilityForm({
   isPlatformAdmin = false,
   tariff,
   operators,
+  returnTo,
 }: Props) {
   const t = useTranslations('facilities')
+  const router = useRouter()
   const tOperatorStatus = useTranslations('onboarding')
   const { show } = useToast()
   const [values, setValues] = useState<Values>(() => initialValues(facility))
@@ -212,6 +217,14 @@ export function FacilityForm({
     return () => clearTimeout(timer)
   }, [state, mode, show, t])
 
+  const trialExpired =
+    state !== INITIAL_STATE && !state.ok && state.errorKey === 'errors.trialExpired'
+  useEffect(() => {
+    // The create pages swap the form for the plan picker once the trial is over; a refusal at
+    // submit means that has just become true, so ask the server for the page again.
+    if (trialExpired && mode === 'create') router.refresh()
+  }, [trialExpired, mode, router])
+
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     setAttemptedSubmit(true)
     if (!validate(e.currentTarget)) {
@@ -250,14 +263,15 @@ export function FacilityForm({
   return (
     <form ref={formRef} action={formAction} onSubmit={handleSubmit} noValidate className="pt-col">
       {guard}
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       {saveError ? (
         <Notice tone="bad" role="alert">
           <span className="pt-cluster">
             <span>{saveError.detail ?? t(saveError.errorKey)}</span>
-            {saveError.errorKey === 'errors.limitExceeded' && !isPlatformAdmin ? (
-              <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
-                {t('upgradeCta')}
-              </Link>
+            {(saveError.errorKey === 'errors.limitExceeded' ||
+              saveError.errorKey === 'errors.trialExpired') &&
+            !isPlatformAdmin ? (
+              <UpgradeLink label={t('upgradeCta')} />
             ) : null}
           </span>
         </Notice>

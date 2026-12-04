@@ -61,7 +61,8 @@ export function BillingPlanPanel({ subscription }: Props) {
     const current = subscription.usage[row.usage]
     return { ...row, limit, current, pressure: pressureOf(current, limit) }
   })
-  const pressured = usageRows.filter((row) => row.pressure !== 'ok')
+  const trialExpired = subscription.source === 'trial_expired'
+  const pressured = trialExpired ? [] : usageRows.filter((row) => row.pressure !== 'ok')
 
   const { currentPeriodStart: start, currentPeriodEnd: end } = subscription
   const period =
@@ -111,7 +112,14 @@ export function BillingPlanPanel({ subscription }: Props) {
         {subscription.source === 'exempt' ? (
           <Notice tone="info">{t('current.exempt')}</Notice>
         ) : null}
-        {subscription.trialEndsAt ? (
+        {trialExpired ? (
+          <Notice tone="warn">
+            {subscription.trialEndsAt
+              ? `${t('current.trialEnded', { date: periodDate(subscription.trialEndsAt, format) })} `
+              : ''}
+            {t('current.choosePlan')}
+          </Notice>
+        ) : subscription.trialEndsAt ? (
           <Notice tone="info">
             {t('current.trialEnds', { date: periodDate(subscription.trialEndsAt, format) })}
           </Notice>
@@ -153,11 +161,14 @@ export function BillingPlanPanel({ subscription }: Props) {
                   <tr key={row.quota}>
                     <td>{t(`usage.${row.quota}`)}</td>
                     <td className="pt-r pt-num">
-                      {t('usage.value', {
-                        current: row.current,
-                        limit: row.limit === null ? t('usage.unlimitedShort') : String(row.limit),
-                      })}{' '}
-                      {row.pressure === 'ok' ? null : (
+                      {trialExpired
+                        ? row.current
+                        : t('usage.value', {
+                            current: row.current,
+                            limit:
+                              row.limit === null ? t('usage.unlimitedShort') : String(row.limit),
+                          })}{' '}
+                      {trialExpired || row.pressure === 'ok' ? null : (
                         <StatusPill tone={row.pressure === 'full' ? 'bad' : 'warn'} size="sm">
                           {t(
                             row.pressure === 'full' ? 'usage.atLimitBadge' : 'usage.nearLimitBadge',

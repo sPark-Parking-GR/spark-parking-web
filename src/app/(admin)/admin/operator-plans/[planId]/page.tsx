@@ -69,6 +69,7 @@ export default async function AdminEditOperatorPlanPage({ params }: PageProps) {
           entitlements: plan.entitlements,
           isPublic: plan.isPublic,
           sortOrder: plan.sortOrder,
+          trialDays: plan.trialDays,
         }}
       />
     </div>

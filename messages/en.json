@@ -114,7 +114,8 @@
     "acceptTerms": "Accept terms",
     "acceptInvite": "Accept invite",
     "acceptAdminInvite": "Accept admin invite",
-    "twoStepSetup": "Set up two-step verification"
+    "twoStepSetup": "Set up two-step verification",
+    "setup": "Set up your business"
   },
   "login": {
     "tagline": "Make Parking Smart",
@@ -661,7 +662,8 @@
       "emptyTitle": "No facilities found",
       "emptyFiltered": "No facilities match your search or filters.",
       "emptyDefault": "Create your first facility to get started.",
-      "facilityLimitReached": "You have used every facility your plan includes. Upgrade your plan to add another."
+      "facilityLimitReached": "You have used every facility your plan includes. Upgrade your plan to add another.",
+      "trialExpired": "Your free trial has ended. Choose a plan to add a facility."
     },
     "actions": {
       "newFacility": "New facility",
@@ -741,7 +743,9 @@
       "tariffPlanNotFound": "Tariff plan not found.",
       "facilityOrTariffNotFound": "Facility or tariff plan not found.",
       "mapLoadFailed": "Could not load map data.",
-      "limitExceeded": "Your plan does not allow any more facilities."
+      "limitExceeded": "Your plan does not allow any more facilities.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue.",
+      "notVerified": "Publishing unlocks once your business is verified."
     },
     "filters": {
       "statusAria": "Filter by status",
@@ -847,7 +851,8 @@
       "live": "Live — bookable in the mobile app",
       "notLive": "Not live — hidden from the mobile app",
       "liveShort": "Live",
-      "notLiveShort": "Not live"
+      "notLiveShort": "Not live",
+      "pendingVerification": "Publishing unlocks after your business is verified"
     },
     "tariff": {
       "heading": "Tariff plans",
@@ -941,7 +946,9 @@
         "title": "No tariff plans found",
         "default": "Create your first pricing plan to get started.",
         "filtered": "No plans match your search."
-      }
+      },
+      "tariffLimitReached": "You have used every tariff plan your plan includes. Upgrade to add another.",
+      "trialExpired": "Your free trial has ended. Choose a plan to add a tariff plan."
     },
     "table": {
       "name": "Name",
@@ -1184,7 +1191,8 @@
       "invalidWindow": "Enter a valid start and end time.",
       "endBeforeStart": "End time must be after start time.",
       "quoteFailed": "Could not compute a quote.",
-      "limitExceeded": "Your plan does not allow any more tariff plans."
+      "limitExceeded": "Your plan does not allow any more tariff plans.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue."
     },
     "validation": {
       "dateInvalid": "Enter a valid date.",
@@ -1288,15 +1296,19 @@
       "features": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       },
       "info": {
         "maxFacilities": "How many facilities the operator may have at once. Creating one past the limit is refused until they upgrade or remove one.",
         "maxTariffPlans": "How many tariff plans the operator may keep at once, counted across all their facilities.",
-        "maxStaffSeats": "How many team members the operator may have, counting pending invites.",
+        "maxStaffSeats": "How many team members besides the account owner the operator may have, counting pending invites.",
         "commissionBps": "The platform's take on each booking, as a percentage of the stay total. Stored as basis points; enter it as a percentage, e.g. 2.50.",
-        "features": "Capabilities the plan unlocks. Each one gates a real surface — an unticked feature is refused, not merely hidden."
-      }
+        "features": "Capabilities the plan unlocks. Each one gates a real surface — an unticked feature is refused, not merely hidden.",
+        "trialDays": "How long a new operator on this plan can use it for free. Required for the trial plan; leave empty on any other plan."
+      },
+      "trialDays": "Trial length (days)"
     },
     "visibility": {
       "heading": "Visibility",
@@ -1343,7 +1355,8 @@
         "exempt": "Exempt — no limits apply",
         "subscription": "The assigned plan",
         "subscriptionOverride": "The assigned plan, with a negotiated override",
-        "default": "The platform default plan"
+        "default": "The platform default plan",
+        "trialExpired": "Trial ended — nothing new can be created until a plan is chosen"
       },
       "info": {
         "source": "Where the limits in force come from: an exemption, the assigned plan, that plan adjusted by a negotiated override, or the platform's default plan when there is no subscription."
@@ -1400,7 +1413,11 @@
       "sortOrderMin": "Sort order must be 0 or greater.",
       "sortOrderMax": "Sort order is too large.",
       "planRequired": "Choose a plan.",
-      "statusInvalid": "Choose a subscription status."
+      "statusInvalid": "Choose a subscription status.",
+      "trialDaysInvalid": "Trial length must be a whole number of days.",
+      "trialDaysMin": "Trial length cannot be negative.",
+      "trialDaysMax": "Trial length cannot exceed 365 days.",
+      "trialDaysRequired": "The trial plan needs a trial length."
     }
   },
   "driverPlans": {
@@ -1922,7 +1939,11 @@
         "authMfaChallengeIssued": "was asked for a two-factor code",
         "authMfaRecoveryUsed": "used a two-factor recovery code",
         "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
-        "authMfaReset": "reset two-factor authentication"
+        "authMfaReset": "reset two-factor authentication",
+        "operatorProfileUpdated": "updated their business details",
+        "operatorOnboardingCompleted": "finished business setup",
+        "operatorSubscriptionTrialStarted": "started a free trial",
+        "operatorSubscriptionTrialReminderSent": "was sent a trial reminder"
       },
       "detail": {
         "open": "Details",
@@ -2276,7 +2297,7 @@
       "sending": "Sending…",
       "sent": "Invite sent.",
       "sentNotDelivered": "The invite was created, but the email failed to send. The recipient cannot use this invite until you send a new one.",
-      "seatLimitMessage": "You've used all the staff seats on your plan. Upgrade your plan to invite more team members, or remove someone first."
+      "seatLimitMessage": "You've used all the team member seats on your plan (people besides you). Upgrade your plan to invite more team members, or remove someone first."
     },
     "roleOptions": {
       "ADMIN": "Admin",
@@ -2393,13 +2414,18 @@
       "forbidden": "You do not have permission to do this.",
       "notFound": "This member no longer exists.",
       "conflict": "This action can no longer be applied — try refreshing the page.",
-      "seatLimitReached": "You've used all the staff seats on your plan.",
+      "seatLimitReached": "You've used all the team member seats on your plan (people besides you).",
       "featureRequired": "Your plan does not include custom access for staff members.",
       "invalidData": "Enter a valid email address.",
-      "genericError": "Something went wrong. Try again."
+      "genericError": "Something went wrong. Try again.",
+      "trialExpired": "Your free trial has ended. Choose a plan to invite team members."
     },
     "validation": {
       "emailInvalid": "Enter a valid email address."
+    },
+    "featureMissing": {
+      "title": "Team management is not in your plan",
+      "message": "Upgrade to a plan with team management to invite staff members."
     }
   },
   "billing": {
@@ -2418,6 +2444,8 @@
       "commission": "Commission",
       "commissionValue": "{percent}%",
       "trialEnds": "Your trial ends on {date}.",
+      "trialEnded": "Your trial ended on {date}.",
+      "choosePlan": "Choose a plan below to keep adding and changing things.",
       "cancelling": "Your plan ends on {date} and will not renew.",
       "exempt": "Your account is exempt from plan limits — nothing below is capped.",
       "statusOptions": {
@@ -2433,7 +2461,7 @@
       "value": "{current} / {limit}",
       "maxFacilities": "Facilities",
       "maxTariffPlans": "Tariff plans",
-      "maxStaffSeats": "Staff seats",
+      "maxStaffSeats": "Team members besides you",
       "unlimitedShort": "∞",
       "nearLimit": "You are close to your plan limit for: {resources}. Nothing is blocked yet.",
       "atLimit": "You have reached your plan limit for: {resources}. Further additions will be refused.",
@@ -2447,7 +2475,9 @@
       "names": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       }
     },
     "plans": {
@@ -3138,6 +3168,136 @@
       "signInAgain": "Two-step verification is on. Sign in again with your password and a code from the app.",
       "signInAgainButton": "Sign in again",
       "loadError": "Could not load your two-step verification settings. Refresh the page to try again."
+    }
+  },
+  "planGate": {
+    "upgrade": "Upgrade your plan",
+    "contactUs": "Contact sPark to change your plan."
+  },
+  "trial": {
+    "choosePlan": "Choose a plan",
+    "active": {
+      "message": "{count, plural, one {# day} other {# days}} left in your free trial."
+    },
+    "expired": {
+      "title": "Your free trial has ended",
+      "message": "Everything you created is still here, but you need a plan to add or change anything.",
+      "messageStaff": "The free trial has ended. Ask the account owner to choose a plan to keep adding things."
+    },
+    "gate": {
+      "title": "Choose a plan to continue",
+      "sub": "Your free trial has ended. Pick a plan to add facilities, tariffs and team members again.",
+      "noPlans": "No plans are available to pick right now. Contact sPark to continue."
+    }
+  },
+  "setup": {
+    "title": "Set up your business",
+    "description": "A few details and your first car park, so riders can find you once you are verified.",
+    "stepsLabel": "Setup steps",
+    "stepDone": "Completed:",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "business": "Business details",
+      "facility": "Car park",
+      "tariff": "Pricing",
+      "done": "Finish"
+    },
+    "skip": "Skip for now",
+    "continue": "Continue",
+    "business": {
+      "title": "Business details",
+      "sub": "These appear on invoices and help us verify your business.",
+      "saving": "Saving…",
+      "continue": "Save and continue",
+      "lockedHint": "Verified businesses cannot change this here. Contact support to change it.",
+      "fields": {
+        "legalName": "Legal name",
+        "taxId": "Tax ID (VAT number)",
+        "phone": "Business phone",
+        "website": "Website",
+        "billingAddress": "Billing address"
+      },
+      "help": {
+        "legalName": "The registered name of your company.",
+        "taxId": "Letters and digits, for example EL123456789.",
+        "phone": "A number we can reach you on, with country code if abroad.",
+        "website": "Optional. Must start with https://",
+        "billingAddress": "Optional. Used on invoices."
+      },
+      "errors": {
+        "legalNameRequired": "Enter the legal name (at least 2 characters).",
+        "legalNameTooLong": "The legal name is too long.",
+        "taxIdInvalid": "Enter a valid tax ID: 2 to 32 letters, digits, spaces or . / -",
+        "phoneInvalid": "Enter a valid phone number.",
+        "websiteInvalid": "Enter a web address starting with http:// or https://",
+        "billingAddressTooLong": "The address is too long.",
+        "taxIdTaken": "A business with this tax ID is already registered.",
+        "identityLocked": "This field can no longer be changed here. Contact support.",
+        "invalidData": "Some details are not valid.",
+        "forbidden": "Only the account owner can edit business details.",
+        "genericError": "Something went wrong. Try again."
+      }
+    },
+    "facility": {
+      "doneTitle": "Your car park is set up",
+      "doneSub": "You can change it any time from Facilities.",
+      "name": "Name",
+      "address": "Address",
+      "edit": "Edit car park"
+    },
+    "tariff": {
+      "defaultName": "Standard",
+      "doneTitle": "Your pricing is set up",
+      "doneSub": "Riders are charged with this plan.",
+      "name": "Plan",
+      "manage": "Manage pricing"
+    },
+    "done": {
+      "title": "Almost there",
+      "sub": "Here is what you have set up.",
+      "complete": "Done",
+      "missing": "Not set up yet",
+      "pendingNote": "Our team reviews every new business. Your car park goes public after verification; you can finish setting up in the meantime.",
+      "failed": "We could not finish the setup. Try again.",
+      "business": "Business",
+      "taxId": "Tax ID",
+      "facility": "Car park",
+      "tariff": "Pricing",
+      "trial": "Free trial",
+      "trialDays": "{count, plural, one {# day left} other {# days left}}",
+      "cta": "Go to dashboard"
+    }
+  },
+  "businessCard": {
+    "title": "Your business",
+    "status": {
+      "suspended": "Suspended",
+      "pending_verification": "Pending verification",
+      "unpublished": "Not published",
+      "live": "Live"
+    },
+    "pendingNotice": "You can set everything up now. Publishing your car park unlocks once we have verified your business.",
+    "facility": {
+      "label": "Car park",
+      "none": "Not added yet",
+      "address": "Address"
+    },
+    "plan": {
+      "label": "Plan",
+      "none": "No plan",
+      "trialDays": "{count, plural, one {# trial day left} other {# trial days left}}",
+      "trialEnded": "Trial ended"
+    },
+    "next": {
+      "business": "Add your business details to finish setting up.",
+      "facility": "Add your car park to get started.",
+      "tariff": "Set your pricing so riders can book.",
+      "cta": "Continue setup"
+    },
+    "quick": {
+      "facilities": "Facilities",
+      "tariffs": "Pricing",
+      "team": "Team"
     }
   }
 }

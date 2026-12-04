@@ -1,7 +1,6 @@
 'use client'
 
 import { useActionState, useId, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { inviteMemberAction } from '@/lib/team-actions'
 import type { InviteMemberResult } from '@/lib/team-actions'
@@ -10,6 +9,7 @@ import { InviteFormCard } from './InviteFormCard'
 import { TEAM_INVITE_EMAIL_ID } from '@/lib/invite-field-ids'
 import { Field } from './portal/Field'
 import { Notice } from './portal/Notice'
+import { UpgradeLink } from './PlanGate'
 
 const INITIAL_STATE: InviteMemberResult = { ok: true, delivered: true }
 
@@ -37,11 +37,10 @@ export function TeamInviteForm({ hasSeatHeadroom = true }: { hasSeatHeadroom?: b
   const atSeatLimit = !hasSeatHeadroom || isSeatLimit
   const settled = hasSubmitted && !isPending
 
-  const upgrade = (
-    <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
-      {t('upgradeCta')}
-    </Link>
-  )
+  const upgrade = <UpgradeLink label={t('upgradeCta')} />
+  const needsUpgrade =
+    !state.ok &&
+    (state.errorKey === 'errors.featureRequired' || state.errorKey === 'errors.trialExpired')
 
   return (
     <InviteFormCard
@@ -67,7 +66,7 @@ export function TeamInviteForm({ hasSeatHeadroom = true }: { hasSeatHeadroom?: b
           ) : null}
           {settled && !state.ok && !isSeatLimit ? (
             <Notice tone="bad" role="alert">
-              {state.detail ?? t(state.errorKey)}
+              {state.detail ?? t(state.errorKey)} {needsUpgrade ? upgrade : null}
             </Notice>
           ) : null}
           {settled && state.ok && !state.delivered ? (

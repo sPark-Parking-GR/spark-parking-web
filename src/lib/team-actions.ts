@@ -6,7 +6,7 @@ import { z } from 'zod'
 import type { OrgPermission } from '@spark/types'
 import { apiFetch, ApiError, AuthRequiredError } from './api'
 import { TEAM_MEMBER_ROLES } from './team-types'
-import { isFeatureRequiredError } from './plan-limit'
+import { isFeatureRequiredError, isTrialExpiredError } from './plan-limit'
 import type { TeamMemberRole } from './team-types'
 import { emailField } from '@/lib/email-schema'
 
@@ -19,6 +19,7 @@ export type TeamErrorKey =
   | 'errors.invalidData'
   | 'errors.genericError'
   | 'errors.featureRequired'
+  | 'errors.trialExpired'
 
 export type TeamActionResult = { ok: true } | { ok: false; errorKey: TeamErrorKey; detail?: string }
 
@@ -41,6 +42,9 @@ function mapWriteError(err: unknown): { ok: false; errorKey: TeamErrorKey; detai
       return { ok: false, errorKey: 'errors.forbidden' }
     }
     if (err.status === 404) return { ok: false, errorKey: 'errors.notFound' }
+    if (isTrialExpiredError(err)) {
+      return { ok: false, errorKey: 'errors.trialExpired', detail: err.message || undefined }
+    }
     if (err.status === 409) {
       return { ok: false, errorKey: 'errors.conflict', detail: err.message || undefined }
     }
@@ -82,6 +86,9 @@ export async function inviteMemberAction(
     })
   } catch (err) {
     if (err instanceof AuthRequiredError) redirect('/login')
+    // An expired trial and a missing feature are neither a seat limit nor a failure; they
+    // fall through to mapWriteError, which gives each its own key.
+    if (isTrialExpiredError(err)) return mapWriteError(err)
     // A seat-quota 409 is a plan limit, not a failure — kept distinct from every other
     // conflict this endpoint can raise so the form can offer an upgrade path instead of
     // a red error toast. An address that already has an account is also a 409 and is NOT a

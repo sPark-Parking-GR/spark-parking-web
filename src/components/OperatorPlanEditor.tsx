@@ -14,6 +14,8 @@ import {
   bpsToPercentInput,
   centsToAmountInput,
   operatorPlanDraftSchema,
+  TRIAL_PLAN_CODE,
+  trialDaysInputToValue,
   percentInputToBps,
 } from '@/lib/operator-plan-schema'
 import { Card, CardHead } from './portal/Card'
@@ -92,6 +94,9 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
   const boundSave = useMemo(() => saveOperatorPlanAction.bind(null, planId ?? null), [planId])
   const [state, formAction, pending] = useActionState(boundSave, INITIAL_STATE)
   const [priceInput, setPriceInput] = useState(() => centsToAmountInput(plan.priceCents))
+  const [trialDaysInput, setTrialDaysInput] = useState(() =>
+    plan.trialDays === null ? '' : String(plan.trialDays),
+  )
   const [commissionInput, setCommissionInput] = useState(() =>
     bpsToPercentInput(plan.entitlements.commissionBps),
   )
@@ -121,6 +126,7 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
     dispatch({ type: 'reset', draft: plan })
     setPriceInput(centsToAmountInput(plan.priceCents))
     setCommissionInput(bpsToPercentInput(plan.entitlements.commissionBps))
+    setTrialDaysInput(plan.trialDays === null ? '' : String(plan.trialDays))
     lastLimits.current = initialLimits(plan)
   }
 
@@ -233,6 +239,30 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
               />
             </Field>
           </div>
+
+          <Field
+            id="plan-trial-days"
+            label={t('entitlements.trialDays')}
+            info={t('entitlements.info.trialDays')}
+            required={draft.code === TRIAL_PLAN_CODE}
+          >
+            <input
+              id="plan-trial-days"
+              className="pt-input"
+              type="number"
+              min={0}
+              max={365}
+              step={1}
+              value={trialDaysInput}
+              onChange={(e) => {
+                setTrialDaysInput(e.target.value)
+                dispatch({
+                  type: 'meta',
+                  patch: { trialDays: trialDaysInputToValue(e.target.value) },
+                })
+              }}
+            />
+          </Field>
 
           <CheckboxGroup
             legend={t('entitlements.featuresLabel')}

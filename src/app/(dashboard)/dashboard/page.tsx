@@ -10,6 +10,7 @@ import {
   RevenueSection,
 } from '@/components/dashboard-overview/Sections'
 import type { KpiConfig, KpiResult } from '@/components/dashboard-overview/Sections'
+import { BusinessCard } from '@/components/dashboard-overview/BusinessCard'
 import { PageHeader } from '@/components/PageHeader'
 import { listFacilities } from '@/lib/api'
 import { listBookings } from '@/lib/booking-api'
@@ -192,6 +193,8 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
         description={t('description')}
         actions={<PeriodControl active={preset} hrefs={hrefs} showPeriods={billingVisible} />}
       />
+
+      {session.user.role === 'operator_admin' ? <BusinessCard /> : null}
 
       <section className="pt-kpis" aria-label={t('kpiRegion')} data-count={cards.length}>
         {cards.map((card, index) => (

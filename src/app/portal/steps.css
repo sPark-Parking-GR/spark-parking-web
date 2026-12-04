@@ -1,5 +1,6 @@
 /* ===== step indicator, for a flow that spans pages (change password, reset password) ===== */
 .pt-steps {
+  --steps: 3;
   --s-line: var(--line);
   --s-line-hi: var(--line-hi);
   --s-card: var(--card);
@@ -18,7 +19,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--steps, 3), minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -119,7 +120,7 @@
   }
 
   .pt-steps__list {
-    grid-template-columns: auto auto auto;
+    grid-template-columns: repeat(var(--steps, 3), auto);
     justify-content: start;
     gap: 6px;
   }

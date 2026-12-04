@@ -136,6 +136,7 @@ head), not the route boundary.
 | `@/components/Skeleton`                              | `Skeleton`, `FieldSkeleton`, `CardHeadSkeleton`, `EditorSectionSkeleton`, `TableSkeleton`, `StatCardSkeleton`, `ListSkeleton`    |
 | `@/components/FieldInfo`, `Spinner`, `FloatingInput` | info tooltip button, spinner, floating-label input (auto-skinned in `.pt-page`)                                                  |
 | `@/components/PasswordField`                         | `FloatingInput` + show/hide toggle + caps-lock hint; its `.field` wrapper is skinned in `.pt-page`                               |
+| `@/components/portal/Stepper`                        | generic step indicator (`steps`, zero-based `current`, pre-translated labels); `--steps` sets the column count               |
 | `@/components/StepIndicator`                         | three-step indicator of the password-change flow (also on the reset-password page)                                               |
 | `@/components/BookingStatusBadge`                    | booking status to `StatusPill` (one tone/icon table for every booking surface; pass the label)                                   |
 
@@ -244,7 +245,7 @@ placeholders) and `pt-sk-pane` (a 520px pane placeholder). **Modal** `pt-modal__
 
 **Steps** (a flow that spans cards or pages) `pt-steps` › `ol.pt-steps__list` › `li.pt-step`
 (`--done` `--cur` `--todo`) › `pt-step__dot` / `pt-step__text` / `pt-step__line`, `p.pt-steps__cap`
-("Step 2 of 3", shown when the indicator is narrow); use the `StepIndicator` component.
+("Step 2 of 3", shown when the indicator is narrow); use the `Stepper` primitive (`StepIndicator` is its three-step password flavour).
 `pt-panes` › `pt-pane` (`--forward` / `--back` slide in from that side; `h3`, `p.pt-lead`) shows
 one step's content at a time; `pt-cluster--loose` is a wrapping button row (10px 16px gap) and
 `pt-tile pt-tile--halo` a 64px icon tile with a pulsing ring, for a waiting state.

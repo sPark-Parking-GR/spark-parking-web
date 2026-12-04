@@ -17,7 +17,8 @@ import {
   AuthRequiredError,
 } from './api'
 import { buildFacilityFormSchema } from './facility-schema'
-import { isEntitlementLimitError } from './plan-limit'
+import { isEntitlementLimitError, isNotVerifiedError, isTrialExpiredError } from './plan-limit'
+import { ONBOARDING_PATH } from './onboarding-gate'
 import { getActiveSession } from './session'
 import type {
   AdminMapResponse,
@@ -53,6 +54,8 @@ export type FacilityErrorKey =
   | 'errors.facilityOrTariffNotFound'
   | 'errors.mapLoadFailed'
   | 'errors.limitExceeded'
+  | 'errors.trialExpired'
+  | 'errors.notVerified'
 
 export type FacilityActionResult =
   { ok: true } | { ok: false; errorKey: FacilityErrorKey | string; detail?: string }
@@ -67,6 +70,12 @@ function mapApiError(err: unknown): FacilityActionResult {
     if (err.status === 409) {
       // A quota refusal reads and remedies differently than every other 409 this endpoint
       // can raise (e.g. an unverified operator) — it names the CTA is an upgrade, not a retry.
+      if (isTrialExpiredError(err)) {
+        return { ok: false, errorKey: 'errors.trialExpired', detail: err.message || undefined }
+      }
+      if (isNotVerifiedError(err)) {
+        return { ok: false, errorKey: 'errors.notVerified', detail: err.message || undefined }
+      }
       if (isEntitlementLimitError(err)) {
         return { ok: false, errorKey: 'errors.limitExceeded', detail: err.message || undefined }
       }
@@ -190,6 +199,10 @@ export async function createFacilityAction(
 
   const basePath = await facilitiesPath()
   revalidatePath(basePath)
+  if (formData.get('returnTo') === ONBOARDING_PATH) {
+    revalidatePath(ONBOARDING_PATH)
+    redirect(ONBOARDING_PATH)
+  }
   redirect(basePath)
 }
 
