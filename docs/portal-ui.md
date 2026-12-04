@@ -117,7 +117,8 @@ head), not the route boundary.
 | `@/components/portal/TableCard`                      | card + optional flat head + horizontally scrolling table body                                                                    |
 | `@/components/portal/Toolbar`                        | search / filters / toggles row, `count` pushed right                                                                             |
 | `@/components/portal/Tabs`                           | URL tabs: pills for filters, `line` for sections of one record                                                                   |
-| `@/components/portal/Segmented`                      | single-choice control with sliding thumb (client)                                                                                |
+| `@/components/portal/Segmented`                      | single-choice control with sliding thumb (client); an option may be `disabled` with a tooltip `hint`                             |
+| `@/components/portal/FacilitySelect`                 | picks one of the operator's car parks via `?facilityId=`, keeps the query, drops `resetParams` on a switch (client)              |
 | `@/components/portal/StatusPill`                     | `tone`, `icon` or `dot`/`pulse`, `size="sm"`                                                                                     |
 | `@/components/portal/KeyValueGrid`                   | `items={[{label,value,wide?}]}`, `columns={2\|3}`                                                                                |
 | `@/components/portal/Field`                          | label + control + error + help; `describedBy(id,{help,error})`                                                                   |
@@ -272,9 +273,10 @@ segments with the level at the right edge (`PasswordLengthMeter` without `segmen
 **Charts** a card body `pt-cbody pt-cbody--chart` holds `pt-chart` (the plot box; `is-dim` fades
 it) with an `svg` inside: `pt-chart__gl` (`is-base`) grid lines, `pt-chart__line` (`is-draw` traces
 it in; set `--len`), `pt-chart__area`, `pt-chart__xh` + `pt-chart__dot` (hover), `text` for labels;
-`pt-chart__tip` is the hover tooltip and `pt-chart__empty` the empty overlay. `pt-tblbox` is the
+`pt-chart__tip` is the hover tooltip and `pt-chart__empty` the empty overlay. `pt-chart__line--2` / `--3` colour a second and third series; `ul.pt-chart__key` above the plot names them in the same order. `pt-tblbox` is the
 same data as a small bordered scrolling table. Skeleton: `pt-chart__sk-y` / `-bars` / `-x`.
 Gradient `<stop>`s take `pt-stop-deep` / `pt-stop-pri2` instead of a literal `stopColor`.
+**Meters** `ul.pt-meters` rows of label, `pt-meter` track and value; `pt-meters--labelled` widens the label column for words. `pt-list__title--wrap` lets a list row's title wrap as a sentence. The shell header's `ds-ibtn` can carry a `ds-ibtn__badge` count (the alerts bell).
 **Gauge** `pt-cbody pt-cbody--center` centres a figure: `pt-gauge` (half-circle `svg` with
 `pt-gauge__trk` + `pt-gauge__val`, `pt-gauge__trk--idle` while loading, `pt-gauge__num` › `b` +
 `small`) beside or above `pt-side` › `pt-cap` (icon + caption line) + `pt-legend` (`i`, `i.is-free`).

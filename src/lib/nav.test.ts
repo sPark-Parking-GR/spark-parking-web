@@ -36,6 +36,17 @@ describe('ratings navigation', () => {
   })
 })
 
+describe('insights navigation', () => {
+  it('is offered to both operator roles, even with billing off, and not to the platform tier', () => {
+    for (const role of ['operator_admin', 'operator_staff'] as const) {
+      expect(navForOperator(role, false).map((item) => item.href)).toContain('/dashboard/insights')
+    }
+    expect(navForPlatformAdmin('platform_admin').map((item) => item.href)).not.toContain(
+      '/dashboard/insights',
+    )
+  })
+})
+
 describe('billing system flag navigation', () => {
   const GATED = ['/dashboard/bookings', '/dashboard/scan', '/dashboard/billing']
 

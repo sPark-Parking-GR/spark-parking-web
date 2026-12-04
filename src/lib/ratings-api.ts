@@ -1,20 +1,20 @@
 import type {
   AdminReview,
+  AdminReviewPage,
   OperatorRatingsOverview,
   OperatorReviewPage,
   PublicReview,
-  PublicReviewPage,
   ReviewStatus,
 } from '@spark/types'
 import { apiFetch } from './api'
 import {
   operatorReviewQuerySchema,
   ownerReplyBodySchema,
-  publicReviewQuerySchema,
+  adminReviewQuerySchema,
   ratingsIdSchema,
   reviewStatusSchema,
 } from './ratings-schema'
-import type { OperatorReviewQuery, PublicReviewQuery } from './ratings-schema'
+import type { AdminReviewQuery, OperatorReviewQuery } from './ratings-schema'
 
 export function getOperatorRatingsOverview(facilityId: string): Promise<OperatorRatingsOverview> {
   const params = new URLSearchParams({ facilityId: ratingsIdSchema.parse(facilityId) })
@@ -53,13 +53,13 @@ export function deleteOwnerReply(reviewId: string): Promise<void> {
   })
 }
 
-/** Published reviews only: the API has no admin listing, so a hidden review is not returned. */
-export function listPublicReviews(query: PublicReviewQuery): Promise<PublicReviewPage> {
-  const parsed = publicReviewQuerySchema.parse(query)
-  const params = new URLSearchParams()
+/** Every review of a facility for the platform, hidden ones included, so they stay restorable. */
+export function listAdminReviews(query: AdminReviewQuery): Promise<AdminReviewPage> {
+  const parsed = adminReviewQuerySchema.parse(query)
+  const params = new URLSearchParams({ facilityId: parsed.facilityId, status: parsed.status })
   if (parsed.cursor) params.set('cursor', parsed.cursor)
-  const qs = params.toString()
-  return apiFetch<PublicReviewPage>(`/facilities/${parsed.facilityId}/reviews${qs ? `?${qs}` : ''}`)
+  if (parsed.limit !== undefined) params.set('limit', String(parsed.limit))
+  return apiFetch<AdminReviewPage>(`/admin/reviews?${params}`)
 }
 
 export function setReviewStatus(reviewId: string, status: ReviewStatus): Promise<AdminReview> {

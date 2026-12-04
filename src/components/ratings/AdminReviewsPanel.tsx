@@ -1,15 +1,13 @@
 import Link from 'next/link'
 import { ChevronRight, MessageSquareText } from 'lucide-react'
-import { getLocale, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 import { Card, CardHead } from '@/components/portal/Card'
 import { Notice } from '@/components/portal/Notice'
 import { StateBlock } from '@/components/portal/StateBlock'
 import { buildQuery } from '@/lib/dal'
-import { listPublicReviews } from '@/lib/ratings-api'
-import { formatRatingAverage } from '@/lib/ratings-format'
+import { listAdminReviews } from '@/lib/ratings-api'
 import { ReviewList } from './ReviewList'
 import { ReviewModerationControl } from './ReviewModerationControl'
-import { StarRating } from './StarRating'
 
 interface Props {
   facilityId: string
@@ -17,14 +15,12 @@ interface Props {
   cursor?: string
 }
 
-/** Platform view of a facility's published reviews, each with Hide. */
+/** Platform view of every review of a facility, hidden ones included, each with Hide or Restore. */
 export async function AdminReviewsPanel({ facilityId, basePath, cursor }: Props) {
-  const [t, locale, page] = await Promise.all([
+  const [t, page] = await Promise.all([
     getTranslations('ratings'),
-    getLocale(),
-    listPublicReviews({ facilityId, cursor }),
+    listAdminReviews({ facilityId, status: 'ALL', cursor }),
   ])
-  const { summary } = page
 
   return (
     <Card labelledBy="admin-reviews-title">
@@ -32,15 +28,7 @@ export async function AdminReviewsPanel({ facilityId, basePath, cursor }: Props)
         flat
         titleId="admin-reviews-title"
         title={t('admin.title')}
-        sub={
-          summary.count === 0
-            ? t('admin.subtitleEmpty')
-            : t('admin.subtitle', {
-                average: formatRatingAverage(summary.average, locale),
-                count: summary.count,
-              })
-        }
-        actions={summary.count > 0 ? <StarRating value={summary.average} /> : undefined}
+        sub={t('admin.subtitle')}
       />
       <div className="pt-cbody pt-stack">
         <Notice tone="info">{t('admin.hiddenNote')}</Notice>
@@ -55,7 +43,9 @@ export async function AdminReviewsPanel({ facilityId, basePath, cursor }: Props)
         ) : (
           <ReviewList
             reviews={page.items}
-            renderActions={(review) => <ReviewModerationControl reviewId={review.id} />}
+            renderActions={(review) => (
+              <ReviewModerationControl reviewId={review.id} initialStatus={review.status} />
+            )}
           />
         )}
         {page.nextCursor !== null || cursor ? (

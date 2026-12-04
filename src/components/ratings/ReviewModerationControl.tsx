@@ -9,14 +9,16 @@ import { StatusPill } from '@/components/portal/StatusPill'
 import { useConfirmAction } from '@/components/portal/useConfirmAction'
 import { setReviewStatusAction } from '@/lib/ratings-actions'
 
-/**
- * Hide or restore one review for the platform. The listing only returns published reviews, so
- * a review hidden here stays on screen as hidden, with Restore, until the page is reloaded.
- */
-export function ReviewModerationControl({ reviewId }: { reviewId: string }) {
+interface Props {
+  reviewId: string
+  initialStatus: ReviewStatus
+}
+
+/** Hide or restore one review for the platform; a hidden one stays listed, marked, with Restore. */
+export function ReviewModerationControl({ reviewId, initialStatus }: Props) {
   const t = useTranslations('ratings.moderation')
   const tRatings = useTranslations('ratings')
-  const [status, setStatus] = useState<ReviewStatus>('PUBLISHED')
+  const [status, setStatus] = useState<ReviewStatus>(initialStatus)
   const target: ReviewStatus = status === 'PUBLISHED' ? 'HIDDEN' : 'PUBLISHED'
   const hiding = target === 'HIDDEN'
 

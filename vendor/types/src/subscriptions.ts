@@ -38,11 +38,7 @@ export const SUBSCRIPTION_FEATURES = [
   'ratings.insights',
   /**
    * Unlocks the advanced business-insights views: long daily series, the funnel, the area
-   * benchmark and busiest hours.
-   *
-   * Listed ahead of its gate, which lands with business insights: a plan can only be edited to
-   * grant a feature this list already knows, and a running API rejects a plan blob naming one
-   * it does not, so the name has to ship one release before any plan carries it.
+   * benchmark.
    */
   'insights.advanced',
 ] as const

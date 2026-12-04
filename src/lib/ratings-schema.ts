@@ -20,12 +20,14 @@ export const operatorReviewQuerySchema = z.object({
 
 export type OperatorReviewQuery = z.infer<typeof operatorReviewQuerySchema>
 
-export const publicReviewQuerySchema = z.object({
+export const adminReviewQuerySchema = z.object({
   facilityId: ratingsIdSchema,
+  status: z.enum([...REVIEW_STATUSES, 'ALL']).default('ALL'),
   cursor: cursorSchema.optional(),
+  limit: z.number().int().min(1).max(50).optional(),
 })
 
-export type PublicReviewQuery = z.infer<typeof publicReviewQuerySchema>
+export type AdminReviewQuery = z.input<typeof adminReviewQuerySchema>
 
 export interface ReviewListFilters {
   rating?: number

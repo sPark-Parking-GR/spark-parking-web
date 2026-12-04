@@ -7,6 +7,9 @@ export interface SegmentedOption<V extends string> {
   value: V
   label: string
   icon?: ReactNode
+  /** Not selectable; `hint` says why, as a tooltip. */
+  disabled?: boolean
+  hint?: string
 }
 
 interface Props<V extends string> {
@@ -64,6 +67,9 @@ export function Segmented<V extends string>({
           }}
           aria-pressed={option.value === value}
           aria-label={iconsOnNarrow ? option.label : undefined}
+          disabled={option.disabled}
+          data-tooltip={option.disabled ? option.hint : undefined}
+          data-tooltip-pos={option.disabled && option.hint ? 'bottom' : undefined}
           onClick={() => {
             if (option.value !== value) onChange(option.value)
           }}

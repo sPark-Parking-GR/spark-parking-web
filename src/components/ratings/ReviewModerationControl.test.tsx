@@ -13,11 +13,11 @@ vi.mock('@/lib/ratings-actions', () => ({ setReviewStatusAction }))
 
 import { ReviewModerationControl } from './ReviewModerationControl'
 
-function setup() {
+function setup(initialStatus: 'PUBLISHED' | 'HIDDEN' = 'PUBLISHED') {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <ToastProvider>
-        <ReviewModerationControl reviewId="r1" />
+        <ReviewModerationControl reviewId="r1" initialStatus={initialStatus} />
       </ToastProvider>
     </NextIntlClientProvider>,
   )
@@ -30,6 +30,13 @@ beforeEach(() => setReviewStatusAction.mockReset().mockResolvedValue({ ok: true 
 afterEach(cleanup)
 
 describe('ReviewModerationControl', () => {
+  it('opens on a hidden review with the Hidden pill and Restore, as after a reload', () => {
+    setup('HIDDEN')
+    expect(screen.getByText('Hidden')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hide' })).toBeNull()
+  })
+
   it('asks before hiding and does nothing until confirmed', async () => {
     const user = setup()
     await user.click(screen.getByRole('button', { name: 'Hide' }))

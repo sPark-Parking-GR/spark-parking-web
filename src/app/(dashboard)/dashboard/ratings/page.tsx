@@ -2,8 +2,8 @@ import { redirect } from 'next/navigation'
 import { Building2 } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
+import { FacilitySelect } from '@/components/portal/FacilitySelect'
 import { StateBlock } from '@/components/portal/StateBlock'
-import { RatingsFacilitySelect } from '@/components/ratings/RatingsFacilitySelect'
 import { RatingsPanel } from '@/components/ratings/RatingsPanel'
 import { listFacilities } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
@@ -39,7 +39,12 @@ export default async function RatingsPage({ searchParams }: PageProps) {
       {selected ? (
         <>
           {facilities.length > 1 ? (
-            <RatingsFacilitySelect facilities={facilities} selectedId={selected.id} />
+            <FacilitySelect
+              facilities={facilities}
+              selectedId={selected.id}
+              label={t('facility')}
+              resetParams={['cursor', 'rating', 'comment']}
+            />
           ) : null}
           <RatingsPanel
             key={selected.id}

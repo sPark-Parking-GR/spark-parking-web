@@ -39,6 +39,15 @@
   color: var(--c-white);
 }
 
+.pt-seg button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pt-seg button:disabled:hover {
+  color: var(--muted);
+}
+
 .pt-seg__thumb {
   position: absolute;
   z-index: var(--z-base);

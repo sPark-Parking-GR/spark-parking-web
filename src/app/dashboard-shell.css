@@ -553,6 +553,30 @@
   cursor: progress;
 }
 
+/* The count riding the corner of an icon button (the alerts bell). */
+.ds-ibtn {
+  position: relative;
+}
+
+.ds-ibtn__badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--bad);
+  color: var(--c-white);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
 .ds-menu-btn {
   display: none;
 }

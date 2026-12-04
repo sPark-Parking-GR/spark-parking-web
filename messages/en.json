@@ -47,14 +47,16 @@
       "settings": "Switch platform-wide features such as bookings and billing on or off",
       "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
       "facilityReports": "Rider-reported problems with facilities, to review or dismiss",
-      "ratings": "What riders say about your car parks"
+      "ratings": "What riders say about your car parks",
+      "insights": "How riders find and choose your car parks"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
     "settings": "System settings",
     "ingestion": "Ingestion",
     "facilityReports": "Facility reports",
-    "ratings": "Ratings"
+    "ratings": "Ratings",
+    "insights": "Insights"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -3311,6 +3313,13 @@
     "rating": {
       "label": "Rating",
       "summary": "{average} · {count, plural, one {# review} other {# reviews}}"
+    },
+    "insights": {
+      "region": "Visibility in the last 7 days",
+      "impressions": "Seen in search",
+      "detailViews": "Spot page views",
+      "routeRequests": "Directions requested",
+      "caption": "Last 7 days, against the 7 before."
     }
   },
   "amenities": {
@@ -3470,9 +3479,8 @@
     },
     "admin": {
       "title": "Reviews",
-      "subtitle": "{average} average from {count, plural, one {# review} other {# reviews}}",
-      "subtitleEmpty": "No reviews yet",
-      "hiddenNote": "Only published reviews are listed. A review you hide stays on this page, with Restore, until you leave it.",
+      "subtitle": "Every review of this car park, newest first",
+      "hiddenNote": "Hidden reviews stay on this page with a Hidden label and a Restore button.",
       "emptyMessage": "Nothing published for this car park."
     },
     "errors": {
@@ -3483,6 +3491,177 @@
       "featureRequired": "Replying to reviews is not part of your plan.",
       "trialExpired": "Your free trial has ended. Choose a plan to continue.",
       "genericError": "Something went wrong. Try again."
+    }
+  },
+  "businessInsights": {
+    "title": "Insights",
+    "description": "How riders find your car parks, and what they do next",
+    "facility": "Car park",
+    "noFacility": {
+      "title": "No car park to measure yet",
+      "message": "Insights cover bookable car parks. Add yours and the numbers will appear here."
+    },
+    "delta": {
+      "new": "New",
+      "flat": "No change",
+      "up": "Up",
+      "down": "Down"
+    },
+    "metrics": {
+      "impressions": {
+        "label": "Seen in search",
+        "hint": "Times your car park appeared in a rider’s search results."
+      },
+      "detailViews": {
+        "label": "Spot page views",
+        "hint": "Times a rider opened your car park’s page."
+      },
+      "routeRequests": {
+        "label": "Directions requested",
+        "hint": "Times a rider asked for directions to you."
+      },
+      "saves": {
+        "label": "Saved by riders",
+        "hint": "Times a rider saved your car park to come back to."
+      },
+      "bookings": {
+        "label": "Bookings",
+        "hint": "Bookings riders started at your car park."
+      }
+    },
+    "tiles": {
+      "region": "Today so far",
+      "vsYesterday": "vs {count, number} yesterday",
+      "last7": "Last 7 days: {count, number}"
+    },
+    "summary": {
+      "title": "What sPark did for you this week",
+      "active": "In the last 7 days your car park appeared in {impressions, plural, one {# search} other {# searches}}, {views, plural, one {# rider opened its page} other {# riders opened its page}}, {routes, plural, one {# asked for directions} other {# asked for directions}} and {bookings, plural, =0 {no booking was started} one {# booking was started} other {# bookings were started}}.{trend, select, up { That is {percent, number}% more searches than the week before.} down { That is {percent, number}% fewer searches than the week before.} new { Last week it did not appear at all, so this is a fresh start.} other {}}",
+      "quiet": "Your car park has not shown up in searches in the last 7 days. Check that it is published, has a tariff and a complete profile, and riders will start to find it."
+    },
+    "live": {
+      "label": "Live",
+      "updated": "Updated {time}"
+    },
+    "range": {
+      "label": "Range",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "lockedHint": "Longer ranges come with the Insights plan feature"
+    },
+    "rating": {
+      "title": "Rating",
+      "subtitle": "What riders think of this car park",
+      "none": "No reviews yet. Riders can review after a visit.",
+      "summary": "{count, plural, one {# review} other {# reviews}}, {recent, number} in the last 30 days."
+    },
+    "occupancy": {
+      "title": "Occupancy now",
+      "subtitle": "Online spaces in use right now",
+      "detail": "{active, number} of {capacity, number} online spaces booked"
+    },
+    "chart": {
+      "title": "Visibility over time",
+      "subtitle": "Searches, page views and directions requests per day",
+      "viewAs": "Show as",
+      "asChart": "Chart",
+      "asTable": "Table",
+      "chartLabel": "Line chart of daily searches, page views and directions requests",
+      "date": "Date",
+      "emptyTitle": "Nothing to chart yet",
+      "emptyMessage": "Once riders start seeing your car park, the days will fill in here."
+    },
+    "funnel": {
+      "title": "From search to booking",
+      "subtitle": "How many riders move on at each step",
+      "steps": {
+        "impressions": "Seen in search",
+        "detailViews": "Opened the page",
+        "routeRequests": "Asked for directions",
+        "bookings": "Started a booking"
+      },
+      "overall": "{percent} of searches ended in a booking. Percentages show the share of the step above.",
+      "noTraffic": "No searches in this period yet."
+    },
+    "benchmark": {
+      "title": "Compared with your area",
+      "subtitle": "Daily average against {count, plural, one {# bookable car park} other {# bookable car parks}} within {radius} km",
+      "subtitleNone": "Bookable car parks within {radius} km",
+      "unknown": "No other bookable car parks within {radius} km yet, so there is nothing to compare with.",
+      "you": "You",
+      "area": "Area",
+      "perDay": "{value} a day",
+      "direction": {
+        "above": "ahead of the area",
+        "below": "behind the area",
+        "level": "in line with the area"
+      },
+      "directionBy": {
+        "above": "{percent} above the area average",
+        "below": "{percent} below the area average"
+      }
+    },
+    "locked": {
+      "series": {
+        "title": "See which days riders find you",
+        "pitch": "Daily charts of searches, page views and directions for up to 90 days, so you can tell what a price change or a busy weekend really did."
+      },
+      "funnel": {
+        "title": "See how many riders turn into bookings",
+        "pitch": "Follow riders from search to page to directions to booking, and find the step where you lose them."
+      },
+      "benchmark": {
+        "title": "See how you compare nearby",
+        "pitch": "Set your daily visibility against the other bookable car parks within 3 km."
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "unread": "{count, plural, one {# unread alert} other {# unread alerts}}",
+      "allRead": "Nothing new",
+      "markAll": "Mark all read",
+      "markRead": "Mark as read",
+      "new": "New",
+      "emptyTitle": "No alerts",
+      "emptyMessage": "We will tell you here when something about your business needs a look.",
+      "viewAll": "See all {count} unread alerts",
+      "fallbackFacility": "Your car park",
+      "unknownValue": "—",
+      "kinds": {
+        "LOW_REVIEW": "{facility} received a {rating}-star review.",
+        "RATING_DROP": "The rating of {facility} dropped from {from} to {to}.",
+        "VIEWS_DROP": "Page views for {facility} are down {percent}% on last week.",
+        "VIEWS_UP": "Page views for {facility} are up {percent}% on last week.",
+        "MILESTONE": "{metric, select, reviews {{total, plural, one {{facility} received its first review} other {{facility} reached # reviews}}} other {{facility} reached {total, number} {metric, select, impressions {searches} detailViews {page views} routeRequests {directions requests} saves {saves} bookings {bookings} other {views}}}}.",
+        "TRIAL_ENDING": "Your free trial ends {days, plural, =0 {today} one {in # day} other {in # days}}.",
+        "TRIAL_EXPIRED": "Your free trial has ended. Choose a plan to keep your car parks bookable.",
+        "QUOTA_REACHED": "You have reached the limit of your plan for {resource, select, facilities {car parks} tariffPlans {tariff plans} staffSeats {team members} other {this resource}}: {limit}.",
+        "PENDING_VERIFICATION": "{facility} is waiting for sPark to verify your business. It is not visible to riders yet.",
+        "FACILITY_UNPUBLISHED": "{facility} is not published, so riders cannot see it.",
+        "NO_TARIFF": "{facility} has no tariff, so riders cannot book it."
+      },
+      "actions": {
+        "LOW_REVIEW": "Read it",
+        "RATING_DROP": "See ratings",
+        "VIEWS_DROP": "See insights",
+        "VIEWS_UP": "See insights",
+        "MILESTONE": "See insights",
+        "TRIAL_ENDING": "Choose a plan",
+        "TRIAL_EXPIRED": "Choose a plan",
+        "QUOTA_REACHED": "See plans",
+        "PENDING_VERIFICATION": "Open car park",
+        "FACILITY_UNPUBLISHED": "Open car park",
+        "NO_TARIFF": "Set a tariff"
+      },
+      "errors": {
+        "forbidden": "You do not have permission to do that.",
+        "notFound": "That alert no longer exists.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "genericError": "Something went wrong. Try again."
+      }
+    },
+    "bell": {
+      "label": "Alerts",
+      "labelUnread": "Alerts, {count} unread"
     }
   }
 }

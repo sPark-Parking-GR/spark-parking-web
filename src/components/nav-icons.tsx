@@ -21,6 +21,7 @@ import {
   Settings,
   DatabaseZap,
   Star,
+  TrendingUp,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { NavIcon } from '@/lib/nav'
@@ -48,4 +49,5 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   ingestion: DatabaseZap,
   facilityReports: Flag,
   ratings: Star,
+  insights: TrendingUp,
 }

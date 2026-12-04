@@ -36,6 +36,11 @@
   font-size: var(--fs-sm);
 }
 
+/* Rows with a word for a label rather than a number or a star count. */
+.pt-meters--labelled > li {
+  grid-template-columns: minmax(96px, 160px) minmax(0, 1fr) minmax(86px, auto);
+}
+
 .pt-meters > li + li {
   border-top: 1px solid var(--line);
 }

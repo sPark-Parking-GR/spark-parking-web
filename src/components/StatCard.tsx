@@ -32,7 +32,7 @@ export function StatCard({
   icon?: LucideIcon
   tone?: StatTone
   index?: number
-  trend?: string
+  trend?: ReactNode
   /** Makes the whole tile a link (the info button stays clickable above it). */
   href?: string
   /** Shows `trend` in the warning colour, e.g. "Couldn't load". */

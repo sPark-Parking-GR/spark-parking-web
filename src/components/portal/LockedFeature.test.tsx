@@ -24,7 +24,7 @@ vi.mock('next/link', () => ({
 import { PlanGateProvider } from '@/components/PlanGate'
 import { LockedFeature } from './LockedFeature'
 
-function renderLocked(billingEnabled: boolean) {
+function renderLocked(billingEnabled: boolean, preview?: React.ReactNode) {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
       <PlanGateProvider billingEnabled={billingEnabled}>
@@ -32,7 +32,7 @@ function renderLocked(billingEnabled: boolean) {
           titleId="locked-title"
           title="Rating breakdown"
           pitch="See every star level."
-          preview={<p>secret preview</p>}
+          preview={preview}
         />
       </PlanGateProvider>
     </NextIntlClientProvider>,
@@ -59,9 +59,19 @@ describe('LockedFeature', () => {
   })
 
   it('keeps the placeholder out of the accessibility tree and inert', () => {
-    renderLocked(true)
+    renderLocked(true, <p>secret preview</p>)
     const preview = screen.getByText('secret preview').parentElement as HTMLElement
     expect(preview).toHaveAttribute('aria-hidden', 'true')
     expect(preview).toHaveAttribute('inert')
+  })
+
+  it('hides the default placeholder dashes from assistive tech while the pitch stays readable', () => {
+    renderLocked(true)
+    const dashes = screen.getAllByText('—')
+    for (const dash of dashes) expect(dash.closest('[aria-hidden="true"]')).not.toBeNull()
+    expect(screen.queryByRole('list')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Rating breakdown' })).toBeInTheDocument()
+    expect(screen.getByText('See every star level.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Upgrade your plan' })).toBeInTheDocument()
   })
 })

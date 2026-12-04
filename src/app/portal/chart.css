@@ -41,6 +41,14 @@
   stroke-linecap: round;
 }
 
+.pt-chart__line--2 {
+  stroke: var(--tag-green);
+}
+
+.pt-chart__line--3 {
+  stroke: var(--tag-amber);
+}
+
 .pt-chart__line.is-draw {
   stroke-dasharray: var(--len, 4000);
   stroke-dashoffset: var(--len, 4000);
@@ -119,6 +127,40 @@
   color: var(--muted);
   font-size: var(--fs-sm);
   max-width: 36ch;
+}
+
+/* Key to a chart's series: a swatch in the series' colour beside its name. */
+.pt-chart__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.pt-chart__key > li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pt-chart__key > li::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--pri-2);
+}
+
+.pt-chart__key > li:nth-child(2)::before {
+  background: var(--tag-green);
+}
+
+.pt-chart__key > li:nth-child(3)::before {
+  background: var(--tag-amber);
 }
 
 /* The same data as a small bordered table that scrolls inside the card. */
