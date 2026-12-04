@@ -39,7 +39,7 @@ export function labelIndexes(count: number, width: number): number[] {
   ]
 }
 
-function smoothPath(xs: Array<[number, number]>): string {
+export function smoothPath(xs: Array<[number, number]>): string {
   const first = xs[0]
   if (!first) return ''
   let d = `M${first[0]},${first[1]}`

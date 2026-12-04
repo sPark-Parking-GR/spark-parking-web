@@ -50,6 +50,13 @@ a.pt-list__title:hover {
   color: var(--pri-text);
 }
 
+/* A row title that is a sentence: wraps instead of truncating. */
+.pt-list__title--wrap {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
 .pt-list__sub {
   display: block;
   color: var(--dim);

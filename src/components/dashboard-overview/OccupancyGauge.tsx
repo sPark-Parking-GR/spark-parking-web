@@ -6,16 +6,15 @@ import { useEffect, useId, useState } from 'react'
 import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { useCountUp } from './useCountUp'
 
-interface Props {
-  ratio: number
-  bookedMinutes: number
-  capacityMinutes: number
-}
+type Props = { ratio: number } & (
+  | { bookedMinutes: number; capacityMinutes: number; detail?: undefined }
+  | { detail: string; bookedMinutes?: undefined; capacityMinutes?: undefined }
+)
 
 const RADIUS = 84
 const ARC_LENGTH = Math.PI * RADIUS
 
-export function OccupancyGauge({ ratio, bookedMinutes, capacityMinutes }: Props) {
+export function OccupancyGauge({ ratio, bookedMinutes, capacityMinutes, detail }: Props) {
   const t = useTranslations('overview.occupancyPanel')
   const f = useDashboardFormatters()
   const gradientId = useId()
@@ -61,10 +60,11 @@ export function OccupancyGauge({ ratio, bookedMinutes, capacityMinutes }: Props)
       <div className="pt-side pt-rise" style={{ ['--i' as string]: 2 }}>
         <div className="pt-cap">
           <Clock size={16} strokeWidth={1.8} aria-hidden="true" />
-          {t('detail', {
-            booked: f.hours(bookedMinutes),
-            capacity: f.hours(capacityMinutes),
-          })}
+          {detail ??
+            t('detail', {
+              booked: f.hours(bookedMinutes),
+              capacity: f.hours(capacityMinutes),
+            })}
         </div>
         <div className="pt-legend" aria-hidden="true">
           <span>
