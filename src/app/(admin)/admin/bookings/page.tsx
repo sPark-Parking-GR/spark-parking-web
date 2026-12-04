@@ -6,6 +6,8 @@ import { BookingTable } from '@/components/BookingTable'
 import { BookingFacilityFilter } from '@/components/BookingFacilityFilter'
 import { SearchInput } from '@/components/SearchInput'
 import { Pagination } from '@/components/Pagination'
+import { Tabs } from '@/components/portal/Tabs'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { listFacilities } from '@/lib/api'
 import { listBookings } from '@/lib/booking-api'
 import { BOOKING_STATUS_FILTERS, parseBookingStatus } from '@/lib/booking-format'
@@ -53,33 +55,37 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
 
   const buildHref = (nextSkip: number) =>
     buildQuery(BOOKINGS_PATH, { status, q, facilityId, skip: nextSkip })
+  const filtered = Boolean(q || status || facilityId)
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
 
-      <div className="tabs">
-        {BOOKING_STATUS_FILTERS.map((f) => (
-          <Link
-            key={f.labelKey}
-            href={buildQuery(BOOKINGS_PATH, { status: f.value, q, facilityId })}
-            className={`tab ${f.value === status ? 'tab--active' : ''}`}
-          >
-            {t(f.labelKey)}
-          </Link>
-        ))}
-      </div>
+      <Tabs
+        label={t('title')}
+        items={BOOKING_STATUS_FILTERS.map((f) => ({
+          href: buildQuery(BOOKINGS_PATH, { status: f.value, q, facilityId }),
+          label: t(f.labelKey),
+          active: f.value === status,
+        }))}
+      />
 
-      <div className="table-toolbar">
+      <Toolbar count={t('count', { count: total })}>
         <SearchInput placeholder={t('searchPlaceholder')} />
         <BookingFacilityFilter facilities={facilities} />
-        <span className="text-secondary table-toolbar__count">{t('count', { count: total })}</span>
-      </div>
+      </Toolbar>
 
       {items.length === 0 ? (
         <EmptyState
           title={t('empty.title')}
-          message={q || status || facilityId ? t('empty.filtered') : t('empty.default')}
+          message={filtered ? t('empty.filtered') : t('empty.default')}
+          action={
+            filtered ? (
+              <Link href={BOOKINGS_PATH} className="pt-btn pt-btn--sm">
+                {t('empty.clear')}
+              </Link>
+            ) : undefined
+          }
         />
       ) : (
         <>
@@ -87,6 +93,6 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
           <Pagination skip={skip} take={PAGE_SIZE} total={total} buildHref={buildHref} />
         </>
       )}
-    </>
+    </div>
   )
 }

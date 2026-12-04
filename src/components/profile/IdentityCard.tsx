@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ShieldCheck, TriangleAlert, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { Card } from '@/components/portal/Card'
 import { initialsOf } from '@/lib/shell-account'
 
-export const DETAILS_ID = 'pf-details'
-export const SECURITY_ID = 'pf-security'
+export const DETAILS_ID = 'profile-details'
+export const SECURITY_ID = 'profile-security'
 
 interface IdentityCardProps {
   draftName: string
@@ -70,9 +71,9 @@ export function IdentityCard({
   useEffect(() => {
     const el = avatarRef.current
     if (el && previousInitials.current !== null && previousInitials.current !== initials) {
-      el.classList.remove('pf-bump')
+      el.classList.remove('pt-bump')
       void el.offsetWidth
-      el.classList.add('pf-bump')
+      el.classList.add('pt-bump')
     }
     previousInitials.current = initials
   }, [initials])
@@ -85,36 +86,36 @@ export function IdentityCard({
   }
 
   return (
-    <div className="pf-idc-wrap">
-      <aside className="pf-card pf-idc pf-rise" aria-label={t('identity.label')}>
-        <div className="pf-idc__cover" aria-hidden="true" />
-        <div className="pf-idc__in">
-          <span ref={avatarRef} className="pf-avatar" aria-hidden="true">
+    <div className="pt-sticky">
+      <Card as="aside" index={0} label={t('identity.label')} className="pt-idc">
+        <div className="pt-idc__cover" aria-hidden="true" />
+        <div className="pt-idc__in">
+          <span ref={avatarRef} className="pt-avatar" aria-hidden="true">
             {initials}
           </span>
-          <div className="pf-idc__text">
-            <b className={name ? undefined : 'pf-idc__fallback'}>{shown}</b>
+          <div className="pt-idc__text">
+            <b className={name ? undefined : 'pt-idc__fallback'}>{shown}</b>
             {name ? <small>{email}</small> : null}
-            <span className="pf-role">
+            <span className="pt-pill pt-t-pri pt-pill--strong">
               <ShieldCheck size={14} strokeWidth={1.8} aria-hidden="true" />
               {roleLabel}
             </span>
           </div>
         </div>
         {savedName.trim() === '' ? (
-          <div className="pf-hint">
+          <div className="pt-callout pt-t-warn">
             <TriangleAlert size={20} strokeWidth={1.8} aria-hidden="true" />
             <div>
               <b>{t('identity.addNameTitle')}</b>
               <p>{t('identity.addNameText')}</p>
-              <button type="button" className="pf-link" onClick={onAddName}>
+              <button type="button" className="pt-link pt-link--tap" onClick={onAddName}>
                 {t('identity.addNameLink')}
                 <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : null}
-        <nav className="pf-lnav" aria-label={t('identity.navLabel')}>
+        <nav className="pt-lnav" aria-label={t('identity.navLabel')}>
           {[
             {
               id: DETAILS_ID,
@@ -130,7 +131,6 @@ export function IdentityCard({
             <a
               key={item.id}
               href={`#${item.id}`}
-              className={current === item.id ? 'pf-lnav__on' : undefined}
               aria-current={current === item.id ? 'location' : undefined}
               onClick={(event) => {
                 event.preventDefault()
@@ -142,7 +142,7 @@ export function IdentityCard({
             </a>
           ))}
         </nav>
-      </aside>
+      </Card>
     </div>
   )
 }

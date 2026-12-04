@@ -1,0 +1,44 @@
+/* ===== pagination ===== */
+.pt-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+
+.pt-pager__info {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-pager--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  padding: 12px 0;
+  background: linear-gradient(to top, var(--bg) 70%, transparent);
+}
+
+@media (max-width: 699px) {
+  .pt-pager--sticky {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+@container content (max-width: 479px) {
+  .pt-pager {
+    justify-content: space-between;
+  }
+
+  .pt-pager__info {
+    order: -1;
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  .pt-pager .pt-btn {
+    flex: 1;
+  }
+}

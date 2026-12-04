@@ -1,0 +1,67 @@
+/* ===== motion ===== */
+.pt-rise {
+  animation: pt-rise var(--dur-enter) var(--ease-spring) both;
+  animation-delay: calc(var(--i, 0) * var(--dur-stagger));
+}
+
+@keyframes pt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pt-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pt-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes pt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pt-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 55%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@keyframes pt-grow {
+  from {
+    width: 0;
+  }
+}

@@ -1,10 +1,10 @@
 'use client'
 
 import { useActionState, useCallback, useEffect, useRef, useState } from 'react'
-import { useFormStatus } from 'react-dom'
+import type { FormEvent } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Building2, Clock, Eye, FileText, MapPin, ParkingSquare } from 'lucide-react'
 import { buildFacilityFormSchema, VEHICLE_TYPE_OPTIONS } from '@/lib/facility-schema'
 import { KIND_OPTIONS } from '@/lib/facility-display'
 import { createFacilityAction, updateFacilityAction } from '@/lib/facility-actions'
@@ -17,11 +17,17 @@ import type {
 } from '@/lib/api'
 import { FacilityLocationPicker } from '@/components/FacilityLocationPicker'
 import { FacilityAddressInput } from '@/components/FacilityAddressInput'
-import { MultiSelectControl } from '@/components/MultiSelectControl'
 import { VEHICLE_ICON } from '@/components/vehicle-icons'
 import { DateTimePicker } from '@/components/pickers/DateTimePicker'
 import { FacilityTariffPanel } from '@/components/FacilityTariffPanel'
 import { OperatorPicker } from '@/components/OperatorPicker'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field, describedBy } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
+import { SaveFooter } from '@/components/portal/SaveFooter'
+import { useUnsavedChangesGuard } from '@/components/portal/useUnsavedChangesGuard'
+import { SwitchField } from '@/components/portal/SwitchField'
+import { useToast } from '@/components/portal/Toast'
 import type { OperatorSummary } from '@/lib/operator-actions'
 
 interface TariffProps {
@@ -39,7 +45,27 @@ interface Props {
   operators?: OperatorSummary[]
 }
 
+interface Values {
+  name: string
+  address: string
+  lat: number | null
+  lng: number | null
+  totalCapacity: string
+  onlineQuota: string
+  heightRestrictionCm: string
+  amenities: string
+  cancellationPolicy: string
+  operatorId: string
+  vehicleTypes: string[]
+  is24h: boolean
+  openTime: string
+  closeTime: string
+  kind: FacilityKind
+  isActive: boolean
+}
+
 const INITIAL_STATE: FacilityActionResult = { ok: true }
+const SAVED_FLASH_MS = 1600
 
 function readFacilityFormRaw(form: HTMLFormElement) {
   const fd = new FormData(form)
@@ -62,20 +88,6 @@ function readFacilityFormRaw(form: HTMLFormElement) {
   }
 }
 
-function SubmitButton({ mode }: { mode: 'create' | 'edit' }) {
-  const t = useTranslations('facilities')
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" className="btn btn--primary" disabled={pending}>
-      {pending
-        ? t('form.saving')
-        : mode === 'create'
-          ? t('form.createFacility')
-          : t('form.saveChanges')}
-    </button>
-  )
-}
-
 function prefillOpenTime(facility?: AdminFacility): string {
   if (!facility) return '08:00'
   if (facility.openingHours.is24h) return '00:00'
@@ -94,6 +106,34 @@ function prefillCloseTime(facility?: AdminFacility): string {
   return first ? first.close : '20:00'
 }
 
+function initialValues(facility?: AdminFacility): Values {
+  return {
+    name: facility?.name ?? '',
+    address: facility?.address ?? '',
+    lat: facility?.lat ?? null,
+    lng: facility?.lng ?? null,
+    totalCapacity: facility?.totalCapacity != null ? String(facility.totalCapacity) : '',
+    onlineQuota: facility?.onlineQuota != null ? String(facility.onlineQuota) : '',
+    heightRestrictionCm:
+      facility?.heightRestrictionCm != null ? String(facility.heightRestrictionCm) : '',
+    amenities: facility?.amenities.join(', ') ?? '',
+    cancellationPolicy: facility?.cancellationPolicy ?? '',
+    operatorId: '',
+    vehicleTypes: facility?.vehicleTypes ?? ['car'],
+    is24h: facility?.openingHours.is24h ?? false,
+    openTime: prefillOpenTime(facility),
+    closeTime: prefillCloseTime(facility),
+    kind: facility?.kind ?? 'BUSINESS',
+    isActive: facility?.isActive ?? false,
+  }
+}
+
+function parseCoord(value: string): number | null {
+  if (value.trim() === '') return null
+  const n = Number(value)
+  return Number.isFinite(n) ? n : null
+}
+
 export function FacilityForm({
   mode,
   facility,
@@ -103,17 +143,16 @@ export function FacilityForm({
 }: Props) {
   const t = useTranslations('facilities')
   const tOperatorStatus = useTranslations('onboarding')
-  const vehicleOptions = VEHICLE_TYPE_OPTIONS.map((o) => ({
-    value: o.value,
-    label: t(o.labelKey),
-    icon: VEHICLE_ICON[o.value],
-  }))
-  const [kind, setKind] = useState<FacilityKind>(() => facility?.kind ?? 'BUSINESS')
+  const { show } = useToast()
+  const [values, setValues] = useState<Values>(() => initialValues(facility))
+  const [baseline, setBaseline] = useState<Values>(values)
+  const [flash, setFlash] = useState(false)
+  const submitted = useRef<Values>(values)
   // Tracks the pending selection, not the saved facility: a platform admin picking a
   // non-Business kind must see the capacity/vehicle/hours sections disappear before
   // submitting, since a catalog-only facility never uses them and the API will default
   // them (uncapped, every vehicle, 24h) rather than require them.
-  const isBusiness = kind === 'BUSINESS'
+  const isBusiness = values.kind === 'BUSINESS'
   const boundAction =
     mode === 'edit' && facility
       ? updateFacilityAction.bind(null, facility.id, facility.kind)
@@ -121,45 +160,21 @@ export function FacilityForm({
 
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_STATE)
 
-  const [hasSubmitted, setHasSubmitted] = useState(false)
   const [attemptedSubmit, setAttemptedSubmit] = useState(false)
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({})
   const formRef = useRef<HTMLFormElement>(null)
-  const [name, setName] = useState(() => facility?.name ?? '')
-  const [address, setAddress] = useState(() => facility?.address ?? '')
-  const [totalCapacity, setTotalCapacity] = useState(() =>
-    facility?.totalCapacity != null ? String(facility.totalCapacity) : '',
-  )
-  const [onlineQuota, setOnlineQuota] = useState(() =>
-    facility?.onlineQuota != null ? String(facility.onlineQuota) : '',
-  )
-  const [heightRestrictionCm, setHeightRestrictionCm] = useState(() =>
-    facility?.heightRestrictionCm != null ? String(facility.heightRestrictionCm) : '',
-  )
-  const [amenities, setAmenities] = useState(() => facility?.amenities.join(', ') ?? '')
-  const [cancellationPolicy, setCancellationPolicy] = useState(
-    () => facility?.cancellationPolicy ?? '',
-  )
-  const [operatorId, setOperatorId] = useState('')
+
+  const update = (patch: Partial<Values>) => setValues((prev) => ({ ...prev, ...patch }))
+
   const operatorOptions = (operators ?? []).map((o) => ({
     id: o.id,
     name: o.name,
     subtitle: `${t('form.operatorFacilityCount', { count: o.facilityCount })} · ${tOperatorStatus(`operatorStatus.${o.status.toLowerCase()}`)}`,
   }))
-  const [lat, setLat] = useState<number | null>(facility?.lat ?? null)
-  const [lng, setLng] = useState<number | null>(facility?.lng ?? null)
-  const [vehicleTypes, setVehicleTypes] = useState<string[]>(
-    () => facility?.vehicleTypes ?? ['car'],
-  )
-  const [is24h, setIs24h] = useState(() => facility?.openingHours.is24h ?? false)
-  const [openTime, setOpenTime] = useState(() => prefillOpenTime(facility))
-  const [closeTime, setCloseTime] = useState(() => prefillCloseTime(facility))
 
-  const parseCoord = (value: string): number | null => {
-    if (value.trim() === '') return null
-    const n = Number(value)
-    return Number.isFinite(n) ? n : null
-  }
+  const edited = JSON.stringify(values) !== JSON.stringify(baseline)
+  const dirty = mode === 'create' || edited
+  const guard = useUnsavedChangesGuard(edited && !isPending)
 
   const validate = useCallback(
     (form: HTMLFormElement) => {
@@ -186,34 +201,24 @@ export function FacilityForm({
     // filled in and misreport them as failing Zod's type check.
     if (!attemptedSubmit || !formRef.current || isPending) return
     validate(formRef.current)
-  }, [
-    attemptedSubmit,
-    isPending,
-    validate,
-    name,
-    address,
-    lat,
-    lng,
-    totalCapacity,
-    onlineQuota,
-    heightRestrictionCm,
-    amenities,
-    cancellationPolicy,
-    operatorId,
-    vehicleTypes,
-    is24h,
-    openTime,
-    closeTime,
-    kind,
-  ])
+  }, [attemptedSubmit, isPending, validate, values])
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (mode !== 'edit' || state === INITIAL_STATE || !state.ok) return
+    setBaseline(submitted.current)
+    show(t('form.changesSaved'))
+    setFlash(true)
+    const timer = setTimeout(() => setFlash(false), SAVED_FLASH_MS)
+    return () => clearTimeout(timer)
+  }, [state, mode, show, t])
+
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     setAttemptedSubmit(true)
     if (!validate(e.currentTarget)) {
       e.preventDefault()
       return
     }
-    setHasSubmitted(true)
+    submitted.current = values
   }
 
   function fieldError(name: string): string | undefined {
@@ -221,395 +226,453 @@ export function FacilityForm({
     return key ? t(key) : undefined
   }
 
-  // isActive is platform-admin-only (mirrors the kind selector's gating below), and the
-  // operator picker only ever renders for a platform admin creating a facility — so with
-  // no isPlatformAdmin, this section would render its heading over nothing.
+  const invalid = (name: string) => (fieldError(name) ? true : undefined)
+
   const showVisibilitySection = isPlatformAdmin
+  const saveError = state !== INITIAL_STATE && !state.ok ? state : null
+  const lastSection = showVisibilitySection ? 'visibility' : isBusiness ? 'hours' : 'location'
+  let section = 0
+
+  const footer = (
+    <SaveFooter
+      dirty={dirty}
+      pending={isPending}
+      justSaved={flash}
+      saveLabel={mode === 'create' ? t('form.createFacility') : undefined}
+      onDiscard={() => {
+        setValues(baseline)
+        setFieldErrors({})
+        setAttemptedSubmit(false)
+      }}
+    />
+  )
 
   return (
-    <div className="facility-form-layout">
-      <form
-        ref={formRef}
-        action={formAction}
-        onSubmit={handleSubmit}
-        noValidate
-        className="facility-form-card"
-      >
-        {state && !state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
-            <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-            {state.errorKey === 'errors.limitExceeded' && !isPlatformAdmin ? (
-              <span className="form-banner__body">
-                <span>{state.detail ?? t(state.errorKey)}</span>
-                <Link href="/dashboard/billing" className="btn btn--sm btn--secondary">
-                  {t('upgradeCta')}
-                </Link>
-              </span>
-            ) : (
-              (state.detail ?? t(state.errorKey))
-            )}
-          </p>
-        ) : null}
-        {state && state.ok && mode === 'edit' && hasSubmitted && !isPending ? (
-          <p className="form-banner form-banner--success" role="status">
-            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
-            {t('form.changesSaved')}
-          </p>
-        ) : null}
+    <form ref={formRef} action={formAction} onSubmit={handleSubmit} noValidate className="pt-col">
+      {guard}
+      {saveError ? (
+        <Notice tone="bad" role="alert">
+          <span className="pt-cluster">
+            <span>{saveError.detail ?? t(saveError.errorKey)}</span>
+            {saveError.errorKey === 'errors.limitExceeded' && !isPlatformAdmin ? (
+              <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
+                {t('upgradeCta')}
+              </Link>
+            ) : null}
+          </span>
+        </Notice>
+      ) : null}
 
-        {mode === 'edit' && facility && !isPlatformAdmin ? (
-          <input type="hidden" name="kind" value={facility.kind} />
-        ) : null}
+      {mode === 'edit' && facility && !isPlatformAdmin ? (
+        <input type="hidden" name="kind" value={facility.kind} />
+      ) : null}
 
-        {isBusiness && tariff ? (
-          <FacilityTariffPanel
-            facilityId={tariff.facilityId}
-            assignments={tariff.assignments}
-            defaultPlan={tariff.defaultPlan}
-            tariffPlans={tariff.tariffPlans}
-            // Live form state, not the saved facility: a slot the operator is in the middle
-            // of removing should stop being offered a plan straight away.
-            acceptedVehicleTypes={vehicleTypes.map(
-              (value) => value.toUpperCase() as 'CAR' | 'MOTORCYCLE' | 'VAN' | 'TRUCK',
-            )}
-          />
-        ) : null}
+      {isBusiness && tariff ? (
+        <FacilityTariffPanel
+          facilityId={tariff.facilityId}
+          assignments={tariff.assignments}
+          defaultPlan={tariff.defaultPlan}
+          tariffPlans={tariff.tariffPlans}
+          // Live form state, not the saved facility: a slot the operator is in the middle
+          // of removing should stop being offered a plan straight away.
+          acceptedVehicleTypes={values.vehicleTypes.map(
+            (value) => value.toUpperCase() as 'CAR' | 'MOTORCYCLE' | 'VAN' | 'TRUCK',
+          )}
+        />
+      ) : null}
 
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('form.basics')}</h3>
-          </div>
-          <div className="field-grid">
-            <label className="field">
-              <span className="field__label">{t('form.nameLabel')}</span>
+      <Card index={++section} labelledBy="facility-basics">
+        <CardHead
+          titleId="facility-basics"
+          icon={<Building2 size={20} strokeWidth={1.8} />}
+          tone="blue"
+          title={t('form.basics')}
+          sub={t('form.basicsSub')}
+        />
+        <div className="pt-cbody pt-form">
+          <div className="pt-grid2">
+            <Field
+              id="facility-name"
+              label={t('form.nameLabel')}
+              required
+              error={fieldError('name')}
+            >
               <input
-                className={`input${fieldError('name') ? ' input--error' : ''}`}
+                id="facility-name"
+                className="pt-input"
                 type="text"
                 name="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                value={values.name}
+                onChange={(e) => update({ name: e.target.value })}
                 required
                 disabled={isPending}
+                aria-invalid={invalid('name')}
+                aria-describedby={describedBy('facility-name', { error: fieldError('name') })}
               />
-              {fieldError('name') ? (
-                <span className="field__error">{fieldError('name')}</span>
-              ) : null}
-            </label>
-            <label className="field">
-              <span className="field__label">{t('form.addressLabel')}</span>
+            </Field>
+            <Field
+              id="facility-address"
+              label={t('form.addressLabel')}
+              required
+              error={fieldError('address')}
+            >
               <FacilityAddressInput
+                id="facility-address"
                 name="address"
-                className={`input${fieldError('address') ? ' input--error' : ''}`}
-                value={address}
-                onChange={setAddress}
-                onPlaceSelected={(result) => {
-                  setAddress(result.address)
-                  setLat(result.lat)
-                  setLng(result.lng)
-                }}
+                className="pt-input"
+                value={values.address}
+                onChange={(address) => update({ address })}
+                onPlaceSelected={(result) =>
+                  update({ address: result.address, lat: result.lat, lng: result.lng })
+                }
                 required
                 disabled={isPending}
+                invalid={Boolean(fieldError('address'))}
+                describedBy={describedBy('facility-address', { error: fieldError('address') })}
               />
-              {fieldError('address') ? (
-                <span className="field__error">{fieldError('address')}</span>
-              ) : null}
-            </label>
+            </Field>
           </div>
-        </section>
+        </div>
+      </Card>
 
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('form.location')}</h3>
-            <p className="editor-section__hint">{t('form.locationHint')}</p>
-          </div>
-          <div className="field-grid">
-            <label className="field">
-              <span className="field__label">{t('form.latitudeLabel')}</span>
-              <input
-                className={`input${fieldError('lat') ? ' input--error' : ''}`}
-                type="number"
-                name="lat"
-                step="any"
-                value={lat ?? ''}
-                onChange={(e) => setLat(parseCoord(e.target.value))}
+      <Card index={++section} labelledBy="facility-location">
+        <CardHead
+          titleId="facility-location"
+          icon={<MapPin size={20} strokeWidth={1.8} />}
+          tone="cyan"
+          title={t('form.location')}
+          sub={t('form.locationHint')}
+        />
+        <div className="pt-cbody">
+          <div className="pt-grid2">
+            <div className="pt-form">
+              <Field
+                id="facility-lat"
+                label={t('form.latitudeLabel')}
                 required
-                disabled={isPending}
-              />
-              {fieldError('lat') ? <span className="field__error">{fieldError('lat')}</span> : null}
-            </label>
-            <label className="field">
-              <span className="field__label">{t('form.longitudeLabel')}</span>
-              <input
-                className={`input${fieldError('lng') ? ' input--error' : ''}`}
-                type="number"
-                name="lng"
-                step="any"
-                value={lng ?? ''}
-                onChange={(e) => setLng(parseCoord(e.target.value))}
-                required
-                disabled={isPending}
-              />
-              {fieldError('lng') ? <span className="field__error">{fieldError('lng')}</span> : null}
-            </label>
-          </div>
-        </section>
-
-        {isBusiness ? (
-          <section className="editor-section card">
-            <div className="editor-section__head">
-              <h3 className="h-heading">{t('form.capacityVehicles')}</h3>
-            </div>
-            <div className="field-grid">
-              <label className="field">
-                <span className="field__label">{t('form.totalCapacityLabel')}</span>
+                error={fieldError('lat')}
+              >
                 <input
-                  className={`input${fieldError('totalCapacity') ? ' input--error' : ''}`}
+                  id="facility-lat"
+                  className="pt-input"
+                  type="number"
+                  name="lat"
+                  step="any"
+                  value={values.lat ?? ''}
+                  onChange={(e) => update({ lat: parseCoord(e.target.value) })}
+                  required
+                  disabled={isPending}
+                  aria-invalid={invalid('lat')}
+                  aria-describedby={describedBy('facility-lat', { error: fieldError('lat') })}
+                />
+              </Field>
+              <Field
+                id="facility-lng"
+                label={t('form.longitudeLabel')}
+                required
+                error={fieldError('lng')}
+              >
+                <input
+                  id="facility-lng"
+                  className="pt-input"
+                  type="number"
+                  name="lng"
+                  step="any"
+                  value={values.lng ?? ''}
+                  onChange={(e) => update({ lng: parseCoord(e.target.value) })}
+                  required
+                  disabled={isPending}
+                  aria-invalid={invalid('lng')}
+                  aria-describedby={describedBy('facility-lng', { error: fieldError('lng') })}
+                />
+              </Field>
+              <p className="pt-help">{t('form.mapHint')}</p>
+            </div>
+            <FacilityLocationPicker
+              lat={values.lat}
+              lng={values.lng}
+              address={values.address}
+              onChange={(lat, lng) => update({ lat, lng })}
+              onAddressChange={(address) => update({ address })}
+            />
+          </div>
+        </div>
+        {lastSection === 'location' ? footer : null}
+      </Card>
+
+      {isBusiness ? (
+        <Card index={++section} labelledBy="facility-capacity">
+          <CardHead
+            titleId="facility-capacity"
+            icon={<ParkingSquare size={20} strokeWidth={1.8} />}
+            tone="violet"
+            title={t('form.capacityVehicles')}
+            sub={t('form.capacityVehiclesSub')}
+          />
+          <div className="pt-cbody pt-form">
+            <div className="pt-grid2">
+              <Field
+                id="facility-capacity-total"
+                label={t('form.totalCapacityLabel')}
+                required
+                error={fieldError('totalCapacity')}
+              >
+                <input
+                  id="facility-capacity-total"
+                  className="pt-input"
                   type="number"
                   name="totalCapacity"
                   min="1"
-                  value={totalCapacity}
-                  onChange={(e) => setTotalCapacity(e.target.value)}
+                  value={values.totalCapacity}
+                  onChange={(e) => update({ totalCapacity: e.target.value })}
                   required
                   disabled={isPending}
+                  aria-invalid={invalid('totalCapacity')}
+                  aria-describedby={describedBy('facility-capacity-total', {
+                    error: fieldError('totalCapacity'),
+                  })}
                 />
-                {fieldError('totalCapacity') ? (
-                  <span className="field__error">{fieldError('totalCapacity')}</span>
-                ) : null}
-              </label>
-              <label className="field">
-                <span className="field__label">{t('form.onlineQuotaLabel')}</span>
+              </Field>
+              <Field
+                id="facility-capacity-online"
+                label={t('form.onlineQuotaLabel')}
+                required
+                error={fieldError('onlineQuota')}
+              >
                 <input
-                  className={`input${fieldError('onlineQuota') ? ' input--error' : ''}`}
+                  id="facility-capacity-online"
+                  className="pt-input"
                   type="number"
                   name="onlineQuota"
                   min="0"
-                  value={onlineQuota}
-                  onChange={(e) => setOnlineQuota(e.target.value)}
+                  value={values.onlineQuota}
+                  onChange={(e) => update({ onlineQuota: e.target.value })}
                   required
                   disabled={isPending}
+                  aria-invalid={invalid('onlineQuota')}
+                  aria-describedby={describedBy('facility-capacity-online', {
+                    error: fieldError('onlineQuota'),
+                  })}
                 />
-                {fieldError('onlineQuota') ? (
-                  <span className="field__error">{fieldError('onlineQuota')}</span>
-                ) : null}
-              </label>
+              </Field>
             </div>
 
-            <div className="field">
-              <span className="field__label" id="vehicleTypes-label">
+            <div className="pt-field">
+              <span className="pt-label" id="vehicleTypes-label">
                 {t('form.vehicleTypesLabel')}
               </span>
-              <MultiSelectControl
-                options={vehicleOptions}
-                value={vehicleTypes}
-                onChange={setVehicleTypes}
-                disabled={isPending}
-                labelledBy="vehicleTypes-label"
-                describedBy={fieldError('vehicleTypes') ? 'vehicleTypes-error' : undefined}
-              />
-              {vehicleTypes.map((value) => (
+              <div
+                className="pt-chips"
+                role="group"
+                aria-labelledby="vehicleTypes-label"
+                aria-describedby={fieldError('vehicleTypes') ? 'vehicleTypes-error' : undefined}
+              >
+                {VEHICLE_TYPE_OPTIONS.map((option) => {
+                  const Icon = VEHICLE_ICON[option.value]
+                  const active = values.vehicleTypes.includes(option.value)
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      className="pt-chip"
+                      aria-pressed={active}
+                      disabled={isPending}
+                      onClick={() =>
+                        update({
+                          vehicleTypes: active
+                            ? values.vehicleTypes.filter((v) => v !== option.value)
+                            : [...values.vehicleTypes, option.value],
+                        })
+                      }
+                    >
+                      <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> {t(option.labelKey)}
+                    </button>
+                  )
+                })}
+              </div>
+              {values.vehicleTypes.map((value) => (
                 <input key={value} type="hidden" name="vehicleTypes" value={value} />
               ))}
               {fieldError('vehicleTypes') ? (
-                <span className="field__error" id="vehicleTypes-error">
+                <p className="pt-msg pt-msg--err" id="vehicleTypes-error" role="alert">
                   {fieldError('vehicleTypes')}
-                </span>
+                </p>
               ) : null}
             </div>
 
-            <label className="field">
-              <span className="field__label">{t('form.heightRestrictionLabel')}</span>
+            <Field id="facility-height" label={t('form.heightRestrictionLabel')}>
               <input
-                className="input"
+                id="facility-height"
+                className="pt-input"
                 type="number"
                 name="heightRestrictionCm"
                 min="1"
-                value={heightRestrictionCm}
-                onChange={(e) => setHeightRestrictionCm(e.target.value)}
+                value={values.heightRestrictionCm}
+                onChange={(e) => update({ heightRestrictionCm: e.target.value })}
                 disabled={isPending}
               />
-            </label>
-          </section>
-        ) : null}
+            </Field>
+          </div>
+        </Card>
+      ) : null}
 
-        {isBusiness ? (
-          <section className="editor-section card">
-            <div className="editor-section__head">
-              <h3 className="h-heading">{t('form.policyAmenities')}</h3>
-            </div>
-            <label className="field">
-              <span className="field__label">{t('form.amenitiesLabel')}</span>
+      {isBusiness ? (
+        <Card index={++section} labelledBy="facility-policy">
+          <CardHead
+            titleId="facility-policy"
+            icon={<FileText size={20} strokeWidth={1.8} />}
+            tone="amber"
+            title={t('form.policyAmenities')}
+            sub={t('form.policyAmenitiesSub')}
+          />
+          <div className="pt-cbody pt-form">
+            <Field id="facility-amenities" label={t('form.amenitiesLabel')}>
               <input
-                className="input"
+                id="facility-amenities"
+                className="pt-input"
                 type="text"
                 name="amenities"
-                value={amenities}
-                onChange={(e) => setAmenities(e.target.value)}
+                value={values.amenities}
+                onChange={(e) => update({ amenities: e.target.value })}
                 disabled={isPending}
               />
-            </label>
-            <label className="field">
-              <span className="field__label">{t('form.cancellationPolicyLabel')}</span>
+            </Field>
+            <Field id="facility-cancellation" label={t('form.cancellationPolicyLabel')}>
               <textarea
-                className="input input--textarea"
+                id="facility-cancellation"
+                className="pt-input"
                 name="cancellationPolicy"
                 rows={3}
-                value={cancellationPolicy}
-                onChange={(e) => setCancellationPolicy(e.target.value)}
+                value={values.cancellationPolicy}
+                onChange={(e) => update({ cancellationPolicy: e.target.value })}
                 disabled={isPending}
               />
-            </label>
-          </section>
-        ) : null}
+            </Field>
+          </div>
+        </Card>
+      ) : null}
 
-        {isBusiness ? (
-          <section className="editor-section card">
-            <div className="editor-section__head">
-              <h3 className="h-heading">{t('form.openingHours')}</h3>
-            </div>
-            <input type="hidden" name="is24h" value={is24h ? 'true' : 'false'} />
-            <div className="opening-hours-row">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={is24h}
-                  onChange={(e) => setIs24h(e.target.checked)}
-                  disabled={isPending}
+      {isBusiness ? (
+        <Card index={++section} labelledBy="facility-hours-title">
+          <CardHead
+            titleId="facility-hours-title"
+            icon={<Clock size={20} strokeWidth={1.8} />}
+            tone="green"
+            title={t('form.openingHours')}
+            sub={t('form.openingHoursSub')}
+          />
+          <div className="pt-cbody pt-form">
+            <input type="hidden" name="is24h" value={values.is24h ? 'true' : 'false'} />
+            <SwitchField
+              id="facility-24h"
+              label={t('form.open24h')}
+              checked={values.is24h}
+              onChange={(is24h) => update({ is24h })}
+            />
+            <div className="pt-grid2">
+              <Field id="facility-open" label={t('form.opens')}>
+                <DateTimePicker
+                  id="facility-open"
+                  mode="time"
+                  name="openTime"
+                  value={values.openTime}
+                  onChange={(openTime) => update({ openTime })}
+                  disabled={isPending || values.is24h}
+                  ariaLabel={t('form.openingTimeAria')}
                 />
-                {t('form.open24h')}
-              </label>
-              <div className="opening-hours-times">
-                <div className="field opening-hours-time-field">
-                  <span className="field__label">{t('form.opens')}</span>
-                  <DateTimePicker
-                    mode="time"
-                    name="openTime"
-                    value={openTime}
-                    onChange={setOpenTime}
-                    disabled={isPending || is24h}
-                    ariaLabel={t('form.openingTimeAria')}
-                  />
-                </div>
-                <div className="field opening-hours-time-field">
-                  <span className="field__label">{t('form.closes')}</span>
-                  <DateTimePicker
-                    mode="time"
-                    name="closeTime"
-                    value={closeTime}
-                    onChange={setCloseTime}
-                    disabled={isPending || is24h}
-                    ariaLabel={t('form.closingTimeAria')}
-                  />
-                </div>
-              </div>
+              </Field>
+              <Field id="facility-close" label={t('form.closes')}>
+                <DateTimePicker
+                  id="facility-close"
+                  mode="time"
+                  name="closeTime"
+                  value={values.closeTime}
+                  onChange={(closeTime) => update({ closeTime })}
+                  disabled={isPending || values.is24h}
+                  ariaLabel={t('form.closingTimeAria')}
+                />
+              </Field>
             </div>
-          </section>
-        ) : null}
+          </div>
+          {lastSection === 'hours' ? footer : null}
+        </Card>
+      ) : null}
 
-        {showVisibilitySection ? (
-          <section className="editor-section card">
-            <div className="editor-section__head">
-              <h3 className="h-heading">{t('form.visibility')}</h3>
-            </div>
-            {mode === 'edit' && isPlatformAdmin ? (
-              <div className="field">
-                <label className="checkbox-label">
-                  <input
-                    type="checkbox"
-                    name="isActive"
-                    value="true"
-                    defaultChecked={facility?.isActive ?? false}
+      {showVisibilitySection ? (
+        <Card index={++section} labelledBy="facility-visibility">
+          <CardHead
+            titleId="facility-visibility"
+            icon={<Eye size={20} strokeWidth={1.8} />}
+            tone="pri"
+            title={t('form.visibility')}
+            sub={t('form.visibilitySub')}
+          />
+          <div className="pt-cbody pt-form">
+            {mode === 'edit' ? (
+              <>
+                <SwitchField
+                  id="facility-active"
+                  label={t('form.activeVisible')}
+                  checked={values.isActive}
+                  onChange={(isActive) => update({ isActive })}
+                />
+                {values.isActive ? <input type="hidden" name="isActive" value="true" /> : null}
+              </>
+            ) : null}
+
+            <div className="pt-grid2">
+              <Field id="facility-kind" label={t('form.kindLabel')}>
+                <select
+                  id="facility-kind"
+                  className="pt-select"
+                  name="kind"
+                  value={values.kind}
+                  onChange={(e) => update({ kind: e.target.value as FacilityKind })}
+                  disabled={isPending}
+                >
+                  {KIND_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {t(option.labelKey)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              {mode === 'create' ? (
+                <Field
+                  id="facility-operator"
+                  label={t('form.operatorIdLabel')}
+                  error={fieldError('operatorId')}
+                  help={t('form.operatorIdHint')}
+                >
+                  <OperatorPicker
+                    id="facility-operator"
+                    operators={operatorOptions}
+                    value={values.operatorId}
+                    onChange={(operatorId) => update({ operatorId })}
+                    placeholder={t('form.operatorIdPlaceholder')}
+                    noResultsLabel={t('form.operatorNoMatches')}
                     disabled={isPending}
+                    invalid={Boolean(fieldError('operatorId'))}
+                    describedBy={describedBy('facility-operator', {
+                      help: true,
+                      error: fieldError('operatorId'),
+                    })}
                   />
-                  {t('form.activeVisible')}
-                </label>
-              </div>
+                  <input type="hidden" name="operatorId" value={values.operatorId} />
+                </Field>
+              ) : null}
+            </div>
+
+            {mode === 'edit' && facility?.kind === 'BUSINESS' && values.kind !== 'BUSINESS' ? (
+              <Notice tone="warn" role="alert">
+                {t('form.kindLeavingBusinessWarning')}
+              </Notice>
             ) : null}
-
-            {mode === 'edit' && isPlatformAdmin && facility ? (
-              <label className="field">
-                <span className="field__label">{t('form.kindLabel')}</span>
-                <select
-                  className="input"
-                  name="kind"
-                  value={kind}
-                  onChange={(e) => setKind(e.target.value as FacilityKind)}
-                  disabled={isPending}
-                >
-                  {KIND_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(option.labelKey)}
-                    </option>
-                  ))}
-                </select>
-                {facility.kind === 'BUSINESS' && kind !== 'BUSINESS' ? (
-                  <p className="form-banner form-banner--warning" role="alert">
-                    <AlertCircle size={16} strokeWidth={2} aria-hidden="true" />
-                    {t('form.kindLeavingBusinessWarning')}
-                  </p>
-                ) : null}
-              </label>
-            ) : null}
-
-            {mode === 'create' && isPlatformAdmin ? (
-              <label className="field">
-                <span className="field__label">{t('form.kindLabel')}</span>
-                <select
-                  className="input"
-                  name="kind"
-                  value={kind}
-                  onChange={(e) => setKind(e.target.value as FacilityKind)}
-                  disabled={isPending}
-                >
-                  {KIND_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {t(option.labelKey)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
-
-            {mode === 'create' && isPlatformAdmin ? (
-              <label className="field">
-                <span className="field__label">{t('form.operatorIdLabel')}</span>
-                <OperatorPicker
-                  operators={operatorOptions}
-                  value={operatorId}
-                  onChange={setOperatorId}
-                  placeholder={t('form.operatorIdPlaceholder')}
-                  noResultsLabel={t('form.operatorNoMatches')}
-                  disabled={isPending}
-                  className={`input${fieldError('operatorId') ? ' input--error' : ''}`}
-                />
-                <input type="hidden" name="operatorId" value={operatorId} />
-                {fieldError('operatorId') ? (
-                  <span className="field__error">{fieldError('operatorId')}</span>
-                ) : (
-                  <span className="editor-section__hint">{t('form.operatorIdHint')}</span>
-                )}
-              </label>
-            ) : null}
-          </section>
-        ) : null}
-
-        <div className="form-actions">
-          <SubmitButton mode={mode} />
-        </div>
-      </form>
-
-      <aside className="facility-map-panel">
-        <FacilityLocationPicker
-          lat={lat}
-          lng={lng}
-          address={address}
-          onChange={(nextLat, nextLng) => {
-            setLat(nextLat)
-            setLng(nextLng)
-          }}
-          onAddressChange={setAddress}
-        />
-        <p className="facility-map__hint">{t('form.mapHint')}</p>
-      </aside>
-    </div>
+          </div>
+          {footer}
+        </Card>
+      ) : null}
+    </form>
   )
 }

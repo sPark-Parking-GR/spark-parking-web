@@ -1,0 +1,179 @@
+/* ===== card ===== */
+.pt-card {
+  position: relative;
+  min-width: 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  transition:
+    border-color var(--dur-base),
+    background var(--dur-slow);
+}
+
+.pt-card--hover:hover {
+  border-color: var(--line-hi);
+}
+
+.pt-card--clip {
+  overflow: hidden;
+}
+
+.pt-card--pad {
+  padding: 18px;
+}
+
+.pt-sec {
+  scroll-margin-top: 20px;
+}
+
+/* Ruled head (profile section cards). */
+.pt-chead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 22px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-chead__grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.pt-chead :is(h2, h3) {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  outline: none;
+}
+
+.pt-chead p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+.pt-chead__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* Flat head (overview cards): no rule, body continues under it. */
+.pt-chead--flat {
+  align-items: flex-start;
+  padding: 20px 22px 0;
+  border-bottom: 0;
+}
+
+.pt-chead--flat :is(h2, h3) {
+  font-size: var(--fs-lg);
+}
+
+.pt-cbody {
+  padding: 22px;
+}
+
+.pt-cbody > * + .pt-note {
+  margin-top: 18px;
+}
+
+@container content (max-width: 639px) {
+  .pt-cbody {
+    padding: 18px 16px;
+  }
+
+  .pt-chead {
+    padding: 18px 16px 16px;
+  }
+
+  .pt-chead--flat {
+    padding: 18px 18px 0;
+  }
+
+  .pt-chead__actions {
+    flex-wrap: wrap;
+  }
+}
+
+/* ===== card foot / save bar ===== */
+.pt-cfoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 22px;
+  border-top: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  transition: box-shadow var(--dur-slow);
+}
+
+.pt-cstat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--dim);
+  min-width: 0;
+}
+
+.pt-cstat svg {
+  color: var(--good);
+}
+
+.pt-cstat__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+  box-shadow: 0 0 0 4px var(--warn-bg);
+}
+
+.pt-cfoot--dirty .pt-cstat {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.pt-btns {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+@container content (max-width: 639px) {
+  .pt-cfoot {
+    padding: 12px 16px;
+  }
+
+  .pt-cfoot--dirty {
+    position: sticky;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 8px 8px;
+    border: 1px solid var(--line-hi);
+    border-radius: 16px;
+    box-shadow: 0 20px 40px -12px var(--c-black-60);
+  }
+
+  .pt-cfoot--dirty .pt-cstat,
+  .pt-cfoot--dirty .pt-btns {
+    flex: 1 1 100%;
+  }
+
+  .pt-cfoot--dirty .pt-btns .pt-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 0 12px;
+  }
+}
+
+/* A card foot that holds only actions keeps them on the right. */
+.pt-cfoot > .pt-btns:only-child {
+  margin-left: auto;
+}

@@ -45,12 +45,14 @@
       "billing": "Your subscription plan, usage and upgrade requests",
       "mobileUsers": "Rider accounts from the mobile app, with suspend, session and erasure controls",
       "settings": "Switch platform-wide features such as bookings and billing on or off",
-      "ingestion": "Run, pause and monitor the OpenStreetMap parking import"
+      "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
+      "facilityReports": "Rider-reported problems with facilities, to review or dismiss"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
     "settings": "System settings",
-    "ingestion": "Ingestion"
+    "ingestion": "Ingestion",
+    "facilityReports": "Facility reports"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -62,9 +64,7 @@
     }
   },
   "dashboardStates": {
-    "errorTitle": "Couldn’t load this data",
     "errorMessage": "Check your connection and try again. Other parts of the dashboard still work.",
-    "retry": "Try again",
     "updating": "Updating…",
     "updated": "Updated just now",
     "refresh": "Refresh",
@@ -90,7 +90,6 @@
     "signOutTooltip": "End your session",
     "switchToLightMode": "Switch to light mode",
     "switchToDarkMode": "Switch to dark mode",
-    "searchComingSoon": "Search — coming soon",
     "brandTagOperator": "Operator",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -103,7 +102,6 @@
     "collapseSidebarHint": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "searchLabel": "Search",
-    "soon": "Soon",
     "tabHome": "Home",
     "tabMenu": "Menu",
     "quickNav": "Quick navigation"
@@ -115,7 +113,8 @@
     "resetPassword": "Reset password",
     "acceptTerms": "Accept terms",
     "acceptInvite": "Accept invite",
-    "acceptAdminInvite": "Accept admin invite"
+    "acceptAdminInvite": "Accept admin invite",
+    "twoStepSetup": "Set up two-step verification"
   },
   "login": {
     "tagline": "Make Parking Smart",
@@ -161,7 +160,26 @@
     "heroSubtitle": "Occupancy, bookings and revenue for every lot you operate, updated as it happens.",
     "rememberMe": "Keep me signed in for 7 days",
     "recentTitle": "Recent sign-ins on this device",
-    "recentRemove": "Remove {email} from recent sign-ins"
+    "recentRemove": "Remove {email} from recent sign-ins",
+    "twoStep": {
+      "heading": "Two-step verification",
+      "codeHint": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication code",
+      "recoveryHint": "Enter one of the recovery codes you saved when you set up two-step verification. Each one works once.",
+      "recoveryLabel": "Recovery code",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use your authenticator app instead",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "startOver": "Sign in with a different account",
+      "codeInvalidHint": "Codes change every 30 seconds. Use the one showing now.",
+      "challengeExpiredHint": "Enter your password again to continue.",
+      "tooManyAttemptsHint": "Two-step verification is locked for now. Try again when the timer ends.",
+      "refusedHint": "Contact sPark support if you believe this is a mistake.",
+      "failedHint": "Check your connection or try again in a moment.",
+      "setupExpiredHint": "Sign in again to continue."
+    },
+    "challengeExpired": "This sign-in has expired."
   },
   "forgotPassword": {
     "tagline": "Make Parking Smart",
@@ -282,6 +300,9 @@
   "onboarding": {
     "title": "Onboard Operators",
     "description": "Invite new parking-facility businesses onto sPark.",
+    "list": {
+      "title": "Invites"
+    },
     "form": {
       "heading": "Send an invite",
       "emailLabel": "Email",
@@ -306,7 +327,8 @@
     },
     "empty": {
       "title": "No invites yet",
-      "message": "Send your first operator invite to get started."
+      "message": "Send your first operator invite to get started.",
+      "action": "Invite your first operator"
     },
     "actions": {
       "cancel": "Cancel"
@@ -316,7 +338,8 @@
       "confirm": "Revoke invite",
       "revoking": "Revoking…",
       "modalTitle": "Revoke invite",
-      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately."
+      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately.",
+      "done": "Invite revoked"
     },
     "operators": {
       "title": "Operators",
@@ -368,7 +391,7 @@
       "modalText": "This restores access for every admin and staff account under this business."
     },
     "detail": {
-      "back": "Back to operators",
+      "title": "Operator",
       "loadError": "Could not load this operator. The platform API request failed — try reloading the page.",
       "status": {
         "business": "Business status",
@@ -419,7 +442,8 @@
           "confirm": "Remove member",
           "confirming": "Removing…"
         }
-      }
+      },
+      "crumb": "Operators"
     },
     "errors": {
       "sendInviteForbidden": "You are not allowed to send invites.",
@@ -439,13 +463,20 @@
     },
     "resend": {
       "trigger": "Resend",
+      "confirm": "Resend invite",
       "sending": "Sending…",
-      "notDelivered": "Still could not send. The previous link no longer works."
+      "modalTitle": "Resend invite",
+      "modalText": "This emails a new invite link. The current link stops working straight away.",
+      "notDelivered": "Still could not send. The previous link no longer works.",
+      "done": "Invite resent"
     }
   },
   "adminInvites": {
     "title": "Admins",
     "description": "Invite new platform administrators to sPark.",
+    "list": {
+      "title": "Invites"
+    },
     "explainer": "Inviting someone here grants them full platform administration — every tenant capability, including facilities, tariffs and billing across every operator. It does not let you view, search or manage existing accounts; only a super admin can do that.",
     "form": {
       "heading": "Invite a platform admin",
@@ -473,7 +504,8 @@
     },
     "empty": {
       "title": "No admin invites yet",
-      "message": "Invite a platform administrator to get started."
+      "message": "Invite a platform administrator to get started.",
+      "action": "Invite an administrator"
     },
     "actions": {
       "cancel": "Cancel"
@@ -484,14 +516,16 @@
       "resending": "Resending…",
       "modalTitle": "Resend invite",
       "modalText": "This sends a new invite email with the same invite, extending its expiry.",
-      "notDelivered": "The invite was resent, but the email still failed to send. Try again shortly."
+      "notDelivered": "The invite was resent, but the email still failed to send. Try again shortly.",
+      "done": "Invite resent"
     },
     "revoke": {
       "trigger": "Revoke",
       "confirm": "Revoke invite",
       "revoking": "Revoking…",
       "modalTitle": "Revoke invite",
-      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately."
+      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately.",
+      "done": "Invite revoked"
     },
     "errors": {
       "forbidden": "You do not have permission to do this.",
@@ -729,6 +763,11 @@
       "policyAmenities": "Policy & amenities",
       "openingHours": "Opening hours",
       "visibility": "Visibility",
+      "basicsSub": "The name and address people see in the app.",
+      "capacityVehiclesSub": "How many spots there are and which vehicles they take.",
+      "policyAmenitiesSub": "What is on offer and how cancellations work.",
+      "openingHoursSub": "When the facility accepts bookings.",
+      "visibilitySub": "Who can find this facility and how it is classified.",
       "nameLabel": "Name",
       "addressLabel": "Address",
       "latitudeLabel": "Latitude",
@@ -752,12 +791,18 @@
       "operatorIdHint": "The operator this facility belongs to. Leave blank to create it with no operator assigned.",
       "operatorFacilityCount": "{count, plural, one {# facility} other {# facilities}}",
       "operatorNoMatches": "No operators match.",
-      "mapHint": "Click the map or drag the pin to set the location. The coordinates update automatically.",
-      "loadingAria": "Loading facility"
+      "mapHint": "Click the map or drag the pin to set the location. The coordinates update automatically."
     },
     "map": {
       "unsupportedProvider": "Unsupported map provider:",
-      "unavailable": "Map unavailable — set <code>NEXT_PUBLIC_GOOGLE_MAPS_KEY</code>.",
+      "unavailableTitle": "Map unavailable",
+      "unavailableHint": "Set <code>NEXT_PUBLIC_GOOGLE_MAPS_KEY</code> to enable the map.",
+      "viewLabel": "Facilities map",
+      "locate": "Use my current location",
+      "locateDenied": "Location access denied. Allow location access for this site in your browser settings and try again.",
+      "locateTimeout": "Could not get your location in time. Try again.",
+      "locateFailed": "Could not determine your location.",
+      "locateUnsupported": "Your browser does not support location.",
       "loading": "Loading…",
       "zoomToAct": "{count, plural, one {# facility — zoom in to act} other {# facilities — zoom in to act}}",
       "shown": "{count} shown",
@@ -767,12 +812,11 @@
     "detail": {
       "overviewTab": "Overview",
       "manageTab": "Details",
-      "managersTab": "Managers"
+      "managersTab": "Managers",
+      "tabsLabel": "Facility sections"
     },
     "overview": {
-      "backToFacilities": "Facilities",
       "open24h": "Open 24 hours",
-      "hoursNotSet": "Hours not set",
       "closed": "Closed",
       "onlineAvailability": "Online occupancy",
       "activeHours": "Active hours",
@@ -795,14 +839,19 @@
       "modalTitle": "Delete facility",
       "modalText": "This permanently removes the facility and its configuration. This action cannot be undone. The record is retained and can only be restored by a platform administrator.",
       "deleting": "Deleting…",
-      "confirm": "Delete facility"
+      "confirm": "Delete facility",
+      "done": "Facility deleted",
+      "failed": "The facility could not be deleted. Try again."
     },
     "publishToggle": {
       "live": "Live — bookable in the mobile app",
-      "notLive": "Not live — hidden from the mobile app"
+      "notLive": "Not live — hidden from the mobile app",
+      "liveShort": "Live",
+      "notLiveShort": "Not live"
     },
     "tariff": {
       "heading": "Tariff plans",
+      "sub": "The plan customers are billed under for each vehicle type.",
       "default": "Default",
       "noPlan": "No tariff plan",
       "changePlans": "Change tariff plans",
@@ -812,6 +861,7 @@
     "managers": {
       "heading": "Managers",
       "description": "Only the operator members listed here can see and edit this facility from their dashboard. This is layered on top of their operator role, not a replacement for it.",
+      "emptyTitle": "No managers assigned",
       "emptyState": "No one is assigned to manage this facility yet. That's normal for facilities added automatically or created before the operator had any members.",
       "columnMember": "Member",
       "columnRole": "Role",
@@ -868,6 +918,15 @@
       "heightRestrictionInvalidType": "Height restriction must be a number.",
       "openTimeInvalid": "Enter a valid open time (HH:MM).",
       "closeTimeInvalid": "Enter a valid close time (HH:MM)."
+    },
+    "toast": {
+      "deploy": "{count, plural, one {# facility deployed} other {# facilities deployed}}",
+      "enable": "{count, plural, one {# facility enabled} other {# facilities enabled}}",
+      "disable": "{count, plural, one {# facility disabled} other {# facilities disabled}}",
+      "publish": "{count, plural, one {# facility published} other {# facilities published}}",
+      "unpublish": "{count, plural, one {# facility unpublished} other {# facilities unpublished}}",
+      "delete": "{count, plural, one {# facility deleted} other {# facilities deleted}}",
+      "assignTariff": "Tariff assigned"
     }
   },
   "tariffs": {
@@ -896,6 +955,7 @@
       "default": "Default",
       "active": "Active",
       "inactive": "Inactive",
+      "allVehicles": "All vehicles",
       "validityAlways": "Always",
       "validityFrom": "From {date}",
       "validityUntil": "Until {date}",
@@ -915,7 +975,6 @@
       "descriptionDefault": "{count, plural, one {Used by # facility} other {Used by # facilities}} directly, plus {implicitCount} more as the operator default."
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
       "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving",
@@ -923,6 +982,7 @@
     },
     "meta": {
       "heading": "Plan details",
+      "sub": "Name, billing rules, validity and eligible vehicles.",
       "planName": "Plan name",
       "timezone": "Timezone (IANA)",
       "graceMinutes": "Grace minutes",
@@ -948,6 +1008,7 @@
     },
     "visibility": {
       "heading": "Visibility",
+      "sub": "The operator that owns this plan.",
       "operatorIdLabel": "Operator ID"
     },
     "vehicleTypes": {
@@ -960,6 +1021,7 @@
       "heading": "Rate grid",
       "hint": "Every tier × window needs a price. Empty cells are flagged and rejected on save.",
       "currency": "Currency",
+      "cellAria": "Price for {tier}, {window}",
       "tierWindowHeader": "Tier \\ Window",
       "tierLabel": "T{index} · {from}–{to}m",
       "info": {
@@ -969,12 +1031,13 @@
     },
     "caps": {
       "heading": "Caps (optional)",
+      "empty": "No caps set. Totals are not clamped.",
       "hint": "Clamp totals. Stay = whole stay; rolling = per window bucket (1440 = daily).",
       "windowMinutes": "Window (min)",
       "cap": "Cap (€)",
       "scope": "Scope",
       "removeCap": "Remove cap",
-      "addCap": "+ Add cap",
+      "addCap": "Add cap",
       "scopeOptions": {
         "stay": "Whole stay",
         "rolling": "Rolling window"
@@ -994,7 +1057,7 @@
       "unit": "Unit",
       "blockMinutes": "Block (min)",
       "removeTier": "Remove tier",
-      "addTier": "+ Add tier",
+      "addTier": "Add tier",
       "unitOptions": {
         "perMinute": "Per minute",
         "perBlock": "Per block",
@@ -1017,7 +1080,7 @@
       "startAria": "Window start",
       "endAria": "Window end",
       "removeWindow": "Remove window",
-      "addWindow": "+ Add window",
+      "addWindow": "Add window",
       "uncoveredWarning": "These days are not cleanly tiled across 24h (gap or overlap): {days}. Windows must run end-to-end from 00:00 to 24:00 with no gap or overlap. Pricing will be rejected until fixed.",
       "weekday": {
         "mon": "Mon",
@@ -1037,6 +1100,7 @@
     },
     "simulator": {
       "heading": "Live quote",
+      "sub": "Try a stay against the plan as you edit it.",
       "updating": "Updating…",
       "startsAt": "Starts at",
       "endsAt": "Ends at",
@@ -1066,7 +1130,8 @@
       "affectedFacilities": "{count, plural, one {This will unassign the plan from # facility.} other {This will unassign the plan from # facilities.}}",
       "cancel": "Cancel",
       "confirm": "Delete plan",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "done": "Tariff plan deleted"
     },
     "defaultReplacement": {
       "title": "Choose a new default plan",
@@ -1080,6 +1145,7 @@
     "managers": {
       "heading": "Managers",
       "description": "Only the operator members listed here can see and edit this tariff plan from their dashboard. This is layered on top of their operator role, not a replacement for it.",
+      "emptyTitle": "No managers assigned",
       "emptyState": "No one is assigned to manage this tariff plan yet. That's normal for plans created before the operator had any members.",
       "columnMember": "Member",
       "columnRole": "Role",
@@ -1184,9 +1250,7 @@
       "description": "{count, plural, =0 {No operator is on this plan.} one {# operator is on this plan.} other {# operators are on this plan.}}"
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
-      "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving"
     },
     "meta": {
@@ -1254,7 +1318,8 @@
       "reasonTooShort": "Give at least 3 characters, or leave the reason empty.",
       "cancel": "Cancel",
       "confirm": "Archive plan",
-      "archiving": "Archiving…"
+      "archiving": "Archiving…",
+      "done": "Plan archived"
     },
     "subscription": {
       "heading": "Subscription",
@@ -1387,9 +1452,7 @@
       "archivedNotice": "This plan is archived. It stays readable for history, but no new rider can be assigned to it."
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
-      "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving"
     },
     "meta": {
@@ -1447,7 +1510,8 @@
       "reasonTooShort": "Give at least 3 characters, or leave the reason empty.",
       "cancel": "Cancel",
       "confirm": "Archive plan",
-      "archiving": "Archiving…"
+      "archiving": "Archiving…",
+      "done": "Plan archived"
     },
     "subscription": {
       "title": "Subscription",
@@ -1532,7 +1596,8 @@
     "empty": {
       "title": "No bookings",
       "filtered": "No bookings match these filters.",
-      "default": "Bookings will appear here as they come in."
+      "default": "Bookings will appear here as they come in.",
+      "clear": "Clear filters"
     },
     "table": {
       "accessCode": "Access code",
@@ -1560,7 +1625,6 @@
       "cancel": "Cancel"
     },
     "detail": {
-      "back": "Back to bookings",
       "sections": {
         "overview": "Overview",
         "payment": "Payment & refund",
@@ -1598,7 +1662,9 @@
         "modalText": "This cancels the booking immediately. If it was paid, a refund is requested from the payment provider. This cannot be undone.",
         "confirm": "Cancel booking",
         "cancelling": "Cancelling…"
-      }
+      },
+      "crumb": "Bookings",
+      "current": "Booking"
     },
     "errors": {
       "forbidden": "You are not allowed to manage this booking.",
@@ -1686,7 +1752,6 @@
       "revenuePanel": {
         "title": "Revenue",
         "subtitle": "Revenue trend for the selected period",
-        "chartLabel": "Revenue by period",
         "emptyTitle": "No revenue data yet",
         "emptyMessage": "The revenue chart will populate once analytics reporting is available."
       },
@@ -1809,7 +1874,81 @@
         "lifecyclePurgeApproved": "approved a permanent deletion",
         "lifecyclePurgeRejected": "rejected a permanent deletion",
         "lifecyclePurged": "completed a permanent deletion",
-        "ingestionBacklogUpdated": "turned the parking import on or off"
+        "ingestionBacklogUpdated": "turned the parking import on or off",
+        "authSignedIn": "signed in",
+        "authSignInFailed": "failed to sign in",
+        "authSignedOut": "signed out",
+        "authMfaEnrolled": "set up two-factor authentication",
+        "authMfaDisabled": "turned off two-factor authentication",
+        "authMfaChallengeFailed": "failed a two-factor check",
+        "bookingPaymentFailed": "recorded a failed booking payment",
+        "bookingRetentionPurged": "deleted an expired booking record",
+        "paymentSucceededAfterFinalState": "recorded a payment for an already closed booking",
+        "paymentSucceededAfterExpiry": "recorded a payment for an expired booking",
+        "paymentRefundedExternally": "recorded a refund made outside sPark",
+        "walletEntryRetentionPurged": "deleted an expired wallet record",
+        "facilityReportStatusChanged": "changed a facility report's status",
+        "operatorSelfRegistered": "registered as an operator",
+        "operatorVerified": "verified an operator",
+        "operatorSubscriptionBillingEventProcessed": "processed an operator billing event",
+        "operatorSubscriptionProviderSubscriptionCancelled": "cancelled a replaced operator subscription with the provider",
+        "operatorSubscriptionProviderCancelFailed": "could not cancel an operator subscription with the provider",
+        "driverSubscriptionProviderSubscriptionCancelled": "cancelled a replaced driver plan with the provider",
+        "driverSubscriptionProviderCancelFailed": "could not cancel a driver plan with the provider",
+        "driverSubscriptionRetentionPurged": "deleted an expired driver plan record",
+        "userSessionsRevoked": "signed a user out everywhere",
+        "inviteSuperseded": "replaced an invite",
+        "adminInviteSuperseded": "replaced a platform admin invite",
+        "mobileAuthSignedUp": "signed up in the app",
+        "mobileAuthReactivated": "reactivated their app account",
+        "mobileAuthIdentityLinked": "linked a sign-in method",
+        "mobileAuthCredentialsSuperseded": "replaced an unverified app sign-in",
+        "mobileAuthEmailVerified": "verified their app email",
+        "mobileAuthDeactivated": "deactivated their app account",
+        "mobileAuthAccountDeleted": "deleted their app account",
+        "mobileAuthUnverifiedAccountExpired": "removed an unverified app account",
+        "mobilePasswordResetRequested": "asked for an app password reset",
+        "mobilePasswordResetCompleted": "reset their app password",
+        "mobilePasswordChangeRequested": "confirmed their app password to change it",
+        "mobilePasswordChanged": "changed their app password",
+        "mobileUserSuspended": "suspended a rider",
+        "mobileUserReactivated": "reactivated a rider",
+        "mobileUserSessionsRevoked": "signed a rider out everywhere",
+        "mobileUserErased": "erased a rider's account",
+        "mobileUserRetentionPurged": "deleted an expired rider account",
+        "systemFlagUpdated": "changed a system switch",
+        "auditExported": "exported the audit log",
+        "auditPayloadViewed": "viewed an audit entry's details",
+        "authMfaChallengeIssued": "was asked for a two-factor code",
+        "authMfaRecoveryUsed": "used a two-factor recovery code",
+        "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
+        "authMfaReset": "reset two-factor authentication"
+      },
+      "detail": {
+        "open": "Details",
+        "title": "Audit entry",
+        "close": "Close",
+        "when": "When",
+        "actor": "Actor",
+        "role": "Role",
+        "action": "Action",
+        "subject": "Subject",
+        "ip": "IP address",
+        "requestId": "Request ID",
+        "none": "—",
+        "changes": "Changes",
+        "field": "Field",
+        "before": "Before",
+        "after": "After",
+        "details": "Details",
+        "noPayload": "No details were recorded for this entry.",
+        "redacted": "Withheld",
+        "notFound": "This entry could not be found."
+      },
+      "export": {
+        "csv": "Export CSV",
+        "json": "Export JSON",
+        "hint": "Downloads up to 10,000 entries matching the current filters. The export is itself recorded in the audit log."
       }
     }
   },
@@ -1990,7 +2129,7 @@
       "genericError": "Something went wrong. Try again."
     },
     "detail": {
-      "back": "Back to users",
+      "title": "User account",
       "loadError": "Could not load this user. The platform API request failed — try reloading the page.",
       "notFound": "This user account no longer exists.",
       "identity": {
@@ -2002,7 +2141,8 @@
           "emailVerified": "Email verified",
           "created": "Created",
           "updated": "Last updated",
-          "sessionsValidFrom": "Sessions valid from"
+          "sessionsValidFrom": "Sessions valid from",
+          "mfa": "Two-step verification"
         },
         "verified": "Verified",
         "unverified": "Not verified",
@@ -2039,6 +2179,16 @@
         "reasonLabel": "Reason",
         "confirm": "Save role",
         "confirming": "Saving…"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "explain": "Signs this account out of every browser and device it is signed in on. Nothing else changes: they can sign straight back in with their password.",
+        "trigger": "Revoke sessions",
+        "modalTitle": "Revoke all sessions",
+        "modalText": "Every signed-in session of {email} ends now, on every device.",
+        "confirm": "Revoke sessions",
+        "confirming": "Revoking…",
+        "done": "Sessions revoked"
       },
       "suspend": {
         "trigger": "Suspend",
@@ -2091,12 +2241,30 @@
       "activity": {
         "title": "Recent activity",
         "empty": "No recorded activity for this account yet."
+      },
+      "crumb": "Users",
+      "mfa": {
+        "on": "On since {date}",
+        "off": "Off",
+        "resetPending": "Reset: must be set up again",
+        "title": "Two-step verification",
+        "explain": "For someone who lost their phone and their recovery codes. Their two-step verification is removed, they are signed out everywhere, and they must set it up again at their next sign-in.",
+        "trigger": "Reset two-step verification",
+        "modalTitle": "Reset two-step verification",
+        "modalText": "{email} loses their authenticator and recovery codes, is signed out on every device, and must set up two-step verification again at the next sign-in.",
+        "confirm": "Reset",
+        "confirming": "Resetting…",
+        "done": "Two-step verification reset",
+        "selfNote": "You cannot reset your own. Ask another super admin, or sign in with a recovery code."
       }
     }
   },
   "team": {
     "title": "Team",
     "description": "Manage who has access to your operator account and what they can do.",
+    "members": {
+      "title": "Members"
+    },
     "explainer": "Invite people to help run your business on sPark. Staff members start with day-to-day access — bookings, the scanner and reporting — and you can fine-tune exactly what each one can do. Admins have full access to everything, including the team itself.",
     "cancel": "Cancel",
     "upgradeCta": "Upgrade your plan",
@@ -2133,14 +2301,16 @@
       "modalTitle": "Change role for {email}",
       "roleLabel": "Role",
       "confirm": "Save",
-      "confirming": "Saving…"
+      "confirming": "Saving…",
+      "done": "Role updated"
     },
     "remove": {
       "trigger": "Remove",
       "modalTitle": "Remove member",
       "body": "This removes {email} from your team. They lose all access immediately.",
       "confirm": "Remove member",
-      "confirming": "Removing…"
+      "confirming": "Removing…",
+      "done": "Member removed"
     },
     "scopesEditor": {
       "trigger": "Manage access",
@@ -2190,7 +2360,8 @@
           "label": "View billing",
           "description": "See the plan, seat usage and invoices."
         }
-      }
+      },
+      "done": "Access updated"
     },
     "invites": {
       "title": "Invites",
@@ -2207,7 +2378,8 @@
         "accepted": "Accepted",
         "expired": "Expired",
         "revoked": "Revoked"
-      }
+      },
+      "emptyAction": "Invite a team member"
     },
     "empty": {
       "title": "No team members yet",
@@ -2266,7 +2438,8 @@
       "nearLimit": "You are close to your plan limit for: {resources}. Nothing is blocked yet.",
       "atLimit": "You have reached your plan limit for: {resources}. Further additions will be refused.",
       "nearLimitBadge": "Near limit",
-      "atLimitBadge": "At limit"
+      "atLimitBadge": "At limit",
+      "heading": "Usage"
     },
     "features": {
       "heading": "Included features",
@@ -2281,8 +2454,6 @@
       "heading": "Available plans",
       "subtitle": "Move onto another plan yourself at checkout, or message a platform admin first if you would rather talk it through.",
       "currentBadge": "Your current plan",
-      "quota": "{resource}: {limit}",
-      "commission": "Commission: {percent}%",
       "upgradeNow": "Upgrade now",
       "startingCheckout": "Opening checkout…",
       "messageInstead": "Have questions? Message us instead",
@@ -2362,7 +2533,6 @@
     "nameHint": "Shown wherever you are listed — your team, facility managers and the audit log. Leave empty to be shown as {email}.",
     "emailLabel": "Email",
     "save": "Save changes",
-    "saving": "Saving…",
     "errors": {
       "nameTooLong": "Name must be at most 120 characters.",
       "genericError": "Something went wrong. Please try again."
@@ -2378,6 +2548,19 @@
       "stepsLabel": "Password change steps",
       "stepDone": "Done:",
       "stepOf": "Step {current} of {total}"
+    },
+    "sessions": {
+      "heading": "Signed-in devices",
+      "description": "Lost a device, or signed in somewhere you shouldn't have stayed signed in? End every session at once.",
+      "trigger": "Sign out everywhere",
+      "modalTitle": "Sign out everywhere",
+      "modalText": "This ends every session of your account, on every device — including this one. You will need to sign in again.",
+      "confirm": "Sign out everywhere",
+      "confirming": "Signing out…",
+      "errors": {
+        "genericError": "Could not sign you out everywhere. Try again.",
+        "rateLimited": "Too many attempts. Wait a minute and try again."
+      }
     },
     "changePassword": {
       "heading": "Change password",
@@ -2413,13 +2596,8 @@
       "resendIn": "Resend in {time}",
       "retry": "Try again"
     },
-    "loading": "Loading your profile",
     "detailsSubtitle": "Your name and the email you sign in with.",
     "emailLocked": "Your sign-in email can't be changed here",
-    "unsaved": "Unsaved changes",
-    "allSaved": "All changes saved",
-    "discard": "Discard",
-    "savedShort": "Saved",
     "saveFailed": "Couldn't save your changes.",
     "retry": "Try again",
     "toastSaved": "Profile updated",
@@ -2431,9 +2609,7 @@
       "addNameLink": "Add your name"
     },
     "loadError": {
-      "title": "Couldn't load your profile",
-      "message": "Check your connection and try again.",
-      "retry": "Try again"
+      "title": "Couldn't load your profile"
     }
   },
   "adminMobileUsers": {
@@ -2486,7 +2662,7 @@
       "genericError": "Something went wrong. Please try again."
     },
     "detail": {
-      "back": "Back to mobile users",
+      "title": "Mobile user",
       "notFound": "This mobile user could not be found.",
       "loadError": "Could not load this mobile user. Try reloading the page.",
       "status": "Status",
@@ -2496,8 +2672,6 @@
       "account": {
         "title": "Account",
         "id": "ID",
-        "email": "Email",
-        "displayName": "Name",
         "created": "Created",
         "lastActive": "Last active",
         "hasPassword": "Has a password"
@@ -2562,7 +2736,8 @@
           "confirmEmailLabel": "Type {email} to confirm",
           "confirm": "Erase permanently"
         }
-      }
+      },
+      "crumb": "Mobile users"
     }
   },
   "mobileResetPassword": {
@@ -2593,9 +2768,56 @@
       "on": "On: operators and mobile riders can use bookings, payments and subscriptions.",
       "off": "Off: bookings, payments and subscriptions are hidden from operators and mobile riders."
     },
+    "updated": "Setting updated.",
     "errors": {
       "forbidden": "You do not have permission to change system settings.",
       "genericError": "Could not update the setting. Try again."
+    }
+  },
+  "adminReports": {
+    "title": "Facility reports",
+    "description": "Problems riders reported about a facility. Review each report or dismiss it.",
+    "loadError": "Could not load facility reports. The platform API request failed — try reloading the page.",
+    "showOpen": "Show open reports",
+    "filters": {
+      "statusAria": "Filter by status",
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed",
+      "ALL": "All statuses"
+    },
+    "status": {
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed"
+    },
+    "reason": {
+      "closed": "Facility is closed",
+      "paid": "Facility is paid",
+      "wrongPin": "Pin is in the wrong place",
+      "other": "Other"
+    },
+    "table": {
+      "facility": "Facility",
+      "reason": "Reason",
+      "status": "Status",
+      "created": "Reported",
+      "actions": "Actions"
+    },
+    "actions": {
+      "REVIEWED": "Mark reviewed",
+      "DISMISSED": "Dismiss"
+    },
+    "empty": {
+      "title": "No reports",
+      "open": "There are no open facility reports.",
+      "filtered": "No reports match this filter."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "This report no longer exists.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "genericError": "Something went wrong. Try again."
     }
   },
   "ingestion": {
@@ -2733,5 +2955,189 @@
   },
   "authShell": {
     "logoAlt": "sPark"
+  },
+  "portal": {
+    "loading": "Loading…",
+    "loadingData": "Loading data",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{from}–{to} of {total}"
+    },
+    "search": {
+      "placeholder": "Search…"
+    },
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "map": "Map"
+    },
+    "palette": {
+      "title": "Search",
+      "open": "Search pages, actions and records",
+      "inputLabel": "Search pages, actions and records",
+      "placeholder": "Type a page, an action or a name…",
+      "shortcutApple": "⌘ K",
+      "shortcutOther": "Ctrl K",
+      "sections": {
+        "pages": "Pages",
+        "actions": "Actions"
+      },
+      "kinds": {
+        "facility": "Facilities",
+        "operator": "Operators",
+        "user": "Accounts"
+      },
+      "actions": {
+        "newFacility": "New facility",
+        "newTariff": "New tariff plan",
+        "newOperatorPlan": "New operator plan",
+        "newDriverPlan": "New driver plan",
+        "inviteOperator": "Invite an operator",
+        "inviteAdmin": "Invite an administrator",
+        "inviteTeam": "Invite a team member"
+      },
+      "searching": "Searching records…",
+      "noRecords": "No matching records",
+      "recordsFailed": "Records could not be searched. Keep typing to try again.",
+      "noResults": "Nothing matches “{query}”",
+      "minChars": "Type at least 2 characters to search records",
+      "hints": {
+        "move": "to move",
+        "open": "to open",
+        "close": "to close"
+      },
+      "keys": {
+        "esc": "Esc"
+      }
+    },
+    "modal": {
+      "close": "Close"
+    },
+    "routeError": {
+      "title": "Couldn’t load this page",
+      "message": "Check your connection and try again."
+    },
+    "save": {
+      "unsaved": "Unsaved changes",
+      "allSaved": "All changes saved",
+      "discard": "Discard",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved"
+    },
+    "retry": "Try again",
+    "stepper": {
+      "decrease": "Decrease {label}",
+      "increase": "Increase {label}"
+    },
+    "picker": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "time": "Time",
+      "done": "Done",
+      "select": "Select…",
+      "hour": "Hour",
+      "minute": "Minute"
+    },
+    "clearFilters": "Clear filters",
+    "sectionError": {
+      "title": "Couldn’t load this data",
+      "message": "Check your connection and try again. The rest of the page still works."
+    },
+    "unsaved": {
+      "title": "Leave without saving?",
+      "text": "You have unsaved changes. If you leave now, they will be lost.",
+      "stay": "Stay",
+      "leave": "Leave"
+    },
+    "sort": {
+      "by": "Sort by",
+      "default": "Default order",
+      "ascending": "{column}, ascending",
+      "descending": "{column}, descending"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "unavailable": "Unavailable"
+    }
+  },
+  "twoStep": {
+    "errors": {
+      "codeInvalid": "That code didn't work.",
+      "challengeExpired": "This sign-in has expired.",
+      "setupExpired": "The setup expired. Start again for a new code.",
+      "tooManyAttempts": "Too many incorrect codes. Try again later.",
+      "refused": "We couldn't sign you in.",
+      "failed": "Something went wrong. Try again.",
+      "requiredForRole": "Your role requires two-step verification, so it can't be turned off."
+    },
+    "setup": {
+      "loading": "Preparing your setup…",
+      "retry": "Try again",
+      "scanTitle": "Scan this code with your authenticator app",
+      "scanHint": "Google Authenticator, Microsoft Authenticator, 1Password or any app with time-based codes will do.",
+      "qrLabel": "QR code to add sPark to your authenticator app",
+      "manualToggle": "Can't scan it? Enter the key by hand",
+      "manualLabel": "Setup key",
+      "copyKey": "Copy key",
+      "keyCopied": "Key copied",
+      "codeLabel": "6-digit code from the app",
+      "confirm": "Turn on",
+      "confirming": "Turning on…"
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "hint": "If you lose your phone, each code signs you in once. They are shown only now: keep them somewhere safe, such as a password manager.",
+      "listLabel": "Recovery codes",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "download": "Download .txt",
+      "downloaded": "Downloaded",
+      "fileHeading": "sPark recovery codes",
+      "fileNote": "Each code works once. Keep this file somewhere safe.",
+      "saved": "I have saved my recovery codes",
+      "continue": "Continue"
+    },
+    "page": {
+      "title": "Set up two-step verification",
+      "context": "Your role requires a second step at sign-in. It takes about a minute.",
+      "heroTitle": "One more step keeps it yours.",
+      "heroSubtitle": "A code from your phone at every sign-in means a stolen password is not enough to get in.",
+      "expired": "This sign-in has expired.",
+      "expiredHint": "Sign in again to set up two-step verification.",
+      "backToSignIn": "Back to sign in"
+    },
+    "card": {
+      "heading": "Two-step verification",
+      "description": "A code from your phone at every sign-in, so a stolen password is not enough.",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "since": "On since {date}",
+      "required": "Required for your role",
+      "recoveryLeft": "{count, plural, one {# recovery code left} other {# recovery codes left}}",
+      "setUp": "Set up",
+      "regenerate": "New recovery codes",
+      "regenerateTitle": "Generate new recovery codes",
+      "regenerateText": "Your current recovery codes stop working. Enter a code from your authenticator app to continue.",
+      "regenerateConfirm": "Generate",
+      "regenerating": "Generating…",
+      "newCodesTitle": "Your new recovery codes",
+      "done": "Done",
+      "disable": "Turn off",
+      "disableTitle": "Turn off two-step verification",
+      "disableText": "Your account will be protected by your password alone. Enter a code from your authenticator app, or a recovery code.",
+      "disableConfirm": "Turn off",
+      "disabling": "Turning off…",
+      "disabled": "Two-step verification is off",
+      "codeLabel": "Code from the app",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use a code from the app instead",
+      "recoveryLabel": "Recovery code",
+      "signInAgain": "Two-step verification is on. Sign in again with your password and a code from the app.",
+      "signInAgainButton": "Sign in again",
+      "loadError": "Could not load your two-step verification settings. Refresh the page to try again."
+    }
   }
 }

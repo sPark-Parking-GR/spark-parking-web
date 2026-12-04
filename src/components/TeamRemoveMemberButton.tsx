@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
 import { removeMemberAction } from '@/lib/team-actions'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
 
 interface Props {
   operatorId: string
@@ -16,64 +16,35 @@ interface Props {
 export function TeamRemoveMemberButton({ operatorId, userId, email }: Props) {
   const t = useTranslations('team')
   const router = useRouter()
-  const [open, setOpen] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
 
-  const submit = () => {
-    setError(null)
-    startTransition(async () => {
+  const remove = useConfirmAction({
+    successMessage: t('remove.done'),
+    onSuccess: () => router.refresh(),
+    run: async (): Promise<ConfirmOutcome> => {
       const result = await removeMemberAction(operatorId, userId)
-      if (!result.ok) {
-        setError(result.detail ?? t(result.errorKey))
-        return
-      }
-      setOpen(false)
-      router.refresh()
-    })
-  }
+      return result.ok ? { ok: true } : { ok: false, error: result.detail ?? t(result.errorKey) }
+    },
+  })
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="pt-btn pt-btn--sm pt-btn--danger-soft"
+        onClick={remove.openDialog}
+      >
         {t('remove.trigger')}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('remove.modalTitle')}>
-        <p className="modal__text">{t('remove.body', { email })}</p>
-
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="modal__footer">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => setOpen(false)}
-            disabled={pending}
-          >
-            {t('cancel')}
-          </button>
-          <button
-            type="button"
-            className="btn btn--danger-solid"
-            disabled={pending}
-            onClick={submit}
-          >
-            {pending ? (
-              <>
-                <Spinner size={15} />
-                {t('remove.confirming')}
-              </>
-            ) : (
-              t('remove.confirm')
-            )}
-          </button>
-        </div>
-      </Modal>
+      <ConfirmDialog
+        {...remove.dialogProps}
+        title={t('remove.modalTitle')}
+        text={t('remove.body', { email })}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('remove.confirm')}
+        pendingLabel={t('remove.confirming')}
+        tone="danger"
+      />
     </>
   )
 }

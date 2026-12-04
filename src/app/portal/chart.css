@@ -1,0 +1,214 @@
+/* ===== chart body, plot, tooltip and empty overlay ===== */
+.pt-cbody--chart {
+  position: relative;
+  min-height: 290px;
+  padding: 12px 22px 20px;
+}
+
+.pt-chart {
+  position: relative;
+  height: 250px;
+}
+
+.pt-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.pt-chart__gl {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.pt-chart__gl.is-base {
+  stroke: var(--line-hi);
+}
+
+.pt-chart text {
+  fill: var(--dim);
+  font-size: var(--fs-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-chart__line {
+  fill: none;
+  stroke: var(--pri-2);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.pt-chart__line.is-draw {
+  stroke-dasharray: var(--len, 4000);
+  stroke-dashoffset: var(--len, 4000);
+  animation: pt-draw var(--dur-xlong) var(--ease-spring) var(--dur-fast) forwards;
+}
+
+.pt-chart__area {
+  animation: pt-fade var(--dur-long) var(--ease-out) var(--dur-slow) both;
+}
+
+@keyframes pt-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.pt-chart__xh {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.pt-chart__dot {
+  fill: var(--pri-2);
+  stroke: var(--card);
+  stroke-width: 3;
+}
+
+.pt-chart__tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--card-2);
+  border: 1px solid var(--line-hi);
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-size: var(--fs-xs);
+  box-shadow: 0 12px 30px -12px var(--c-black-60);
+  white-space: nowrap;
+  z-index: var(--z-above);
+  animation: pt-fade var(--dur-fast) var(--ease-out) both;
+}
+
+.pt-chart__tip small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--fs-2xs);
+}
+
+.pt-chart__tip b {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-md);
+}
+
+.pt-chart.is-dim svg {
+  opacity: 0.45;
+}
+
+.pt-chart__empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.pt-chart__empty b {
+  font-size: var(--fs-md);
+}
+
+.pt-chart__empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  max-width: 36ch;
+}
+
+/* The same data as a small bordered table that scrolls inside the card. */
+.pt-tblbox {
+  max-height: 250px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pt-tblbox table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-tblbox :is(th, td) {
+  padding: 9px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-tblbox th {
+  position: sticky;
+  top: 0;
+  background: var(--card-2);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: var(--fs-xs);
+}
+
+.pt-tblbox :is(td, th):last-child {
+  text-align: right;
+}
+
+.pt-tblbox tr:last-child td {
+  border-bottom: 0;
+}
+
+@container content (max-width: 639px) {
+  .pt-chart {
+    height: 200px;
+  }
+
+  .pt-cbody--chart {
+    padding: 10px 16px 16px;
+    min-height: 236px;
+  }
+}
+
+/* Chart skeleton: axis labels and bars laid over the plot box. */
+.pt-chart__sk-y {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.pt-chart__sk-bars {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  bottom: 26px;
+  top: 10px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2%;
+}
+
+.pt-chart__sk-bars > .pt-sk {
+  flex: 1;
+}
+
+.pt-chart__sk-x {
+  position: absolute;
+  left: 52px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* SVG gradient stops take their colour from tokens, not literals. */
+.pt-stop-deep {
+  stop-color: var(--pri-deep);
+}
+.pt-stop-pri2 {
+  stop-color: var(--pri-2);
+}

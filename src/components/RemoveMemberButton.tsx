@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Notice } from './portal/Notice'
 import { removeOperatorMemberAction } from '@/lib/operator-member-actions'
 
 interface Props {
@@ -36,23 +37,27 @@ export function RemoveMemberButton({ operatorId, userId, email }: Props) {
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="pt-btn pt-btn--sm pt-btn--danger-soft"
+        onClick={() => setOpen(true)}
+      >
         {t('trigger')}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle')}>
-        <p className="modal__text">{t('body', { email })}</p>
+        <p className="pt-modal__text">{t('body', { email })}</p>
 
         {error ? (
-          <p className="form-banner form-banner--error" role="alert">
+          <Notice tone="bad" role="alert">
             {error}
-          </p>
+          </Notice>
         ) : null}
 
-        <div className="modal__footer">
+        <div className="pt-modal__foot">
           <button
             type="button"
-            className="btn btn--secondary"
+            className="pt-btn"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
@@ -60,8 +65,9 @@ export function RemoveMemberButton({ operatorId, userId, email }: Props) {
           </button>
           <button
             type="button"
-            className="btn btn--danger-solid"
+            className="pt-btn pt-btn--danger"
             disabled={pending}
+            aria-busy={pending}
             onClick={submit}
           >
             {pending ? (

@@ -1,18 +1,40 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ChevronLeft, AlertCircle, User, ShieldOff, ShieldCheck } from 'lucide-react'
+import {
+  Activity,
+  Building2,
+  Check,
+  Clock,
+  History,
+  IdCard,
+  LogOut,
+  ShieldCheck,
+  ShieldOff,
+  ShieldPlus,
+  TriangleAlert,
+  UserRoundCog,
+  X,
+} from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
 import { hasPlatformPermission } from '@spark/types'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
 import { PageHeader } from '@/components/PageHeader'
 import { SuspendUserButton } from '@/components/SuspendUserButton'
 import { RestoreUserButton } from '@/components/RestoreUserButton'
+import { RevokeUserSessionsButton } from '@/components/RevokeUserSessionsButton'
+import { ResetUserMfaButton } from '@/components/ResetUserMfaButton'
 import { AssignUserRoleButton } from '@/components/AssignUserRoleButton'
 import { DemoteUserButton } from '@/components/DemoteUserButton'
 import { ApproveUserDemotionButton } from '@/components/ApproveUserDemotionButton'
 import { RejectUserDemotionButton } from '@/components/RejectUserDemotionButton'
 import { DriverSubscriptionPanel } from '@/components/DriverSubscriptionPanel'
+import { Card, CardHead } from '@/components/portal/Card'
+import { DataTable } from '@/components/portal/DataTable'
+import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
+import { Notice } from '@/components/portal/Notice'
+import { StateBlock } from '@/components/portal/StateBlock'
+import { StatusPill } from '@/components/portal/StatusPill'
+import type { Tone } from '@/components/portal/tone'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
 import { getUserDetail, listUserApprovals } from '@/lib/identity-api'
@@ -21,33 +43,41 @@ import { getDriverSubscription, listDriverPlans } from '@/lib/driver-plan-api'
 import type { DriverSubscriptionDetail } from '@/lib/driver-plan-types'
 import type { DriverPlanOption } from '@/components/DriverSubscriptionPanel'
 import { actionLabel, actionTone, formatRelativeTime } from '@/lib/audit-format'
+import type { AuditTone } from '@/lib/audit-format'
+import { initialsOf } from '@/lib/shell-account'
 
 interface PageProps {
   params: Promise<{ id: string }>
 }
 
-const ROLE_BADGE_VARIANT: Record<IdentityRole, BadgeVariant> = {
+const ROLE_TONE: Record<IdentityRole, Tone> = {
   USER: 'neutral',
-  OPERATOR_STAFF: 'neutral',
-  OPERATOR_ADMIN: 'ok',
-  PLATFORM_ADMIN: 'warn',
-  SUPER_ADMIN: 'bad',
+  OPERATOR_STAFF: 'pri',
+  OPERATOR_ADMIN: 'pri',
+  PLATFORM_ADMIN: 'violet',
+  SUPER_ADMIN: 'violet',
 }
 
-const LIFECYCLE_BADGE_VARIANT: Record<IdentityLifecycleStatus, BadgeVariant> = {
-  ACTIVE: 'ok',
-  ARCHIVED: 'warn',
+const LIFECYCLE_TONE: Record<IdentityLifecycleStatus, Tone> = {
+  ACTIVE: 'good',
+  ARCHIVED: 'bad',
   TOMBSTONED: 'bad',
   PURGED: 'neutral',
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
+const LIFECYCLE_ICON: Record<IdentityLifecycleStatus, typeof Check> = {
+  ACTIVE: Check,
+  ARCHIVED: X,
+  TOMBSTONED: Clock,
+  PURGED: X,
+}
+
+const AUDIT_TONE: Record<AuditTone, Tone> = {
+  primary: 'pri',
+  success: 'good',
+  warning: 'warn',
+  danger: 'bad',
+}
 
 export default async function AdminUserDetailPage({ params }: PageProps) {
   const session = await requireSession()
@@ -56,15 +86,17 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
   }
   const canWriteLifecycle = hasPlatformPermission(session.user.role, 'identity:user.lifecycle')
   const canAssignRole = hasPlatformPermission(session.user.role, 'identity:role.assign')
+  const canResetMfa = hasPlatformPermission(session.user.role, 'identity:user.mfa_reset')
   const canManageBilling = hasPlatformPermission(session.user.role, 'platform:billing.manage')
 
   const { id } = await params
-  const [t, tRole, tStatus, tAudit, tMemberRole] = await Promise.all([
+  const [t, tRole, tStatus, tAudit, tMemberRole, format] = await Promise.all([
     getTranslations('adminUsers.detail'),
     getTranslations('adminUsers.role'),
     getTranslations('adminUsers.status'),
     getTranslations('insights.audit'),
     getTranslations('onboarding.detail.members.roleOptions'),
+    getDashboardFormatters(),
   ])
 
   let user: IdentityUserDetail | null = null
@@ -108,207 +140,252 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
   }
 
   const isSelf = user ? session.user.id === user.id : false
+  const crumbs = (current: string) =>
+    [{ label: t('crumb'), href: '/admin/users' }, { label: current }] as const
+
+  if (!user) {
+    return (
+      <div className="pt-page">
+        <PageHeader title={t('title')} crumbs={crumbs(t('title'))} />
+        <StateBlock
+          tone="error"
+          variant="card"
+          icon={<TriangleAlert size={26} strokeWidth={1.8} />}
+          title={notFound ? t('notFound') : t('loadError')}
+        />
+      </div>
+    )
+  }
+
+  const dateTime = (iso: string) =>
+    format.dateTime(new Date(iso), {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  const none = t('lifecycle.none')
+  const LifecycleIcon = LIFECYCLE_ICON[user.lifecycleStatus]
+  const name = user.displayName ?? user.email
 
   return (
-    <>
-      <Link href="/admin/users" className="facility-overview__back">
-        <ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-        {t('back')}
-      </Link>
+    <div className="pt-page">
+      <PageHeader
+        crumbs={crumbs(name)}
+        title={name}
+        titleAccessory={
+          <StatusPill
+            tone={LIFECYCLE_TONE[user.lifecycleStatus]}
+            icon={<LifecycleIcon size={13} strokeWidth={2.4} />}
+          >
+            {tStatus(user.lifecycleStatus)}
+          </StatusPill>
+        }
+        actions={
+          canWriteLifecycle && user.role !== 'SUPER_ADMIN' && !user.anonymisedAt ? (
+            <>
+              {user.lifecycleStatus === 'ACTIVE' ? (
+                <SuspendUserButton
+                  id={user.id}
+                  size="md"
+                  icon={<ShieldOff size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {user.lifecycleStatus === 'ARCHIVED' || user.lifecycleStatus === 'TOMBSTONED' ? (
+                <RestoreUserButton
+                  id={user.id}
+                  size="md"
+                  icon={<ShieldCheck size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+            </>
+          ) : undefined
+        }
+      />
 
-      {!user ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {notFound ? t('notFound') : t('loadError')}
-        </p>
-      ) : (
-        <>
-          <div className="operator-overview__header">
-            <span className="operator-overview__icon" aria-hidden="true">
-              <User size={24} strokeWidth={2} />
-            </span>
-            <PageHeader
-              title={user.displayName ?? user.email}
-              actions={
-                canWriteLifecycle && user.role !== 'SUPER_ADMIN' && !user.anonymisedAt ? (
-                  <div className="row-actions">
-                    {user.lifecycleStatus === 'ACTIVE' ? (
-                      <SuspendUserButton
-                        id={user.id}
-                        icon={<ShieldOff size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                    {user.lifecycleStatus === 'ARCHIVED' ||
-                    user.lifecycleStatus === 'TOMBSTONED' ? (
-                      <RestoreUserButton
-                        id={user.id}
-                        icon={<ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                  </div>
-                ) : undefined
-              }
-            />
-          </div>
-
-          <div className="operator-status-row">
-            <span className="operator-status-row__item">
-              <span className="text-secondary">{t('lifecycle.status')}</span>
-              <Badge variant={LIFECYCLE_BADGE_VARIANT[user.lifecycleStatus]}>
-                {tStatus(user.lifecycleStatus)}
-              </Badge>
-            </span>
-            <span className="operator-status-row__item">
-              <span className="text-secondary">{t('role.current')}</span>
-              <Badge variant={ROLE_BADGE_VARIANT[user.role]}>{tRole(user.role)}</Badge>
-            </span>
-            {user.anonymisedAt ? (
-              <span className="operator-status-row__item">
-                <Badge variant="neutral">{t('lifecycle.anonymisedBadge')}</Badge>
+      <div className="pt-split">
+        <div className="pt-sticky">
+          <aside className="pt-card pt-idc pt-rise" aria-label={t('identity.title')}>
+            <div className="pt-idc__cover" aria-hidden="true" />
+            <div className="pt-idc__in">
+              <span className="pt-avatar" aria-hidden="true">
+                {initialsOf(name)}
               </span>
-            ) : null}
-          </div>
+              <div className="pt-idc__text">
+                <b>{name}</b>
+                {user.displayName ? <small>{user.email}</small> : null}
+                {user.anonymisedAt ? (
+                  <StatusPill tone="neutral">{t('lifecycle.anonymisedBadge')}</StatusPill>
+                ) : null}
+              </div>
+            </div>
+            <dl className="pt-kv">
+              <div className="pt-kv__item">
+                <dt>{t('lifecycle.status')}</dt>
+                <dd>
+                  <StatusPill tone={LIFECYCLE_TONE[user.lifecycleStatus]} size="sm">
+                    {tStatus(user.lifecycleStatus)}
+                  </StatusPill>
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('role.current')}</dt>
+                <dd>
+                  <StatusPill tone={ROLE_TONE[user.role]} size="sm">
+                    {tRole(user.role)}
+                  </StatusPill>
+                </dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
 
+        <div className="pt-col">
           {user.anonymisedAt ? (
-            <p className="form-banner form-banner--error" role="status">
-              <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+            <Notice tone="bad" role="status">
               {t('lifecycle.anonymisedNote')}
-            </p>
+            </Notice>
           ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('identity.title')}</h3>
+          <Card labelledBy="user-identity">
+            <CardHead
+              titleId="user-identity"
+              icon={<IdCard size={20} strokeWidth={1.8} />}
+              tone="blue"
+              title={t('identity.title')}
+            />
+            <div className="pt-cbody">
+              <KeyValueGrid
+                columns={2}
+                items={[
+                  {
+                    label: t('identity.fields.id'),
+                    value: <span className="pt-mono">{user.id}</span>,
+                  },
+                  { label: t('identity.fields.email'), value: user.email },
+                  {
+                    label: t('identity.fields.displayName'),
+                    value: user.displayName ?? t('identity.noDisplayName'),
+                  },
+                  {
+                    label: t('identity.fields.emailVerified'),
+                    value: user.emailVerified ? t('identity.verified') : t('identity.unverified'),
+                  },
+                  { label: t('identity.fields.created'), value: dateTime(user.createdAt) },
+                  { label: t('identity.fields.updated'), value: dateTime(user.updatedAt) },
+                  {
+                    label: t('identity.fields.sessionsValidFrom'),
+                    value: user.sessionsValidFrom ? dateTime(user.sessionsValidFrom) : none,
+                  },
+                  {
+                    label: t('identity.fields.mfa'),
+                    value:
+                      user.mfa.enabled && user.mfa.enabledAt
+                        ? t('mfa.on', { date: dateTime(user.mfa.enabledAt) })
+                        : user.mfa.enrollmentRequired
+                          ? t('mfa.resetPending')
+                          : t('mfa.off'),
+                  },
+                ]}
+              />
             </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('identity.fields.id')}</span>
-                  <span className="operator-detail-grid__value mono">{user.id}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('identity.fields.email')}</span>
-                  <span className="operator-detail-grid__value">{user.email}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.displayName')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {user.displayName ?? t('identity.noDisplayName')}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.emailVerified')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {user.emailVerified ? t('identity.verified') : t('identity.unverified')}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.created')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {dateFmt.format(new Date(user.createdAt))}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.updated')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {dateFmt.format(new Date(user.updatedAt))}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.sessionsValidFrom')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {user.sessionsValidFrom
-                      ? dateFmt.format(new Date(user.sessionsValidFrom))
-                      : t('lifecycle.none')}
-                  </span>
+          </Card>
+
+          {canWriteLifecycle && !isSelf && !user.anonymisedAt ? (
+            <Card labelledBy="user-sessions">
+              <CardHead
+                titleId="user-sessions"
+                icon={<LogOut size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('sessions.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <p className="pt-muted">{t('sessions.explain')}</p>
+                <div className="pt-cluster">
+                  <RevokeUserSessionsButton id={user.id} email={user.email} />
                 </div>
               </div>
-            </div>
-          </div>
+            </Card>
+          ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('lifecycle.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('lifecycle.changedAt')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.lifecycleChangedAt
-                      ? dateFmt.format(new Date(user.lifecycleChangedAt))
-                      : t('lifecycle.none')}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('lifecycle.changedBy')}</span>
-                  <span className="operator-detail-grid__value mono">
-                    {user.lifecycleChangedBy ?? t('lifecycle.none')}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('lifecycle.reason')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.lifecycleReason ?? t('lifecycle.none')}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('lifecycle.purgeAfter')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.purgeAfter
-                      ? dateFmt.format(new Date(user.purgeAfter))
-                      : t('lifecycle.none')}
-                  </span>
-                </div>
+          {canResetMfa && user.mfa.enabled && !user.anonymisedAt ? (
+            <Card labelledBy="user-mfa">
+              <CardHead
+                titleId="user-mfa"
+                icon={<ShieldPlus size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('mfa.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <p className="pt-muted">{t('mfa.explain')}</p>
+                {isSelf ? (
+                  <Notice tone="info">{t('mfa.selfNote')}</Notice>
+                ) : (
+                  <div className="pt-cluster">
+                    <ResetUserMfaButton id={user.id} email={user.email} />
+                  </div>
+                )}
               </div>
-            </div>
-          </div>
+            </Card>
+          ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('memberships.title')}</h3>
+          <Card labelledBy="user-lifecycle">
+            <CardHead
+              titleId="user-lifecycle"
+              icon={<History size={20} strokeWidth={1.8} />}
+              tone="amber"
+              title={t('lifecycle.title')}
+            />
+            <div className="pt-cbody">
+              <KeyValueGrid
+                columns={2}
+                items={[
+                  {
+                    label: t('lifecycle.changedAt'),
+                    value: user.lifecycleChangedAt ? dateTime(user.lifecycleChangedAt) : none,
+                  },
+                  {
+                    label: t('lifecycle.changedBy'),
+                    value: <span className="pt-mono">{user.lifecycleChangedBy ?? none}</span>,
+                  },
+                  { label: t('lifecycle.reason'), value: user.lifecycleReason ?? none },
+                  {
+                    label: t('lifecycle.purgeAfter'),
+                    value: user.purgeAfter ? dateTime(user.purgeAfter) : none,
+                  },
+                ]}
+              />
             </div>
-            <div className="panel-card__body">
-              {user.memberships.length === 0 ? (
-                <p className="text-secondary">{t('memberships.empty')}</p>
-              ) : (
-                <div className="table-wrapper">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>{t('memberships.table.operator')}</th>
-                        <th>{t('memberships.table.role')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {user.memberships.map((m) => (
-                        <tr key={m.operatorId}>
-                          <td>
-                            <Link href={`/admin/operators/${m.operatorId}`} className="table-link">
-                              {m.operatorName}
-                            </Link>
-                          </td>
-                          <td className="text-secondary">{tMemberRole(m.role)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+          </Card>
+
+          <DataTable
+            id="user-memberships"
+            title={t('memberships.title')}
+            icon={<Building2 size={20} strokeWidth={1.8} />}
+            tone="blue"
+            rows={user.memberships}
+            rowKey={(m) => m.operatorId}
+            empty={{
+              icon: <Building2 size={26} strokeWidth={1.8} />,
+              title: t('memberships.empty'),
+            }}
+            columns={[
+              {
+                id: 'operator',
+                header: t('memberships.table.operator'),
+                kind: 'primary',
+                cell: (m) => (
+                  <Link href={`/admin/operators/${m.operatorId}`}>{m.operatorName}</Link>
+                ),
+              },
+              {
+                id: 'role',
+                header: t('memberships.table.role'),
+                cell: (m) => tMemberRole(m.role),
+              },
+            ]}
+          />
 
           {driverSubscription ? (
             <DriverSubscriptionPanel
@@ -319,56 +396,67 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
           ) : null}
 
           {canAssignRole && !user.anonymisedAt ? (
-            <div className="panel-card panel-card--wide">
-              <div className="panel-card__header">
-                <h3 className="panel-card__title">{t('role.title')}</h3>
-              </div>
-              <div className="panel-card__body panel-card__body--stack">
+            <Card labelledBy="user-role">
+              <CardHead
+                titleId="user-role"
+                icon={<UserRoundCog size={20} strokeWidth={1.8} />}
+                tone="violet"
+                title={t('role.title')}
+              />
+              <div className="pt-cbody">
                 {user.role === 'SUPER_ADMIN' ? (
-                  <p className="text-secondary">{t('role.superAdminNote')}</p>
+                  <Notice tone="info">{t('role.superAdminNote')}</Notice>
                 ) : isSelf ? (
-                  <p className="text-secondary">{t('role.selfNote')}</p>
+                  <Notice tone="info">{t('role.selfNote')}</Notice>
                 ) : (
                   <AssignUserRoleButton id={user.id} email={user.email} currentRole={user.role} />
                 )}
               </div>
-            </div>
+            </Card>
           ) : null}
 
           {canAssignRole && user.role === 'SUPER_ADMIN' && !user.anonymisedAt ? (
-            <div className="panel-card panel-card--wide">
-              <div className="panel-card__header">
-                <h3 className="panel-card__title">{t('demote.title')}</h3>
-              </div>
-              <div className="panel-card__body panel-card__body--stack">
-                <p className="text-secondary">{t('demote.explain')}</p>
+            <Card labelledBy="user-demote">
+              <CardHead
+                titleId="user-demote"
+                icon={<ShieldOff size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('demote.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <p className="pt-muted">{t('demote.explain')}</p>
                 {isSelf ? (
-                  <p className="text-secondary">{t('demote.selfNote')}</p>
+                  <Notice tone="info">{t('demote.selfNote')}</Notice>
                 ) : pendingApproval ? null : (
-                  <DemoteUserButton id={user.id} email={user.email} />
+                  <div className="pt-cluster">
+                    <DemoteUserButton id={user.id} email={user.email} />
+                  </div>
                 )}
               </div>
-            </div>
+            </Card>
           ) : null}
 
           {canAssignRole && pendingApproval ? (
-            <div className="panel-card panel-card--wide">
-              <div className="panel-card__header">
-                <h3 className="panel-card__title">{t('approval.title')}</h3>
-              </div>
-              <div className="panel-card__body panel-card__body--stack">
-                <p className="text-secondary">
+            <Card labelledBy="user-approval">
+              <CardHead
+                titleId="user-approval"
+                icon={<Clock size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('approval.title')}
+              />
+              <div className="pt-cbody pt-stack">
+                <Notice tone="warn">
                   {t('approval.body', {
                     requestedByRole: pendingApproval.requestedByRole,
                     reason: pendingApproval.reason,
                   })}
+                </Notice>
+                <p className="pt-muted">
+                  {t('approval.expiresAt')}: {dateTime(pendingApproval.expiresAt)}
                 </p>
-                <p className="text-secondary">
-                  {t('approval.expiresAt')}: {dateFmt.format(new Date(pendingApproval.expiresAt))}
-                </p>
-                <div className="table-actions">
+                <div className="pt-cluster">
                   {pendingApproval.requestedBy === session.user.id ? (
-                    <span className="text-secondary">{t('approval.selfRequestNote')}</span>
+                    <span className="pt-muted">{t('approval.selfRequestNote')}</span>
                   ) : (
                     <ApproveUserDemotionButton
                       approvalId={pendingApproval.id}
@@ -383,46 +471,46 @@ export default async function AdminUserDetailPage({ params }: PageProps) {
                   />
                 </div>
               </div>
-            </div>
+            </Card>
           ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('activity.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {user.recentActivity.length === 0 ? (
-                <p className="text-secondary">{t('activity.empty')}</p>
-              ) : (
-                <div className="audit-card">
+          <Card labelledBy="user-activity">
+            <CardHead
+              titleId="user-activity"
+              icon={<Activity size={20} strokeWidth={1.8} />}
+              tone="cyan"
+              title={t('activity.title')}
+            />
+            {user.recentActivity.length === 0 ? (
+              <StateBlock
+                icon={<Activity size={26} strokeWidth={1.8} />}
+                title={t('activity.empty')}
+              />
+            ) : (
+              <div className="pt-cbody">
+                <ol className="pt-timeline">
                   {user.recentActivity.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className={`audit-row audit-row--${actionTone(entry.action)}`}
-                    >
-                      <span className="audit-row__avatar" aria-hidden="true">
-                        <span className="audit-row__dot" />
-                      </span>
-                      <div className="audit-row__body">
-                        <p className="audit-row__line">
-                          <b className="audit-row__actor mono">
-                            {entry.actorId ? entry.actorId.slice(0, 10) : tAudit('system')}
-                          </b>{' '}
-                          {actionLabel(tAudit, entry.action)}
-                        </p>
-                        <p className="audit-row__target">{entry.actorRole ?? '—'}</p>
-                      </div>
-                      <span className="audit-row__when">
-                        {formatRelativeTime(entry.createdAt, tAudit)}
-                      </span>
-                    </div>
+                    <li key={entry.id} className={`pt-t-${AUDIT_TONE[actionTone(entry.action)]}`}>
+                      <b>{actionLabel(tAudit, entry.action)}</b>
+                      <small>
+                        <span className="pt-mono">
+                          {entry.actorId ? entry.actorId.slice(0, 10) : tAudit('system')}
+                        </span>
+                        {' · '}
+                        {entry.actorRole ?? '—'}
+                        {' · '}
+                        <time dateTime={entry.createdAt}>
+                          {formatRelativeTime(entry.createdAt, tAudit, format)}
+                        </time>
+                      </small>
+                    </li>
                   ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+                </ol>
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+    </div>
   )
 }

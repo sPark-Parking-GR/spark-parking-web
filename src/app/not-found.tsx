@@ -13,17 +13,17 @@ export default async function NotFound() {
   const t = await getTranslations('notFound')
 
   return (
-    <main className="auth-shell">
-      <div className="auth-stack">
-        <section className="auth-card" aria-labelledby="not-found-title">
-          <span className="not-found__mark">
+    <main className="pt-auth">
+      <div className="pt-auth__stack">
+        <section className="pt-auth__card" aria-labelledby="not-found-title">
+          <span className="pt-auth__crest">
             <SparkMark size={40} gradientId="spark-not-found-grad" />
           </span>
-          <h1 id="not-found-title" className="h-heading auth-card__title">
+          <h1 id="not-found-title" className="pt-auth__title">
             {t('title')}
           </h1>
-          <p className="auth-card__context">{t('message')}</p>
-          <p className="auth-card__forgot">
+          <p className="pt-auth__context">{t('message')}</p>
+          <p className="pt-auth__links">
             <Link href="/dashboard">{t('backToDashboard')}</Link>
           </p>
         </section>

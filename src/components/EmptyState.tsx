@@ -1,23 +1,29 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Inbox } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
+import { StateBlock } from './portal/StateBlock'
 
 export function EmptyState({
   title,
   message,
   icon: Icon = Inbox,
+  variant = 'card',
+  action,
 }: {
   title: string
   message: string
   icon?: LucideIcon
+  /** `card` stands alone in the page; `inset` sits inside a card, under its head. */
+  variant?: 'card' | 'inset' | 'bare'
+  action?: ReactNode
 }): ReactElement {
   return (
-    <div className="empty-state" role="status">
-      <span className="empty-state__icon" aria-hidden="true">
-        <Icon size={28} strokeWidth={1.75} />
-      </span>
-      <p className="empty-state__title">{title}</p>
-      <p className="text-secondary">{message}</p>
-    </div>
+    <StateBlock
+      variant={variant}
+      icon={<Icon size={26} strokeWidth={1.8} />}
+      title={title}
+      message={message}
+      action={action}
+    />
   )
 }

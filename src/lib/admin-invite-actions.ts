@@ -5,6 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { apiFetch, ApiError, AuthRequiredError } from './api'
 import { legalAcceptanceFields, toLegalAcceptance } from './legal-schema'
+import { savePendingMfa, TWO_STEP_SETUP_PATH } from './mfa-pending'
+import { mfaChallengeAnswer } from './mfa-schema'
 import { establishSessions } from './session'
 import type { AuthResult } from '@spark/types'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@spark/types'
@@ -14,6 +16,7 @@ import type {
   AdminInviteTokenValidation,
 } from './admin-invite-types'
 import { emailField } from '@/lib/email-schema'
+import { forwardingFetch } from './forwarding-fetch'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
@@ -166,9 +169,10 @@ export async function revokeAdminInviteAction(
 
 export async function validateAdminInviteAction(token: string): Promise<ValidateAdminInviteResult> {
   try {
-    const response = await fetch(`${BASE_URL}/admin-invites/token/${encodeURIComponent(token)}`, {
-      cache: 'no-store',
-    })
+    const response = await forwardingFetch(
+      `${BASE_URL}/admin-invites/token/${encodeURIComponent(token)}`,
+      { cache: 'no-store' },
+    )
     if (!response.ok) {
       return { ok: false, status: response.status }
     }
@@ -190,15 +194,18 @@ export async function acceptAdminInviteAction(
 
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}/admin-invites/token/${encodeURIComponent(token)}/accept`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        password: parsed.data.password,
-        legalAcceptance: toLegalAcceptance(parsed.data.legal),
-      }),
-      cache: 'no-store',
-    })
+    response = await forwardingFetch(
+      `${BASE_URL}/admin-invites/token/${encodeURIComponent(token)}/accept`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          password: parsed.data.password,
+          legalAcceptance: toLegalAcceptance(parsed.data.legal),
+        }),
+        cache: 'no-store',
+      },
+    )
   } catch {
     return { ok: false, errorKey: 'unreachable' }
   }
@@ -229,7 +236,24 @@ export async function acceptAdminInviteAction(
     return { ok: false, errorKey: 'somethingWentWrong' }
   }
 
-  const result = (await response.json()) as AuthResult | { linked: true }
+  const body: unknown = await response.json()
+
+  // A role that requires a second factor gets no session from the invite: the new
+  // administrator sets up an authenticator first, on the same page sign-in would send them to.
+  const challenge = mfaChallengeAnswer.safeParse(body)
+  if (challenge.success) {
+    const { purpose, challengeToken, expiresAt } = challenge.data.mfa
+    await savePendingMfa({
+      challengeToken,
+      purpose,
+      expiresAt: Date.parse(expiresAt),
+      remember: false,
+      from: '/dashboard',
+    })
+    return { ok: true, redirectTo: TWO_STEP_SETUP_PATH }
+  }
+
+  const result = body as AuthResult | { linked: true }
 
   if ('linked' in result) {
     // The account existed before this request (a mobile-only sign-up) and was attached to

@@ -9,30 +9,33 @@ import {
   type MapCameraChangedEvent,
   type MapMouseEvent,
 } from '@vis.gl/react-google-maps'
-import { LocateFixed } from 'lucide-react'
+import { LocateFixed, MapPinOff } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { StateBlock } from '@/components/portal/StateBlock'
 import type { LocationPickerProps } from '@/components/FacilityLocationPicker'
 
 const ATHENS = { lat: 37.9838, lng: 23.7275 }
 const GEOCODE_DEBOUNCE_MS = 700
 
-function locateErrorMessage(err: GeolocationPositionError): string {
+function locateErrorKey(err: GeolocationPositionError): string {
   switch (err.code) {
     case err.PERMISSION_DENIED:
-      return 'Location access denied. Allow location access for this site in your browser settings and try again.'
+      return 'map.locateDenied'
     case err.TIMEOUT:
-      return 'Could not get your location in time. Try again.'
+      return 'map.locateTimeout'
     default:
-      return 'Could not determine your location.'
+      return 'map.locateFailed'
   }
 }
 
 function LocateMeButton({ onLocate }: { onLocate: (lat: number, lng: number) => void }) {
+  const t = useTranslations('facilities')
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const handleClick = () => {
     if (!navigator.geolocation) {
-      setError('Your browser does not support location.')
+      setError(t('map.locateUnsupported'))
       return
     }
     setError(null)
@@ -44,27 +47,27 @@ function LocateMeButton({ onLocate }: { onLocate: (lat: number, lng: number) => 
       },
       (err) => {
         setPending(false)
-        setError(locateErrorMessage(err))
+        setError(t(locateErrorKey(err)))
       },
       { enableHighAccuracy: true, timeout: 10_000 },
     )
   }
 
   return (
-    <div className="facility-map__locate-wrap">
+    <div className="pt-mapctl">
       <button
         type="button"
-        className="facility-map__locate-btn"
+        className="pt-mapbtn"
         onClick={handleClick}
         disabled={pending}
-        aria-label="Use my current location"
-        data-tooltip="Use my current location"
+        aria-label={t('map.locate')}
+        data-tooltip={t('map.locate')}
         data-tooltip-pos="left"
       >
         <LocateFixed size={18} strokeWidth={2} aria-hidden="true" />
       </button>
       {error ? (
-        <p className="facility-map__locate-error" role="alert">
+        <p className="pt-msg pt-msg--err" role="alert">
           {error}
         </p>
       ) : null}
@@ -166,9 +169,8 @@ function MapInner({
   }
 
   return (
-    <div className="facility-map__wrap">
+    <div className="pt-media pt-media--map">
       <Map
-        className="facility-map__canvas"
         mapId={mapId}
         center={camera.center}
         zoom={camera.zoom}
@@ -194,14 +196,20 @@ function MapInner({
 }
 
 export function GoogleLocationPicker(props: LocationPickerProps) {
+  const t = useTranslations('facilities')
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY
   const mapId = process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID || 'DEMO_MAP_ID'
 
   if (!apiKey) {
     return (
-      <p className="facility-map__fallback">
-        Map unavailable — set <code>NEXT_PUBLIC_GOOGLE_MAPS_KEY</code>.
-      </p>
+      <StateBlock
+        variant="bare"
+        compact
+        icon={<MapPinOff size={22} strokeWidth={1.8} />}
+        title={t('map.unavailableTitle')}
+      >
+        <p>{t.rich('map.unavailableHint', { code: (chunks) => <code>{chunks}</code> })}</p>
+      </StateBlock>
     )
   }
 

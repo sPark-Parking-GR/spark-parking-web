@@ -35,9 +35,9 @@ export function FacilityFilters() {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.statusAria')}
         value={searchParams.get('status') ?? ''}
         onChange={(e) => setParam('status', e.target.value)}
@@ -49,7 +49,7 @@ export function FacilityFilters() {
         ))}
       </select>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.publishedAria')}
         value={searchParams.get('published') ?? ''}
         onChange={(e) => setParam('published', e.target.value)}
@@ -61,7 +61,7 @@ export function FacilityFilters() {
         ))}
       </select>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.kindAria')}
         value={searchParams.get('kind') ?? ''}
         onChange={(e) => setParam('kind', e.target.value)}
@@ -73,7 +73,7 @@ export function FacilityFilters() {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

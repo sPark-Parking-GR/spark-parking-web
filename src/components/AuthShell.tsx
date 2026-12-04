@@ -17,20 +17,15 @@ function BrandLockup({ gradientId }: { gradientId: string }) {
   const t = useTranslations('authShell')
 
   return (
-    <span className="auth-brand__lockup">
-      <SparkMark
-        size={34}
-        className="brand-lockup__mark"
-        gradientId={gradientId}
-        title={t('logoAlt')}
-      />
+    <span className="pt-auth__lockup">
+      <SparkMark size={34} className="pt-auth__mark" gradientId={gradientId} title={t('logoAlt')} />
       <Image
         src="/sPark_title.png"
         alt={t('logoAlt')}
         width={302}
         height={72}
         priority
-        className="auth-brand__title"
+        className="pt-auth__wordmark"
       />
     </span>
   )
@@ -53,14 +48,14 @@ export function AuthNote({
 
   return (
     <div
-      className={`auth-note auth-note--${tone}${leaving ? ' auth-note--leaving' : ''}`}
+      className={`pt-note pt-t-${tone === 'ok' ? 'good' : 'warn'}${leaving ? ' pt-note--leaving' : ''}`}
       role="status"
       onAnimationEnd={(event) => {
         if (leaving && event.target === event.currentTarget) onGone?.()
       }}
     >
       <Icon size={18} strokeWidth={2} aria-hidden="true" />
-      <div className="auth-note__body">
+      <div className="pt-note__body">
         <strong>{title}</strong>
         {hint ? <span>{hint}</span> : null}
       </div>
@@ -83,7 +78,7 @@ interface AuthShellProps {
 /**
  * The frame every auth page shares: brand, a side panel with a per-page headline over the
  * decorative facility grid, the form column and the legal footer (the ambient glow lives on
- * .auth-shell). `isExiting` drives the exit classes the login page has always used, so any
+ * .pt-auth). `isExiting` drives the exit classes the login page has always used, so any
  * page that can succeed and move on hands off identically.
  *
  * Layout: two columns from 900px, a centred card from 600px, a bare full-height column below.
@@ -100,37 +95,37 @@ export function AuthShell({
   children,
 }: AuthShellProps) {
   return (
-    <div className="auth-layout">
-      <section className={isExiting ? 'auth-hero auth-hero--exiting' : 'auth-hero'}>
+    <div className="pt-auth__layout">
+      <section className={isExiting ? 'pt-auth__hero pt-auth__hero--exiting' : 'pt-auth__hero'}>
         <BrandLockup gradientId="spark-auth-hero-grad" />
-        <p className="auth-hero__title">{heroTitle}</p>
-        <p className="auth-hero__subtitle">{heroSubtitle}</p>
-        <div className="auth-occ" aria-hidden="true">
+        <p className="pt-auth__headline">{heroTitle}</p>
+        <p className="pt-auth__lead">{heroSubtitle}</p>
+        <div className="pt-auth__occ" aria-hidden="true">
           {OCCUPANCY_CELLS.map((cell, index) => (
             <span
               key={index}
-              className={`auth-occ__cell auth-occ__cell--${cell.state}${cell.pulses ? ' auth-occ__cell--pulse' : ''}`}
+              className={`pt-auth__cell pt-auth__cell--${cell.state}${cell.pulses ? ' pt-auth__cell--pulse' : ''}`}
               style={cell.pulses ? { animationDelay: `${cell.delay}s` } : undefined}
             />
           ))}
         </div>
       </section>
 
-      <div className="auth-panel">
-        <div className="auth-stack">
-          <div className={isExiting ? 'auth-brand auth-brand--exiting' : 'auth-brand'}>
+      <div className="pt-auth__panel">
+        <div className="pt-auth__stack">
+          <div className={isExiting ? 'pt-auth__brand pt-auth__brand--exiting' : 'pt-auth__brand'}>
             <BrandLockup gradientId="spark-auth-grad" />
-            <p className="auth-brand__tagline">{tagline}</p>
+            <p className="pt-auth__tagline">{tagline}</p>
           </div>
 
           <section
-            className={isExiting ? 'auth-card auth-card--exiting' : 'auth-card'}
+            className={isExiting ? 'pt-auth__card pt-auth__card--exiting' : 'pt-auth__card'}
             aria-labelledby={titleId}
           >
-            <h1 id={titleId} className="h-heading auth-card__title">
+            <h1 id={titleId} className="pt-auth__title">
               {title}
             </h1>
-            {subtitle ? <p className="auth-card__context">{subtitle}</p> : null}
+            {subtitle ? <p className="pt-auth__context">{subtitle}</p> : null}
             {notice}
             {children}
           </section>

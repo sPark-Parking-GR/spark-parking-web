@@ -1,0 +1,34 @@
+/* ===== toggle chips (multi-select of short options, e.g. weekdays) ===== */
+.pt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pt-chip {
+  height: 38px;
+  min-width: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--line-hi);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--dur-base),
+    border-color var(--dur-base),
+    color var(--dur-base);
+}
+
+.pt-chip:hover:not(:disabled) {
+  border-color: var(--input-hover);
+  color: var(--fg);
+}
+
+.pt-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--pri-text) 55%, transparent);
+  background: var(--pri-soft);
+  color: var(--pri-text);
+}

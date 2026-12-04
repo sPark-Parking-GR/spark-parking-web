@@ -1,0 +1,18 @@
+/* ===== skeleton of a step flow ===== */
+.pt-sk-steps {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.pt-sk-steps > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+.pt-sk-pane {
+  max-width: 520px;
+  margin-bottom: 24px;
+}

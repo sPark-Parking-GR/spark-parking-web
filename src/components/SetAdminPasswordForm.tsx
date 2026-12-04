@@ -101,13 +101,13 @@ export function SetAdminPasswordForm({
   const shown = dismissed === state ? INITIAL_STATE : state
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
+    <form action={formAction} className="pt-auth__form" noValidate>
       {shown.error ? (
         <AuthBanner>
           <span>{shown.error}</span>
           {shown.loginHint ? (
-            <span className="auth-alert__actions">
-              <Link href="/login" className="auth-alert__link">
+            <span className="pt-note__actions">
+              <Link href="/login" className="pt-note__action">
                 {t('goToLogin')}
               </Link>
             </span>
@@ -123,7 +123,7 @@ export function SetAdminPasswordForm({
         readOnly
         tabIndex={-1}
         aria-hidden="true"
-        className="auth-sr-only"
+        className="pt-sr"
       />
 
       <PasswordField
@@ -156,7 +156,7 @@ export function SetAdminPasswordForm({
 
       <button
         type="submit"
-        className={`btn btn--primary btn--block auth-submit${succeeded ? ' auth-submit--done' : ''}`}
+        className={`pt-btn pt-btn--pri pt-btn--lg pt-btn--block${succeeded ? ' pt-btn--ok' : ''}`}
         disabled={isPending || succeeded}
         aria-busy={isPending && !succeeded}
       >

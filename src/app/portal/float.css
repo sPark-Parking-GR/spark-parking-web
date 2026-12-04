@@ -1,0 +1,235 @@
+/* ===== floating-label input (FloatingInput, PasswordField) =====
+   The label sits inside the field and floats up on focus or when filled; `:placeholder-shown`
+   tells the CSS whether the field is empty, so the component renders a single space as the
+   placeholder. This file is the structure and the dashboard skin (the wrapper carries the border
+   and the focus ring; the inner input is bare). The logged-out skin is in auth-skin.css. */
+.pt-float {
+  position: relative;
+}
+
+.pt-float__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  display: inline-flex;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition: color var(--dur-base) var(--ease-base);
+}
+
+.pt-float__input {
+  width: 100%;
+  min-width: 0;
+  font-size: var(--fs-base);
+  transition:
+    border-color var(--dur-base) var(--ease-base),
+    box-shadow var(--dur-base) var(--ease-base),
+    opacity var(--dur-base) var(--ease-base);
+}
+
+.pt-float__ok {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--c-jade);
+  opacity: 0;
+  transform: translateY(-50%) scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity var(--dur-base) var(--ease-base),
+    transform var(--dur-base) var(--ease-spring);
+}
+
+.pt-float__ok--on {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+.pt-float__label {
+  position: absolute;
+  top: 50%;
+  left: 44px;
+  max-width: calc(100% - 92px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transform-origin: left center;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  pointer-events: none;
+  transition:
+    transform var(--dur-base) var(--ease-base),
+    color var(--dur-base) var(--ease-base);
+}
+
+.pt-float__input:focus + .pt-float__label,
+.pt-float__input:not(:placeholder-shown) + .pt-float__label,
+.pt-float__input:-webkit-autofill + .pt-float__label {
+  transform: translateY(calc(-50% - 11px)) scale(0.78);
+}
+
+/* The show / hide button in the trailing slot of a password field. */
+.pt-float__toggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pt-float__toggle--text {
+  width: auto;
+  height: 38px;
+  padding: 0 11px;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  right: 6px;
+}
+
+/* Trailing slot of a FloatingInput: a lock icon or a small action, 44px square. */
+.pt-trail {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: var(--dim);
+}
+
+/* Dashboard skin. */
+:is(.pt-page, .pt-layer) .pt-float {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  background: var(--input);
+  border: 1px solid var(--input-line);
+  border-radius: 12px;
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base),
+    background var(--dur-base);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:hover {
+  border-color: var(--input-hover);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:focus-within {
+  border-color: var(--pri-text);
+  box-shadow: var(--ring);
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__icon {
+  color: var(--dim);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:focus-within .pt-float__icon {
+  color: var(--pri-text);
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 54px;
+  padding: 20px 12px 0 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+  color: var(--fg);
+  font-size: var(--fs-base);
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__input:disabled {
+  cursor: not-allowed;
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__input:is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__input--trailing {
+  padding-right: 96px;
+}
+
+:is(.pt-page, .pt-layer) .pt-float .pt-float__label {
+  color: var(--muted);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:focus-within .pt-float__label {
+  color: var(--pri-text);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has(.pt-float__input[readonly]) {
+  background: var(--card-2);
+  border-style: dashed;
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has(.pt-float__input[readonly]) .pt-float__input {
+  color: var(--muted);
+  cursor: default;
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has(.pt-float__input[readonly]):hover {
+  border-color: var(--input-line);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has(.pt-float__input[readonly]):focus-within {
+  border-color: var(--line-hi);
+  box-shadow: none;
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has(.pt-float__input[readonly]):focus-within .pt-float__label {
+  color: var(--muted);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has([aria-invalid='true']) {
+  border-color: var(--bad);
+}
+
+:is(.pt-page, .pt-layer) .pt-float:has([aria-invalid='true']):focus-within {
+  box-shadow: 0 0 0 3px var(--bad-bg);
+}
+
+:is(.pt-page, .pt-layer)
+  .pt-float:has([aria-invalid='true'])
+  :is(.pt-float__icon, .pt-float__label) {
+  color: var(--bad);
+}
+
+:is(.pt-page, .pt-layer) .pt-float__toggle {
+  color: var(--muted);
+}
+
+:is(.pt-page, .pt-layer) .pt-float__toggle:is(:hover, :focus-visible) {
+  color: var(--fg);
+  background: var(--hover);
+  outline: none;
+}
+
+:is(.pt-page, .pt-layer) .pt-float__toggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--pri-text);
+}
+
+:is(.pt-page, .pt-layer) .pt-float__toggle--text {
+  min-width: 44px;
+  height: 44px;
+}

@@ -2,6 +2,8 @@ import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
+import { Notice } from '@/components/portal/Notice'
+import { PlanLifecyclePill } from '@/components/subscription-plans/PlanLifecyclePill'
 import { DriverPlanEditor } from '@/components/DriverPlanEditor'
 import { ArchivePlanButton } from '@/components/driver-plans/ArchivePlanButton'
 import { getDriverPlan } from '@/lib/driver-plan-api'
@@ -35,27 +37,33 @@ export default async function AdminEditDriverPlanPage({ params }: PageProps) {
   if (!plan) notFound()
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader
         title={plan.name}
         description={t('detail.description', { count: plan.subscribers })}
+        crumbs={[{ label: t('list.title'), href: '/admin/driver-plans' }, { label: plan.name }]}
         titleAccessory={
+          <PlanLifecyclePill
+            status={plan.lifecycleStatus}
+            label={t(`lifecycle.${plan.lifecycleStatus}`)}
+          />
+        }
+        actions={
           plan.lifecycleStatus === 'ACTIVE' ? (
             <ArchivePlanButton
               planId={plan.id}
               planName={plan.name}
               subscribers={plan.subscribers}
-              iconOnly
             />
           ) : undefined
         }
       />
       {plan.lifecycleStatus === 'ACTIVE' ? null : (
-        <p className="form-banner form-banner--warning" role="status">
+        <Notice tone="warn" role="status">
           {t('detail.archivedNotice')}
-        </p>
+        </Notice>
       )}
       <DriverPlanEditor mode="edit" planId={plan.id} plan={toDriverPlanDraft(plan)} />
-    </>
+    </div>
   )
 }

@@ -172,8 +172,8 @@ describe('auth pages', () => {
         'aria-current',
         'step',
       )
-      expect(screen.getByText("Confirm it's you").closest('li')).toHaveClass('pf-step--done')
-      expect(screen.getByText('Open the email link').closest('li')).toHaveClass('pf-step--done')
+      expect(screen.getByText("Confirm it's you").closest('li')).toHaveClass('pt-step--done')
+      expect(screen.getByText('Open the email link').closest('li')).toHaveClass('pt-step--done')
       expect(screen.getByText('Step 3 of 3')).toBeInTheDocument()
     })
 
@@ -183,12 +183,12 @@ describe('auth pages', () => {
       const rule = screen.getByText('At least 8 characters').closest('li')
 
       await user.type(field, 'short')
-      expect(rule).not.toHaveClass('pf-rules__ok')
+      expect(rule).not.toHaveClass('pt-rules__ok')
       await user.click(screen.getByRole('button', { name: 'Update password' }))
       expect(await screen.findByText('Password must be at least 8 characters.')).toBeInTheDocument()
 
       await user.type(field, 'er-and-longer')
-      expect(rule).toHaveClass('pf-rules__ok')
+      expect(rule).toHaveClass('pt-rules__ok')
       expect(field).not.toHaveAttribute('aria-invalid')
       expect(screen.queryByText('Password must be at least 8 characters.')).toBeNull()
     })

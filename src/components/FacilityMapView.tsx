@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -10,13 +11,16 @@ import {
   useMap,
   type MapCameraChangedEvent,
 } from '@vis.gl/react-google-maps'
-import { Eye, EyeOff, Power, PowerOff, Rocket, X } from 'lucide-react'
+import { Eye, EyeOff, MapPinOff, Power, PowerOff, Rocket, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { isPlatformRole } from '@spark/types'
 import type { UserRole } from '@spark/types'
+import { KindPill } from './FacilityStatusPills'
 import { Spinner } from './Spinner'
+import { StateBlock } from './portal/StateBlock'
+import { toneClass } from './portal/tone'
+import type { Tone } from './portal/tone'
 import { bulkFacilityAction, fetchMapFacilitiesAction } from '@/lib/facility-actions'
-import { KIND_META } from '@/lib/facility-display'
 import { useDebouncedCallback } from '@/lib/use-debounced-callback'
 import type { AdminMapPoint, AdminMapResponse, BulkFacilityAction, FacilityKind } from '@/lib/api'
 
@@ -59,10 +63,10 @@ function AutoFitBounds({ positions }: { positions: { lat: number; lng: number }[
   return null
 }
 
-function pinClass(point: AdminMapPoint): string {
-  if (point.isActive && point.isPublished) return 'map-pin--live'
-  if (point.isActive) return 'map-pin--active'
-  return 'map-pin--inactive'
+function pinTone(point: AdminMapPoint): Tone {
+  if (point.isActive && point.isPublished) return 'good'
+  if (point.isActive) return 'pri'
+  return 'neutral'
 }
 
 export function FacilityMapView({ filters, role }: Props) {
@@ -128,9 +132,13 @@ export function FacilityMapView({ filters, role }: Props) {
 
   if (!apiKey) {
     return (
-      <p className="facility-map__fallback">
-        {t.rich('map.unavailable', { code: (chunks) => <code>{chunks}</code> })}
-      </p>
+      <StateBlock
+        variant="card"
+        icon={<MapPinOff size={26} strokeWidth={1.8} />}
+        title={t('map.unavailableTitle')}
+      >
+        <p>{t.rich('map.unavailableHint', { code: (chunks) => <code>{chunks}</code> })}</p>
+      </StateBlock>
     )
   }
 
@@ -142,10 +150,14 @@ export function FacilityMapView({ filters, role }: Props) {
         : []
 
   return (
-    <div className="map-view">
+    <div
+      className="pt-media pt-media--map"
+      role="region"
+      aria-label={t('map.viewLabel')}
+      style={{ '--h': 'max(420px, calc(100vh - 300px))' } as CSSProperties}
+    >
       <APIProvider apiKey={apiKey}>
         <Map
-          className="map-view__canvas"
           mapId={mapId}
           defaultCenter={GREECE}
           defaultZoom={6}
@@ -161,33 +173,33 @@ export function FacilityMapView({ filters, role }: Props) {
                   position={{ lat: p.lat, lng: p.lng }}
                   onClick={() => setSelected(p)}
                 >
-                  <span className={`map-pin ${pinClass(p)}`} aria-label={p.name} />
+                  <span className={`pt-pin ${toneClass(pinTone(p))}`} aria-label={p.name} />
                 </AdvancedMarker>
               ))
             : null}
           {data?.mode === 'clusters'
             ? data.clusters.map((c) => (
                 <AdvancedMarker key={c.id} position={{ lat: c.lat, lng: c.lng }}>
-                  <span className="map-cluster">{c.count}</span>
+                  <span className="pt-pin pt-pin--count">{c.count}</span>
                 </AdvancedMarker>
               ))
             : null}
         </Map>
       </APIProvider>
 
-      <div className="map-view__legend">
-        <span className="map-legend__item">
-          <span className="map-pin map-pin--live" /> {t('status.live')}
+      <div className="pt-mapchip pt-mapchip--top">
+        <span>
+          <i className="pt-pin pt-t-good" aria-hidden="true" /> {t('status.live')}
         </span>
-        <span className="map-legend__item">
-          <span className="map-pin map-pin--active" /> {t('status.active')}
+        <span>
+          <i className="pt-pin pt-t-pri" aria-hidden="true" /> {t('status.active')}
         </span>
-        <span className="map-legend__item">
-          <span className="map-pin map-pin--inactive" /> {t('status.inactive')}
+        <span>
+          <i className="pt-pin pt-t-neutral" aria-hidden="true" /> {t('status.inactive')}
         </span>
       </div>
 
-      <div className="map-view__status">
+      <div className="pt-mapchip pt-mapchip--bl" role="status">
         {loading ? (
           <>
             <Spinner size={14} /> {t('map.loading')}
@@ -204,55 +216,53 @@ export function FacilityMapView({ filters, role }: Props) {
       </div>
 
       {selected ? (
-        <div className="map-popup" role="dialog" aria-label={selected.name}>
+        <div className="pt-card pt-mapcard" role="dialog" aria-label={selected.name}>
           <button
             type="button"
-            className="map-popup__close"
+            className="pt-ibtn pt-ibtn--sm"
             aria-label={t('map.close')}
             onClick={() => setSelected(null)}
           >
-            <X size={16} strokeWidth={2} aria-hidden="true" />
+            <X size={16} strokeWidth={1.8} aria-hidden="true" />
           </button>
-          <span className={`badge ${KIND_META[selected.kind].badge}`}>
-            {t(KIND_META[selected.kind].labelKey)}
-          </span>
-          <h3 className="map-popup__title">{selected.name}</h3>
-          <p className="map-popup__meta text-secondary">
+          <KindPill kind={selected.kind} size="sm" />
+          <h3>{selected.name}</h3>
+          <p>
             {selected.isActive ? t('status.active') : t('status.inactive')} ·{' '}
             {selected.isPublished ? t('status.published') : t('status.unpublished')}
           </p>
-          <div className="map-popup__actions">
+          <div className="pt-cluster">
             {isPlatformTier ? (
               <>
                 {!(selected.isActive && selected.isPublished) ? (
                   <button
                     type="button"
-                    className="btn btn--primary btn--sm"
+                    className="pt-btn pt-btn--pri pt-btn--sm"
                     disabled={pending}
                     onClick={() => act('deploy', selected)}
                   >
-                    <Rocket size={15} strokeWidth={2} aria-hidden="true" />
+                    <Rocket size={15} strokeWidth={1.8} aria-hidden="true" />
                     {t('actions.deploy')}
                   </button>
                 ) : null}
                 {selected.isActive ? (
                   <button
                     type="button"
-                    className="btn btn--secondary btn--sm"
+                    className="pt-btn pt-btn--sm"
                     disabled={pending}
                     onClick={() => act('disable', selected)}
                   >
-                    <PowerOff size={15} strokeWidth={2} aria-hidden="true" />
+                    <PowerOff size={15} strokeWidth={1.8} aria-hidden="true" />
                     {t('actions.disable')}
                   </button>
                 ) : (
                   <button
                     type="button"
-                    className="btn btn--secondary btn--sm"
+                    className="pt-btn pt-btn--sm"
                     disabled={pending}
                     onClick={() => act('enable', selected)}
                   >
-                    <Power size={15} strokeWidth={2} aria-hidden="true" />
+                    <Power size={15} strokeWidth={1.8} aria-hidden="true" />
                     {t('actions.enable')}
                   </button>
                 )}
@@ -262,26 +272,26 @@ export function FacilityMapView({ filters, role }: Props) {
               selected.isPublished ? (
                 <button
                   type="button"
-                  className="btn btn--secondary btn--sm"
+                  className="pt-btn pt-btn--sm"
                   disabled={pending}
                   onClick={() => act('unpublish', selected)}
                 >
-                  <EyeOff size={15} strokeWidth={2} aria-hidden="true" />
+                  <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" />
                   {t('actions.unpublish')}
                 </button>
               ) : (
                 <button
                   type="button"
-                  className="btn btn--secondary btn--sm"
+                  className="pt-btn pt-btn--sm"
                   disabled={pending}
                   onClick={() => act('publish', selected)}
                 >
-                  <Eye size={15} strokeWidth={2} aria-hidden="true" />
+                  <Eye size={15} strokeWidth={1.8} aria-hidden="true" />
                   {t('actions.publish')}
                 </button>
               )
             ) : null}
-            <Link href={`${pathname}/${selected.id}`} className="btn btn--secondary btn--sm">
+            <Link href={`${pathname}/${selected.id}`} className="pt-btn pt-btn--sm">
               {t('actions.edit')}
             </Link>
           </div>

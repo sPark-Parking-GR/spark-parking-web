@@ -1,10 +1,13 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getFormatter, getTranslations } from 'next-intl/server'
-import { AlertCircle, Ban, Building2, CheckCircle2, Clock } from 'lucide-react'
+import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
+import { Ban, Building2, CheckCircle2, Clock } from 'lucide-react'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { StatCard } from '@/components/StatCard'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { OperatorsTable } from '@/components/OperatorsTable'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
@@ -19,7 +22,7 @@ export default async function AdminOperatorsPage() {
   const canWrite = hasPlatformPermission(session.user.role, 'platform:tenant.write')
 
   const t = await getTranslations('onboarding')
-  const format = await getFormatter()
+  const format = await getDashboardFormatters()
 
   let operators: OperatorSummary[] | null = null
   let loadFailed = false
@@ -38,51 +41,58 @@ export default async function AdminOperatorsPage() {
   }
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('operators.title')} description={t('operators.description')} />
 
       {loadFailed ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('operators.loadError')}
-        </p>
+        <ErrorState variant="card" message={t('operators.loadError')} />
       ) : operators && operators.length > 0 ? (
         <>
-          <div className="stat-grid">
+          <div className="pt-kpis" data-count={4}>
             <StatCard
               label={t('operators.stats.total')}
               value={format.number(operators.length)}
               icon={Building2}
-              tone="primary"
+              tone="blue"
               index={0}
             />
             <StatCard
               label={t('operators.stats.verified')}
               value={format.number(counts.verified)}
               icon={CheckCircle2}
-              tone="success"
+              tone="good"
               index={1}
             />
             <StatCard
               label={t('operators.stats.pending')}
               value={format.number(counts.pending)}
               icon={Clock}
-              tone="warning"
+              tone="warn"
               index={2}
             />
             <StatCard
               label={t('operators.stats.suspended')}
               value={format.number(counts.suspended)}
               icon={Ban}
-              tone="error"
+              tone="bad"
               index={3}
             />
           </div>
           <OperatorsTable items={operators} canWrite={canWrite} />
         </>
       ) : (
-        <EmptyState title={t('operators.empty.title')} message={t('operators.empty.message')} />
+        <EmptyState
+          title={t('operators.empty.title')}
+          message={t('operators.empty.message')}
+          action={
+            canWrite ? (
+              <Link href="/admin/onboarding" className="pt-btn pt-btn--pri pt-btn--sm">
+                {t('empty.action')}
+              </Link>
+            ) : undefined
+          }
+        />
       )}
-    </>
+    </div>
   )
 }

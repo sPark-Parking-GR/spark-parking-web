@@ -1,12 +1,14 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { AlertCircle } from 'lucide-react'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { TrashFilters } from '@/components/TrashFilters'
 import { TrashTable } from '@/components/TrashTable'
 import { Pagination } from '@/components/Pagination'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { buildQuery, requireSession } from '@/lib/dal'
 import { listTrash, LIFECYCLE_RESOURCE_TYPES, LIFECYCLE_STATUSES } from '@/lib/lifecycle-api'
@@ -43,6 +45,7 @@ export default async function TrashPage({ searchParams }: PageProps) {
   const canPurge = hasPlatformPermission(session.user.role, 'platform:tenant.purge')
 
   const t = await getTranslations('adminLifecycle.trash')
+  const tPortal = await getTranslations('portal')
   const params = await searchParams
   const resourceType = parseResourceType(params.resourceType)
   const status = parseStatus(params.status)
@@ -62,17 +65,14 @@ export default async function TrashPage({ searchParams }: PageProps) {
     buildQuery('/admin/trash', { resourceType, status, skip: nextSkip })
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="table-toolbar table-toolbar--filters">
+      <Toolbar>
         <TrashFilters />
-      </div>
+      </Toolbar>
 
       {loadFailed ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('loadError')}
-        </p>
+        <ErrorState variant="card" message={t('loadError')} />
       ) : trash && trash.items.length > 0 ? (
         <>
           <TrashTable items={trash.items} canWrite={canWrite} canPurge={canPurge} />
@@ -88,8 +88,15 @@ export default async function TrashPage({ searchParams }: PageProps) {
         <EmptyState
           title={t('empty.title')}
           message={resourceType || status ? t('emptyFiltered') : t('empty.message')}
+          action={
+            resourceType || status ? (
+              <Link href="/admin/trash" className="pt-btn pt-btn--sm">
+                {tPortal('clearFilters')}
+              </Link>
+            ) : undefined
+          }
         />
       )}
-    </>
+    </div>
   )
 }

@@ -42,6 +42,38 @@ actions and route handlers hold the session and forward to the API server-side.
   tenant lifecycle and audit data — never let a shared machine's browser serve them back
   after logout.
 
+Two-step verification (`src/lib/mfa-*`, `src/components/two-step`): for an account with a
+second factor the API answers a correct password with a challenge, not a session. The
+challenge token lives only in the httpOnly `spark_mfa_pending` cookie (path `/login`) between
+the password and the code or the forced enrolment page (`/login/two-step`). The session cookie
+then carries the API's MFA session token, which `api.ts` sends as `x-mfa-token` beside the
+bearer token; the API refuses that account's bearer token alone, so a 401 `MFA_REQUIRED` ends
+the session instead of refreshing it. Authenticator secrets and recovery codes pass through
+server actions to the page once and are never stored or logged.
+
+Every call to the API carries the end user's address, signed (`src/lib/client-ip-forwarding.ts`,
+`CLIENT_IP_FORWARDING_SECRET`, shared with the API; the address is the `X-Forwarded-For` entry
+`CLIENT_IP_PROXY_HOPS` from the right). Without it the API throttles and audits every portal
+user as this server. All server-side calls go through `forwardingFetch`
+(`src/lib/forwarding-fetch.ts`; `apiFetch` uses it), the only file allowed to call `fetch` —
+`forwarding-fetch.test.ts` scans `src` and fails on any other. With the secret set every call is
+signed: when there is no usable address (no request, or no usable `X-Forwarded-For`) it signs
+the sentinel `unknown`, which the API reads as "this server, for nobody in particular" and never
+pins a sign-in lockout on. The signature covers method, path, address, time and nonce, not the
+query or body. `src/instrumentation.ts` validates both settings when a server starts (an invalid
+value stops it; production warns when the secret is unset); at request time a bad value degrades
+to unsigned calls and one warning, never an error.
+
+Deployment: this app must only be reachable through proxies that set or append
+`X-Forwarded-For`, and `CLIENT_IP_PROXY_HOPS` must be exactly how many append to it (Vercel: unset,
+1; one nginx: 1; Cloudflare then nginx: 2). Too low lets a client pick its address; too high
+yields none. Do not put Cloudflare's proxy in front of Vercel unless the real client address is
+recovered first, or every user shares Cloudflare's edge addresses. The API's view of each case
+is the truth table in the API's `CLAUDE.md` ("Client IP") and `deploy/README.md`.
+
+Return paths taken from a query string go through `safeReturnPath`, never straight into a
+redirect.
+
 Security headers (CSP, HSTS, frame-ancestors, Permissions-Policy) are defined centrally in
 `next.config.ts`. Changing them is security-sensitive; explain WHY in the diff.
 

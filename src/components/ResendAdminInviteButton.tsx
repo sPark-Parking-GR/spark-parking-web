@@ -1,12 +1,11 @@
 'use client'
 
-import { useActionState, useState } from 'react'
-import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
 import { resendAdminInviteAction } from '@/lib/admin-invite-actions'
 import type { ResendAdminInviteResult } from '@/lib/admin-invite-actions'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
 
 interface Props {
   id: string
@@ -14,54 +13,34 @@ interface Props {
 
 const INITIAL_STATE: ResendAdminInviteResult = { ok: true, delivered: true }
 
-function ConfirmButton() {
-  const t = useTranslations('adminInvites')
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" className="btn btn--primary" disabled={pending}>
-      {pending ? (
-        <>
-          <Spinner size={15} />
-          {t('resend.resending')}
-        </>
-      ) : (
-        t('resend.confirm')
-      )}
-    </button>
-  )
-}
-
 export function ResendAdminInviteButton({ id }: Props) {
   const t = useTranslations('adminInvites')
-  const [open, setOpen] = useState(false)
-  const [state, formAction] = useActionState(resendAdminInviteAction, INITIAL_STATE)
+
+  const resend = useConfirmAction({
+    successMessage: t('resend.done'),
+    run: async (): Promise<ConfirmOutcome> => {
+      const formData = new FormData()
+      formData.set('id', id)
+      const result = await resendAdminInviteAction(INITIAL_STATE, formData)
+      if (!result.ok) return { ok: false, error: result.detail ?? t(result.errorKey) }
+      return result.delivered ? { ok: true } : { ok: true, warning: t('resend.notDelivered') }
+    },
+  })
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--secondary" onClick={() => setOpen(true)}>
+      <button type="button" className="pt-btn pt-btn--sm" onClick={resend.openDialog}>
         {t('resend.trigger')}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('resend.modalTitle')}>
-        <p className="modal__text">{t('resend.modalText')}</p>
-        {!state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {state.detail ?? t(state.errorKey)}
-          </p>
-        ) : null}
-        {state.ok && !state.delivered ? (
-          <p className="form-banner form-banner--warning" role="alert">
-            {t('resend.notDelivered')}
-          </p>
-        ) : null}
-        <form action={formAction} className="modal__footer">
-          <input type="hidden" name="id" value={id} />
-          <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
-            {t('actions.cancel')}
-          </button>
-          <ConfirmButton />
-        </form>
-      </Modal>
+      <ConfirmDialog
+        {...resend.dialogProps}
+        title={t('resend.modalTitle')}
+        text={t('resend.modalText')}
+        cancelLabel={t('actions.cancel')}
+        confirmLabel={t('resend.confirm')}
+        pendingLabel={t('resend.resending')}
+      />
     </>
   )
 }

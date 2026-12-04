@@ -7,10 +7,13 @@ interface Props {
   open: boolean
   anchorRef: RefObject<HTMLElement | null>
   onClose: () => void
+  /** Accessible name of the dialog. */
+  label?: string
   children: ReactNode
 }
 
-export function Popover({ open, anchorRef, onClose, children }: Props) {
+/** Floating panel anchored under (or over, when short of room) its trigger; portals to <body>. */
+export function Popover({ open, anchorRef, onClose, label, children }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
 
@@ -54,7 +57,9 @@ export function Popover({ open, anchorRef, onClose, children }: Props) {
       onClose()
     }
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
+      if (e.key !== 'Escape') return
+      anchorRef.current?.focus()
+      onClose()
     }
 
     document.addEventListener('pointerdown', onPointerDown, true)
@@ -70,8 +75,9 @@ export function Popover({ open, anchorRef, onClose, children }: Props) {
   return createPortal(
     <div
       ref={panelRef}
-      className="popover"
+      className="pt-layer pt-popover"
       role="dialog"
+      aria-label={label}
       style={{
         top: pos?.top ?? -9999,
         left: pos?.left ?? -9999,

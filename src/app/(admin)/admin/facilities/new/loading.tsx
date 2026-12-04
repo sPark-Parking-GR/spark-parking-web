@@ -1,11 +1,19 @@
-import { PageHeader } from '@/components/PageHeader'
+import { getTranslations } from 'next-intl/server'
 import { FacilityFormSkeleton } from '@/components/FacilityFormSkeleton'
+import { PageLoading } from '@/components/portal/PageLoading'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('facilities')
+
   return (
-    <>
-      <PageHeader title="New facility" />
+    <PageLoading
+      title={t('actions.newFacility')}
+      crumbs={[
+        { label: t('list.title'), href: '/admin/facilities' },
+        { label: t('actions.newFacility') },
+      ]}
+    >
       <FacilityFormSkeleton />
-    </>
+    </PageLoading>
   )
 }

@@ -5,6 +5,7 @@ import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Notice } from './portal/Notice'
 import { cancelBookingAction } from '@/lib/booking-actions'
 import type { BookingActionResult } from '@/lib/booking-actions'
 
@@ -18,7 +19,12 @@ function ConfirmButton() {
   const t = useTranslations('bookings')
   const { pending } = useFormStatus()
   return (
-    <button type="submit" className="btn btn--danger-solid" disabled={pending}>
+    <button
+      type="submit"
+      className="pt-btn pt-btn--danger"
+      disabled={pending}
+      aria-busy={pending ? true : undefined}
+    >
       {pending ? (
         <>
           <Spinner size={15} />
@@ -45,20 +51,20 @@ export function CancelBookingButton({ id }: Props) {
 
   return (
     <>
-      <button type="button" className="btn btn--danger" onClick={() => setOpen(true)}>
+      <button type="button" className="pt-btn pt-btn--danger-soft" onClick={() => setOpen(true)}>
         {t('detail.cancel.button')}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('detail.cancel.modalTitle')}>
-        <p className="modal__text">{t('detail.cancel.modalText')}</p>
+        <p className="pt-modal__text">{t('detail.cancel.modalText')}</p>
         {state && !state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
+          <Notice tone="bad" role="alert">
             {t(`errors.${state.errorKey}`)}
-          </p>
+          </Notice>
         ) : null}
-        <form action={formAction} className="modal__footer">
+        <form action={formAction} className="pt-modal__foot">
           <input type="hidden" name="id" value={id} />
-          <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
+          <button type="button" className="pt-btn" onClick={() => setOpen(false)}>
             {t('actions.cancel')}
           </button>
           <ConfirmButton />

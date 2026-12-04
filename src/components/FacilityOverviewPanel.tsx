@@ -1,7 +1,11 @@
+import type { CSSProperties } from 'react'
 import { getTranslations } from 'next-intl/server'
-import { Badge, Card, ProgressRing } from '@spark/ui'
-import { MapPin } from 'lucide-react'
-import { SparkMark } from '@/components/SparkMark'
+import { Clock, Gauge, MapPin, ParkingSquare, Smartphone, Sparkles } from 'lucide-react'
+import { ActivePill, KindPill, PublishedPill } from '@/components/FacilityStatusPills'
+import { Card, CardHead } from '@/components/portal/Card'
+import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
+import { StatusPill } from '@/components/portal/StatusPill'
+import { StatCard } from '@/components/StatCard'
 import { VEHICLE_ICON } from '@/components/vehicle-icons'
 import type { AdminFacility } from '@/lib/api'
 import type { VehicleType } from '@spark/types'
@@ -26,22 +30,15 @@ export async function FacilityOverviewPanel({ facility }: { facility: AdminFacil
 
   const hoursRows = WEEKDAYS.map((day) => {
     const entry = facility.openingHours.is24h ? null : facility.openingHours.schedule?.[day]
-    const leftPct = facility.openingHours.is24h
-      ? 0
-      : entry
-        ? Math.min(100, (hourFraction(entry.open) / 24) * 100)
-        : 0
-    const rightPct = facility.openingHours.is24h
-      ? 0
-      : entry
-        ? Math.max(0, ((24 - hourFraction(entry.close)) / 24) * 100)
-        : 100
-    const label = facility.openingHours.is24h
+    const is24h = facility.openingHours.is24h
+    const from = entry ? Math.min(100, (hourFraction(entry.open) / 24) * 100) : 0
+    const to = entry ? Math.min(100, (hourFraction(entry.close) / 24) * 100) : 100
+    const label = is24h
       ? t('overview.open24h')
       : entry
         ? `${entry.open}–${entry.close}`
         : t('overview.closed')
-    return { day, leftPct, rightPct, label }
+    return { day, label, filled: is24h || Boolean(entry), from, to }
   })
 
   const bookedPct =
@@ -50,123 +47,135 @@ export async function FacilityOverviewPanel({ facility }: { facility: AdminFacil
       : 0
 
   return (
-    <>
-      <Card padding={22} style={{ marginBottom: 24 }}>
-        <div className="facility-overview__header">
-          <span className="facility-overview__icon" aria-hidden="true">
-            <SparkMark size={22} />
-          </span>
-          <div className="facility-overview__identity">
-            <h2 className="h-heading">{facility.name}</h2>
-            <p className="text-secondary facility-overview__address">
-              <MapPin size={14} strokeWidth={2} aria-hidden="true" />
-              {facility.address}
-            </p>
+    <div className="pt-split">
+      <div className="pt-sticky">
+        <aside className="pt-card pt-idc pt-rise" aria-label={facility.name}>
+          <div className="pt-idc__cover" />
+          <div className="pt-idc__in">
+            <span className="pt-avatar" aria-hidden="true">
+              <ParkingSquare size={38} strokeWidth={1.6} />
+            </span>
+            <div className="pt-idc__text">
+              <b>{facility.name}</b>
+              <small>
+                <MapPin size={14} strokeWidth={1.8} aria-hidden="true" /> {facility.address}
+              </small>
+              <div className="pt-cluster">
+                <ActivePill active={facility.isActive} />
+                <PublishedPill published={facility.isPublished} />
+              </div>
+            </div>
           </div>
-          <div className="facility-overview__badges">
-            <Badge variant={facility.isActive ? 'ok' : 'neutral'}>
-              {facility.isActive ? t('status.active') : t('status.inactive')}
-            </Badge>
-            <Badge variant={facility.isPublished ? 'ok' : 'warn'}>
-              {facility.isPublished ? t('status.published') : t('status.unpublished')}
-            </Badge>
-          </div>
+          <KeyValueGrid
+            items={[
+              { label: t('form.kindLabel'), value: <KindPill kind={facility.kind} /> },
+              {
+                label: t('stats.vehicleTypes'),
+                value:
+                  facility.vehicleTypes.length === 0 ? (
+                    '—'
+                  ) : (
+                    <span className="pt-cluster">
+                      {facility.vehicleTypes.map((vehicleType) => {
+                        const Icon = VEHICLE_ICON[vehicleType.toLowerCase() as VehicleType]
+                        return (
+                          <StatusPill
+                            key={vehicleType}
+                            tone="neutral"
+                            icon={<Icon size={13} strokeWidth={2.4} />}
+                          >
+                            {t(`vehicleTypes.${vehicleType.toLowerCase()}`)}
+                          </StatusPill>
+                        )
+                      })}
+                    </span>
+                  ),
+              },
+            ]}
+          />
+        </aside>
+      </div>
+
+      <div className="pt-col">
+        <div className="pt-kpis" data-count="3">
+          <StatCard
+            index={0}
+            icon={ParkingSquare}
+            tone="cyan"
+            label={t('stats.totalSpots')}
+            value={facility.totalCapacity}
+          />
+          <StatCard
+            index={1}
+            icon={Smartphone}
+            tone="blue"
+            label={t('stats.onlineQuota')}
+            value={facility.onlineQuota}
+          />
+          <StatCard
+            index={2}
+            icon={Gauge}
+            tone="violet"
+            label={t('overview.onlineAvailability')}
+            value={`${bookedPct}%`}
+            trend={t('overview.ringHint', {
+              booked: facility.bookedOnlineSpots,
+              onlineQuota: facility.onlineQuota,
+            })}
+          />
         </div>
 
-        <div className="capacity-summary">
-          <div className="capacity-summary__figure">
-            <span className="capacity-summary__number">{facility.totalCapacity}</span>
-            <span className="capacity-summary__label">{t('stats.totalSpots')}</span>
+        <Card index={3} labelledBy="facility-hours">
+          <CardHead
+            flat
+            titleId="facility-hours"
+            icon={<Clock size={20} strokeWidth={1.8} />}
+            tone="amber"
+            title={t('overview.activeHours')}
+            sub={t('overview.activeHoursSub')}
+          />
+          <div className="pt-cbody">
+            <ul className="pt-meters">
+              {hoursRows.map((row) => (
+                <li key={row.day}>
+                  <span>{t(`overview.days.${row.day}`)}</span>
+                  <span className="pt-meter" aria-hidden="true">
+                    {row.filled ? (
+                      <i
+                        style={{ '--from': `${row.from}%`, '--to': `${row.to}%` } as CSSProperties}
+                      />
+                    ) : null}
+                  </span>
+                  <span>{row.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
+        </Card>
 
-          <div className="capacity-summary__divider" aria-hidden="true" />
-
-          <div className="capacity-summary__figure">
-            <span className="capacity-summary__number">{facility.onlineQuota}</span>
-            <span className="capacity-summary__label">{t('stats.onlineQuota')}</span>
-          </div>
-
-          <div className="capacity-summary__divider" aria-hidden="true" />
-
-          <div className="capacity-summary__segment">
-            <span className="capacity-summary__label">{t('stats.vehicleTypes')}</span>
-            {facility.vehicleTypes.length === 0 ? (
-              <span className="text-secondary">—</span>
+        <Card index={4} labelledBy="facility-amenities">
+          <CardHead
+            flat
+            titleId="facility-amenities"
+            icon={<Sparkles size={20} strokeWidth={1.8} />}
+            tone="violet"
+            title={t('overview.amenities')}
+          />
+          <div className="pt-cbody">
+            {facility.amenities.length === 0 ? (
+              <p className="pt-muted">{t('overview.noAmenities')}</p>
             ) : (
-              <div className="capacity-summary__pills">
-                {facility.vehicleTypes.map((vehicleType) => {
-                  const Icon = VEHICLE_ICON[vehicleType.toLowerCase() as VehicleType]
-                  return (
-                    <span key={vehicleType} className="capacity-summary__pill">
-                      <Icon size={14} strokeWidth={2} aria-hidden="true" />
-                      {t(`vehicleTypes.${vehicleType.toLowerCase()}`)}
-                    </span>
-                  )
-                })}
+              <div className="pt-cluster">
+                {facility.amenities.map((amenity) => (
+                  <StatusPill key={amenity} tone="neutral">
+                    {amenity}
+                  </StatusPill>
+                ))}
               </div>
             )}
           </div>
-        </div>
-      </Card>
-
-      <div className="panel-row">
-        <Card>
-          <h3 className="panel-card__title facility-overview__section-title">
-            {t('overview.activeHours')}
-          </h3>
-          <p className="text-secondary facility-overview__hours-sub">
-            {t('overview.activeHoursSub')}
-          </p>
-          <div className="facility-hours-list">
-            {hoursRows.map((row) => (
-              <div key={row.day} className="facility-hours-row">
-                <span className="facility-hours-row__day">{t(`overview.days.${row.day}`)}</span>
-                <div className="facility-hours-row__track">
-                  <div
-                    className="facility-hours-row__fill"
-                    style={{ left: `${row.leftPct}%`, right: `${row.rightPct}%` }}
-                  />
-                </div>
-                <span className="facility-hours-row__label">{row.label}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        <Card>
-          <h3 className="panel-card__title facility-overview__section-title">
-            {t('overview.onlineAvailability')}
-          </h3>
-          <div className="facility-overview__ring">
-            <ProgressRing pct={bookedPct}>
-              <span className="facility-overview__ring-value">{bookedPct}%</span>
-            </ProgressRing>
-            <p className="text-secondary facility-overview__ring-hint">
-              {t('overview.ringHint', {
-                booked: facility.bookedOnlineSpots,
-                onlineQuota: facility.onlineQuota,
-              })}
-            </p>
-          </div>
         </Card>
       </div>
-
-      <Card style={{ marginTop: 24 }}>
-        <h3 className="panel-card__title facility-overview__section-title">
-          {t('overview.amenities')}
-        </h3>
-        {facility.amenities.length === 0 ? (
-          <p className="text-secondary">{t('overview.noAmenities')}</p>
-        ) : (
-          <div className="facility-overview__chips">
-            {facility.amenities.map((amenity) => (
-              <span key={amenity} className="facility-overview__chip">
-                {amenity}
-              </span>
-            ))}
-          </div>
-        )}
-      </Card>
-    </>
+    </div>
   )
 }

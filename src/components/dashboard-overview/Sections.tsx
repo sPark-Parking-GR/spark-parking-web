@@ -2,6 +2,9 @@ import { CalendarClock, Gauge } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { Suspense } from 'react'
 import type { ReactNode } from 'react'
+import { Card, CardHead } from '@/components/portal/Card'
+import { StateBlock } from '@/components/portal/StateBlock'
+import { ListSkeleton, StatCardSkeleton } from '@/components/Skeleton'
 import type { BookingListResponse } from '@/lib/booking-api'
 import { unwrap } from '@/lib/dashboard-overview-data'
 import type { AnalyticsResult, Settled } from '@/lib/dashboard-overview-data'
@@ -11,10 +14,8 @@ import { OccupancyGauge } from './OccupancyGauge'
 import { RecentBookings } from './RecentBookings'
 import { RevenueAreaChart } from './RevenueAreaChart'
 import { SectionBoundary } from './SectionBoundary'
-import { SectionCard } from './SectionCard'
 import { SectionError } from './SectionError'
-import { BookingsSkeleton, ChartSkeleton, GaugeSkeleton, KpiSkeleton } from './Skeletons'
-import { StateBlock } from './StateBlock'
+import { ChartSkeleton, GaugeSkeleton } from './Skeletons'
 
 export interface KpiConfig {
   label: string
@@ -56,7 +57,7 @@ export function KpiSection({
 }) {
   return (
     <SectionBoundary fallback={<KpiFallback config={config} />}>
-      <Suspense fallback={<KpiSkeleton index={config.index} />}>
+      <Suspense fallback={<StatCardSkeleton index={config.index} />}>
         <KpiResolved config={config} result={result} />
       </Suspense>
     </SectionBoundary>
@@ -71,14 +72,15 @@ async function analyticsError(error: 'mixedCurrency' | 'unknown') {
 async function revenueCard(busy: boolean, body: ReactNode) {
   const t = await getTranslations('overview')
   return (
-    <SectionCard
-      titleId="ov-revenue-title"
-      title={t('revenuePanel.title')}
-      subtitle={t('revenuePanel.subtitle')}
-      busy={busy}
-    >
-      <div className="ov-chart-body">{body}</div>
-    </SectionCard>
+    <Card labelledBy="overview-revenue-title" busy={busy}>
+      <CardHead
+        flat
+        titleId="overview-revenue-title"
+        title={t('revenuePanel.title')}
+        sub={t('revenuePanel.subtitle')}
+      />
+      <div className="pt-cbody pt-cbody--chart">{body}</div>
+    </Card>
   )
 }
 
@@ -135,19 +137,21 @@ export async function OccupancySection({
 }) {
   const t = await getTranslations('overview')
   return (
-    <SectionCard
-      titleId="ov-occupancy-title"
-      title={t('occupancyPanel.title')}
-      subtitle={t('occupancyPanel.subtitle')}
-    >
-      <div className="ov-occ-body">
+    <Card labelledBy="overview-occupancy-title">
+      <CardHead
+        flat
+        titleId="overview-occupancy-title"
+        title={t('occupancyPanel.title')}
+        sub={t('occupancyPanel.subtitle')}
+      />
+      <div className="pt-cbody pt-cbody--center">
         <SectionBoundary fallback={<SectionError />}>
           <Suspense fallback={<GaugeSkeleton />}>
             <OccupancyBody analytics={analytics} />
           </Suspense>
         </SectionBoundary>
       </div>
-    </SectionCard>
+    </Card>
   )
 }
 
@@ -183,17 +187,19 @@ export async function BookingsSection({
 }) {
   const t = await getTranslations('overview')
   return (
-    <SectionCard
-      titleId="ov-bookings-title"
-      title={t('recentBookings.title')}
-      subtitle={t('recentBookings.subtitle')}
-      actions={viewAll}
-    >
+    <Card labelledBy="overview-bookings-title">
+      <CardHead
+        flat
+        titleId="overview-bookings-title"
+        title={t('recentBookings.title')}
+        sub={t('recentBookings.subtitle')}
+        actions={viewAll}
+      />
       <SectionBoundary fallback={<SectionError />}>
-        <Suspense fallback={<BookingsSkeleton />}>
+        <Suspense fallback={<ListSkeleton />}>
           <BookingsBody bookings={bookings} basePath={basePath} />
         </Suspense>
       </SectionBoundary>
-    </SectionCard>
+    </Card>
   )
 }

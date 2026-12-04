@@ -1,10 +1,12 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { CheckCircle2, Info } from 'lucide-react'
+import { Tags } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { BillingPlanPanel } from '@/components/BillingPlanPanel'
 import { BillingPlanCatalog } from '@/components/BillingPlanCatalog'
+import { CardHead } from '@/components/portal/Card'
+import { Notice } from '@/components/portal/Notice'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireBillingAccess, requireSession } from '@/lib/dal'
 import { getMyOperatorSubscription, listOperatorPlanCatalog } from '@/lib/operator-subscription-api'
@@ -45,33 +47,38 @@ export default async function BillingPage({ searchParams }: PageProps) {
   }
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
 
       {checkout === 'success' ? (
-        <p className="form-banner form-banner--success" role="status">
-          <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+        <Notice tone="good" role="status">
           {t('checkoutReturn.success')}
-        </p>
+        </Notice>
       ) : null}
 
       {checkout === 'cancel' ? (
-        <p className="form-banner form-banner--info" role="status">
-          <Info size={18} strokeWidth={2} aria-hidden="true" />
+        <Notice tone="info" role="status">
           {t('checkoutReturn.cancelled')}
-        </p>
+        </Notice>
       ) : null}
 
       <BillingPlanPanel subscription={subscription} />
 
-      <h2 className="h-heading">{t('plans.heading')}</h2>
-      <p className="text-secondary">{t('plans.subtitle')}</p>
-
-      {plans.length === 0 ? (
-        <EmptyState title={t('plans.empty.title')} message={t('plans.empty.message')} />
-      ) : (
-        <BillingPlanCatalog plans={plans} currentPlanCode={subscription.planCode} />
-      )}
-    </>
+      <section className="pt-stack" aria-labelledby="billing-plans">
+        <CardHead
+          flat
+          titleId="billing-plans"
+          icon={<Tags size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('plans.heading')}
+          sub={t('plans.subtitle')}
+        />
+        {plans.length === 0 ? (
+          <EmptyState title={t('plans.empty.title')} message={t('plans.empty.message')} />
+        ) : (
+          <BillingPlanCatalog plans={plans} currentPlanCode={subscription.planCode} />
+        )}
+      </section>
+    </div>
   )
 }

@@ -1,18 +1,3 @@
-const MONTHS_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const
-
 function pad(n: number): string {
   return String(n).padStart(2, '0')
 }
@@ -41,12 +26,6 @@ export function toDateOnly(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function formatDateDisplay(value: string): string {
-  const date = parseDateOnly(value)
-  if (!date) return ''
-  return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`
-}
-
 export function parseLocalInput(value: string): Date | null {
   if (!value) return null
   const date = new Date(value)
@@ -55,30 +34,6 @@ export function parseLocalInput(value: string): Date | null {
 
 export function toLocalInput(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-export function formatDateTimeDisplay(value: string): string {
-  const date = parseLocalInput(value)
-  if (!date) return ''
-  return `${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()} · ${pad(date.getHours())}:${pad(date.getMinutes())}`
-}
-
-export function monthLabel(date: Date): string {
-  const names = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ]
-  return `${names[date.getMonth()]} ${date.getFullYear()}`
 }
 
 export function sameDay(a: Date, b: Date): boolean {

@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
 import { LifecycleActionButton } from './LifecycleActionButton'
+import { StatusPill } from './portal/StatusPill'
+import { TableCard } from './portal/TableCard'
+import type { Tone } from './portal/tone'
 import { retentionDays } from '@/lib/lifecycle-format'
 import type { LifecycleTrashItem } from '@/lib/lifecycle-api'
 
@@ -11,35 +13,35 @@ interface Props {
   canPurge: boolean
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
-const STATUS_BADGE: Record<LifecycleTrashItem['status'], BadgeVariant> = {
+const STATUS_TONE: Record<LifecycleTrashItem['status'], Tone> = {
   ARCHIVED: 'warn',
   TOMBSTONED: 'bad',
   PURGED: 'neutral',
 }
 
+const RESTORE_CLASS = 'pt-btn pt-btn--sm'
+const DESTROY_CLASS = 'pt-btn pt-btn--sm pt-btn--danger-soft'
+
 export async function TrashTable({ items, canWrite, canPurge }: Props) {
   const t = await getTranslations('adminLifecycle')
+  const format = await getDashboardFormatters()
 
   return (
-    <div className="table-wrapper">
-      <table className="table">
+    <TableCard label={t('trash.title')}>
+      <table className="pt-tbl pt-tbl--stack">
         <thead>
           <tr>
-            <th>{t('trash.table.name')}</th>
-            <th>{t('trash.table.type')}</th>
-            <th>{t('trash.table.status')}</th>
-            <th>{t('trash.table.reason')}</th>
-            <th>{t('trash.table.changedAt')}</th>
-            <th>{t('trash.table.retention')}</th>
-            <th>{t('trash.table.actions')}</th>
+            <th scope="col">{t('trash.table.name')}</th>
+            <th scope="col">{t('trash.table.type')}</th>
+            <th scope="col">{t('trash.table.status')}</th>
+            <th scope="col">{t('trash.table.reason')}</th>
+            <th scope="col" className="pt-r">
+              {t('trash.table.changedAt')}
+            </th>
+            <th scope="col">{t('trash.table.retention')}</th>
+            <th scope="col">
+              <span className="pt-sr">{t('trash.table.actions')}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -47,20 +49,31 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
             const days = item.status === 'TOMBSTONED' ? retentionDays(item.purgeAfter) : null
             return (
               <tr key={`${item.resourceType}-${item.id}`}>
-                <td className="table-facility">{item.name}</td>
-                <td className="text-secondary">{t(`resourceType.${item.resourceType}`)}</td>
-                <td>
-                  <Badge variant={STATUS_BADGE[item.status]}>{t(`status.${item.status}`)}</Badge>
+                <td className="pt-ref">{item.name}</td>
+                <td data-label={t('trash.table.type')} className="pt-muted">
+                  {t(`resourceType.${item.resourceType}`)}
                 </td>
-                <td className="text-secondary">{item.reason ?? t('trash.noReason')}</td>
-                <td className="text-secondary">
-                  {item.changedAt ? dateFmt.format(new Date(item.changedAt)) : t('trash.noReason')}
+                <td data-label={t('trash.table.status')}>
+                  <StatusPill tone={STATUS_TONE[item.status]} size="sm">
+                    {t(`status.${item.status}`)}
+                  </StatusPill>
                 </td>
-                <td>
+                <td data-label={t('trash.table.reason')} className="pt-wrap pt-muted">
+                  {item.reason ?? t('trash.noReason')}
+                </td>
+                <td data-label={t('trash.table.changedAt')} className="pt-r pt-muted">
+                  {item.changedAt
+                    ? format.dateTime(new Date(item.changedAt), {
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })
+                    : t('trash.noReason')}
+                </td>
+                <td data-label={t('trash.table.retention')}>
                   {days === null ? (
-                    <span className="text-secondary">{t('trash.noReason')}</span>
+                    <span className="pt-muted">{t('trash.noReason')}</span>
                   ) : (
-                    <Badge variant={days <= 0 ? 'bad' : days <= 3 ? 'warn' : 'neutral'}>
+                    <StatusPill tone={days <= 0 ? 'bad' : days <= 3 ? 'warn' : 'neutral'} size="sm">
                       {days < 0
                         ? t('trash.retention.overdue')
                         : days === 0
@@ -68,17 +81,18 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
                           : days === 1
                             ? t('trash.retention.tomorrow')
                             : t('trash.retention.inDays', { count: days })}
-                    </Badge>
+                    </StatusPill>
                   )}
                 </td>
-                <td>
-                  <div className="table-actions">
+                <td className="pt-c-actions">
+                  <div className="pt-cluster">
                     {canWrite && item.status !== 'PURGED' ? (
                       <LifecycleActionButton
                         resourceType={item.resourceType}
                         resourceId={item.id}
                         resourceLabel={item.name}
                         action="restore"
+                        triggerClassName={RESTORE_CLASS}
                       />
                     ) : null}
                     {canPurge && item.status === 'ARCHIVED' ? (
@@ -87,7 +101,7 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
                         resourceId={item.id}
                         resourceLabel={item.name}
                         action="tombstone"
-                        triggerClassName="btn btn--sm btn--danger"
+                        triggerClassName={DESTROY_CLASS}
                       />
                     ) : null}
                     {canPurge && item.status === 'TOMBSTONED' ? (
@@ -96,7 +110,7 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
                         resourceId={item.id}
                         resourceLabel={item.name}
                         action="purge"
-                        triggerClassName="btn btn--sm btn--danger"
+                        triggerClassName={DESTROY_CLASS}
                       />
                     ) : null}
                   </div>
@@ -106,6 +120,6 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
           })}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   )
 }

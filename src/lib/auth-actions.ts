@@ -3,9 +3,13 @@
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { clearAllSessions, establishSessions, getActiveSession, isDashboardRole } from './session'
-import type { AuthResult } from '@spark/types'
+import { MFA_SESSION_HEADER, type AuthResult } from '@spark/types'
 import { emailField } from '@/lib/email-schema'
+import { savePendingMfa, TWO_STEP_SETUP_PATH } from '@/lib/mfa-pending'
+import { mfaChallengeAnswer } from '@/lib/mfa-schema'
+import { parseRetryAfter } from '@/lib/retry-after'
 import { safeReturnPath } from '@/lib/safe-return-path'
+import { forwardingFetch } from './forwarding-fetch'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
@@ -23,18 +27,19 @@ export type SignInInput = z.infer<typeof signInSchema>
 export type SignInErrorKey =
   'credentialsInvalid' | 'invalidCredentials' | 'signInFailed' | 'tooManyAttempts'
 
+/**
+ * `mfa: 'code'`: the password was right and the account must now prove its second factor, on
+ * the same card. `mfa: 'enroll'`: it must set one up first, on the page named. Neither carries a
+ * session: the API holds it back until the factor is proved.
+ */
 export type SignInResult =
-  { ok: true; redirectTo: string } | { ok: false; errorKey: SignInErrorKey; retryAfter?: number }
+  | { ok: true; redirectTo: string }
+  | { ok: true; mfa: 'code' }
+  | { ok: true; mfa: 'enroll'; redirectTo: string }
+  | { ok: false; errorKey: SignInErrorKey; retryAfter?: number }
 
 const SIGN_IN_TIMEOUT_MS = 20_000
-const DEFAULT_RETRY_AFTER_SECONDS = 60
 const MAX_RETRY_AFTER_SECONDS = 3600
-
-function parseRetryAfter(header: string | null): number {
-  const seconds = header === null ? Number.NaN : Number.parseInt(header, 10)
-  if (!Number.isFinite(seconds) || seconds < 1) return DEFAULT_RETRY_AFTER_SECONDS
-  return Math.min(seconds, MAX_RETRY_AFTER_SECONDS)
-}
 
 export async function signInAction(
   input: SignInInput,
@@ -49,9 +54,9 @@ export async function signInAction(
     return { ok: false, errorKey: 'credentialsInvalid' }
   }
 
-  let result: AuthResult
+  let body: unknown
   try {
-    const response = await fetch(`${BASE_URL}/auth/sign-in`, {
+    const response = await forwardingFetch(`${BASE_URL}/auth/sign-in`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(parsed.data),
@@ -63,7 +68,7 @@ export async function signInAction(
       return {
         ok: false,
         errorKey: 'tooManyAttempts',
-        retryAfter: parseRetryAfter(response.headers.get('Retry-After')),
+        retryAfter: parseRetryAfter(response.headers.get('Retry-After'), MAX_RETRY_AFTER_SECONDS),
       }
     }
     if (response.status >= 500) {
@@ -75,10 +80,29 @@ export async function signInAction(
       return { ok: false, errorKey: 'invalidCredentials' }
     }
 
-    result = (await response.json()) as AuthResult
+    body = await response.json()
   } catch {
     return { ok: false, errorKey: 'signInFailed' }
   }
+
+  // The challenge token goes into an httpOnly cookie, never back to the browser: it is half of
+  // a sign-in, and the page only needs to know which step comes next.
+  const challenge = mfaChallengeAnswer.safeParse(body)
+  if (challenge.success) {
+    const { purpose, challengeToken, expiresAt } = challenge.data.mfa
+    await savePendingMfa({
+      challengeToken,
+      purpose,
+      expiresAt: Date.parse(expiresAt),
+      remember: rememberOption,
+      from: safeReturnPath(from),
+    })
+    return purpose === 'sign_in'
+      ? { ok: true, mfa: 'code' }
+      : { ok: true, mfa: 'enroll', redirectTo: TWO_STEP_SETUP_PATH }
+  }
+
+  const result = body as AuthResult
 
   if (!isDashboardRole(result.session.user.role)) {
     // Same answer as a wrong password: a distinct one would tell someone holding stolen
@@ -104,10 +128,15 @@ export async function signOutAction(): Promise<void> {
   const accessToken = session.accessToken
 
   if (accessToken) {
+    // The API signs an account with a second factor out only beside its MFA session token.
+    const headers: Record<string, string> = {
+      Authorization: `Bearer ${accessToken}`,
+    }
+    if (session.mfaToken) headers[MFA_SESSION_HEADER] = session.mfaToken
     try {
-      await fetch(`${BASE_URL}/auth/sign-out`, {
+      await forwardingFetch(`${BASE_URL}/auth/sign-out`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}` },
+        headers,
         cache: 'no-store',
       })
     } catch {

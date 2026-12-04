@@ -6,6 +6,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import type { ReactElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../../messages/en.json'
+import { StatCardSkeleton } from '@/components/Skeleton'
 import type { BookingListItem } from '@/lib/booking-api'
 
 const refresh = vi.hoisted(() => vi.fn())
@@ -19,7 +20,6 @@ import { RecentBookings } from './RecentBookings'
 import { RevenueAreaChart } from './RevenueAreaChart'
 import { SectionBoundary } from './SectionBoundary'
 import { SectionError } from './SectionError'
-import { KpiSkeleton } from './Skeletons'
 
 function renderIntl(ui: ReactElement) {
   return render(
@@ -55,8 +55,8 @@ afterEach(() => {
 
 describe('KpiCard', () => {
   it('renders the loading skeleton as hidden placeholder', () => {
-    const { container } = render(<KpiSkeleton index={1} />)
-    const card = container.querySelector('.ov-kpi')
+    const { container } = render(<StatCardSkeleton index={1} />)
+    const card = container.querySelector('.pt-kpi')
     expect(card).toHaveAttribute('data-state', 'loading')
     expect(card).toHaveAttribute('aria-hidden', 'true')
   })
@@ -75,12 +75,12 @@ describe('KpiCard', () => {
       <KpiCard {...baseKpi} showBar data={{ kind: 'percent', ratio: 0 }} />,
     )
     expect(screen.getByText('0%')).toBeInTheDocument()
-    expect(container.querySelector('.ov-kpi__bar')).toBeInTheDocument()
+    expect(container.querySelector('.pt-kpi__bar')).toBeInTheDocument()
   })
 
   it('renders the error state with a dash and message', () => {
     const { container } = renderIntl(<KpiCard {...baseKpi} errorLabel="Couldn’t load" />)
-    expect(container.querySelector('.ov-kpi')).toHaveAttribute('data-state', 'error')
+    expect(container.querySelector('.pt-kpi')).toHaveAttribute('data-state', 'error')
     expect(screen.getByText('—')).toBeInTheDocument()
     expect(screen.getByText('Couldn’t load')).toBeInTheDocument()
   })
@@ -120,13 +120,13 @@ describe('RecentBookings', () => {
         items={[booking({}), booking({ id: 'b2', status: 'CANCELLED' })]}
       />,
     )
-    const table = container.querySelector('table.ov-tbl')
-    const list = container.querySelector('ul.ov-blist')
+    const table = container.querySelector('table.pt-tbl')
+    const list = container.querySelector('ul.pt-list')
     expect(table).toHaveAttribute('data-view', 'table')
     expect(list).toHaveAttribute('data-view', 'list')
     expect(within(table as HTMLElement).getAllByRole('row')).toHaveLength(3)
     expect(within(list as HTMLElement).getAllByRole('listitem')).toHaveLength(2)
-    expect(container.querySelector('.ov-col-vehicle')).toBeInTheDocument()
+    expect(container.querySelector('.pt-c-opt')).toBeInTheDocument()
     expect(within(table as HTMLElement).getByText('Active')).toBeInTheDocument()
     expect(within(list as HTMLElement).getByText('Cancelled')).toBeInTheDocument()
     expect(within(table as HTMLElement).getAllByRole('link')[0]).toHaveAttribute(

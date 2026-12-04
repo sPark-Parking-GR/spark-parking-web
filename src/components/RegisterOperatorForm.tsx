@@ -178,7 +178,7 @@ export function RegisterOperatorForm({
     errors[field] ? <FieldError id={`register-${field}-error`}>{errors[field]}</FieldError> : null
 
   return (
-    <form ref={formRef} action={formAction} className="auth-form" noValidate>
+    <form ref={formRef} action={formAction} className="pt-auth__form" noValidate>
       {state.error ? (
         <AuthBanner>
           {state.emailTaken ? (
@@ -186,17 +186,17 @@ export function RegisterOperatorForm({
               <span>
                 <strong>{t('emailTakenTitle')}</strong> {t('emailTakenHint')}
               </span>
-              <span className="auth-alert__actions">
+              <span className="pt-note__actions">
                 <Link
                   href="/login"
-                  className="auth-alert__link"
+                  className="pt-note__action"
                   onClick={() => stashAuthEmail(email)}
                 >
                   {t('signIn')}
                 </Link>
                 <Link
                   href="/forgot-password"
-                  className="auth-alert__link"
+                  className="pt-note__action"
                   onClick={() => stashAuthEmail(email)}
                 >
                   {t('resetPassword')}
@@ -209,7 +209,7 @@ export function RegisterOperatorForm({
         </AuthBanner>
       ) : null}
 
-      <div className="field">
+      <div className="pt-fwrap">
         <FloatingInput
           ref={displayNameRef}
           id="register-displayName"
@@ -232,7 +232,7 @@ export function RegisterOperatorForm({
         {fieldError('displayName')}
       </div>
 
-      <div className="field">
+      <div className="pt-fwrap">
         <FloatingInput
           ref={emailRef}
           id="register-email"
@@ -258,7 +258,7 @@ export function RegisterOperatorForm({
         {fieldError('email')}
       </div>
 
-      <div className="field">
+      <div className="pt-fwrap">
         <FloatingInput
           ref={businessNameRef}
           id="register-businessName"
@@ -311,7 +311,7 @@ export function RegisterOperatorForm({
 
       <button
         type="submit"
-        className={`btn btn--primary btn--block auth-submit${succeeded ? ' auth-submit--done' : ''}`}
+        className={`pt-btn pt-btn--pri pt-btn--lg pt-btn--block${succeeded ? ' pt-btn--ok' : ''}`}
         disabled={isPending || succeeded}
         aria-busy={isPending && !succeeded}
       >

@@ -23,9 +23,9 @@ export function UsersFilters() {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.roleAria')}
         value={searchParams.get('role') ?? ''}
         onChange={(e) => setParam('role', e.target.value)}
@@ -38,7 +38,7 @@ export function UsersFilters() {
         ))}
       </select>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.statusAria')}
         value={searchParams.get('lifecycleStatus') ?? 'ACTIVE'}
         onChange={(e) => setParam('lifecycleStatus', e.target.value)}
@@ -50,7 +50,7 @@ export function UsersFilters() {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

@@ -1,20 +1,22 @@
-import { PageHeader } from '@/components/PageHeader'
+import { getTranslations } from 'next-intl/server'
+import { PageLoading } from '@/components/portal/PageLoading'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { Skeleton, TableSkeleton } from '@/components/Skeleton'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('bookings')
+
   return (
-    <>
-      <PageHeader title="Bookings" description="Track reservations and run check-in / check-out." />
-      <div className="tabs">
+    <PageLoading title={t('title')} description={t('description')}>
+      <div className="pt-cluster" aria-hidden="true">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} width={84} height={20} />
+          <Skeleton key={i} width={84} height={32} radius={999} />
         ))}
       </div>
-      <div className="table-toolbar">
-        <Skeleton width={280} height={42} radius={14} />
-        <Skeleton width={84} height={14} className="table-toolbar__count" />
-      </div>
+      <Toolbar>
+        <Skeleton width={280} height={40} radius={12} />
+      </Toolbar>
       <TableSkeleton rows={8} columns={7} />
-    </>
+    </PageLoading>
   )
 }

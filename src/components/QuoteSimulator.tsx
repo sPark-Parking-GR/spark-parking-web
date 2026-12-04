@@ -1,10 +1,13 @@
 'use client'
 
+import { Calculator } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { formatCents } from '@/lib/tariff-schema'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { DateTimePicker } from '@/components/pickers/DateTimePicker'
-import { Badge } from '@spark/ui'
-import { FieldInfo } from './FieldInfo'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
+import { StatusPill } from '@/components/portal/StatusPill'
 import type { SimulateActionResult } from '@/lib/tariff-actions'
 import type { VehicleType } from '@spark/types'
 
@@ -28,108 +31,132 @@ export function QuoteSimulator({
   onChange,
 }: Props) {
   const t = useTranslations('tariffs')
+  const format = useDashboardFormatters()
   const options = vehicleTypes.length > 0 ? vehicleTypes : (['car'] as VehicleType[])
 
   return (
-    <aside className="simulator">
-      <div className="simulator__head">
-        <h3 className="h-heading">{t('simulator.heading')}</h3>
-        {pending ? <Badge variant="neutral">{t('simulator.updating')}</Badge> : null}
-      </div>
-
-      <div className="simulator__dates">
-        <div className="field">
-          <span className="field__label">
-            {t('simulator.startsAt')}
-            <FieldInfo text={t('simulator.info.startsAt')} />
-          </span>
+    <Card as="aside" labelledBy="tariff-simulator-title" busy={pending}>
+      <CardHead
+        flat
+        titleId="tariff-simulator-title"
+        icon={<Calculator size={20} strokeWidth={1.8} />}
+        tone="amber"
+        title={t('simulator.heading')}
+        sub={t('simulator.sub')}
+        actions={
+          pending ? (
+            <StatusPill tone="neutral" size="sm">
+              {t('simulator.updating')}
+            </StatusPill>
+          ) : null
+        }
+      />
+      <div className="pt-cbody pt-form">
+        <Field
+          id="tariff-sim-start"
+          label={t('simulator.startsAt')}
+          info={t('simulator.info.startsAt')}
+        >
           <DateTimePicker
+            id="tariff-sim-start"
             mode="datetime"
             value={startsAt}
             onChange={(v) => onChange({ startsAt: v })}
             ariaLabel={t('simulator.startAria')}
           />
-        </div>
-        <div className="field">
-          <span className="field__label">
-            {t('simulator.endsAt')}
-            <FieldInfo text={t('simulator.info.endsAt')} />
-          </span>
+        </Field>
+        <Field id="tariff-sim-end" label={t('simulator.endsAt')} info={t('simulator.info.endsAt')}>
           <DateTimePicker
+            id="tariff-sim-end"
             mode="datetime"
             value={endsAt}
             onChange={(v) => onChange({ endsAt: v })}
             ariaLabel={t('simulator.endAria')}
           />
-        </div>
-      </div>
-
-      <label className="field">
-        <span className="field__label">
-          {t('simulator.vehicleType')}
-          <FieldInfo text={t('simulator.info.vehicleType')} />
-        </span>
-        <select
-          className="input"
-          value={vehicleType}
-          onChange={(e) => onChange({ vehicleType: e.target.value as VehicleType })}
+        </Field>
+        <Field
+          id="tariff-sim-vehicle"
+          label={t('simulator.vehicleType')}
+          info={t('simulator.info.vehicleType')}
         >
-          {options.map((v) => (
-            <option key={v} value={v}>
-              {t(`vehicleTypes.${v}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+          <select
+            id="tariff-sim-vehicle"
+            className="pt-select"
+            value={vehicleType}
+            onChange={(e) => onChange({ vehicleType: e.target.value as VehicleType })}
+          >
+            {options.map((v) => (
+              <option key={v} value={v}>
+                {t(`vehicleTypes.${v}`)}
+              </option>
+            ))}
+          </select>
+        </Field>
 
-      {result === null ? (
-        <p className="text-secondary simulator__hint">{t('simulator.emptyHint')}</p>
-      ) : result.ok ? (
-        <div className="simulator__result">
-          <table className="sim-table">
-            <thead>
-              <tr>
-                <th>{t('simulator.itemHeader')}</th>
-                <th>{t('simulator.durHeader')}</th>
-                <th>{t('simulator.unitHeader')}</th>
-                <th>{t('simulator.qtyHeader')}</th>
-                <th>{t('simulator.subtotalHeader')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {result.quote.lineItems.map((li, i) => (
-                <tr key={i}>
-                  <td>{li.label}</td>
-                  <td>{li.durationMinutes}m</td>
-                  <td>€{formatCents(li.unitPriceCents)}</td>
-                  <td>{li.quantity}</td>
-                  <td>€{formatCents(li.subtotalCents)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <dl className="sim-summary">
-            <div>
-              <dt>{t('simulator.duration')}</dt>
-              <dd>{result.quote.durationMinutes}m</dd>
+        {result === null ? (
+          <p className="pt-help">{t('simulator.emptyHint')}</p>
+        ) : result.ok ? (
+          <>
+            <div className="pt-tblwrap">
+              <table className="pt-tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('simulator.itemHeader')}</th>
+                    <th scope="col" className="pt-r">
+                      {t('simulator.durHeader')}
+                    </th>
+                    <th scope="col" className="pt-r">
+                      {t('simulator.unitHeader')}
+                    </th>
+                    <th scope="col" className="pt-r">
+                      {t('simulator.qtyHeader')}
+                    </th>
+                    <th scope="col" className="pt-r">
+                      {t('simulator.subtotalHeader')}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.quote.lineItems.map((li, i) => (
+                    <tr key={i}>
+                      <td>{li.label}</td>
+                      <td className="pt-r pt-num">{li.durationMinutes}m</td>
+                      <td className="pt-r pt-num">
+                        {format.money(li.unitPriceCents, result.quote.currency)}
+                      </td>
+                      <td className="pt-r pt-num">{li.quantity}</td>
+                      <td className="pt-r pt-num">
+                        {format.money(li.subtotalCents, result.quote.currency)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div>
-              <dt>{t('simulator.billable')}</dt>
-              <dd>{result.quote.billableMinutes}m</dd>
-            </div>
-            <div className="sim-summary__total">
-              <dt>{t('simulator.total')}</dt>
-              <dd>
-                {result.quote.currency} €{formatCents(result.quote.totalCents)}
-              </dd>
-            </div>
-          </dl>
-        </div>
-      ) : (
-        <p className="simulator__warning" role="status">
-          {result.detail ?? t(result.errorKey)}
-        </p>
-      )}
-    </aside>
+            <dl className="pt-sum">
+              <div>
+                <dt>{t('simulator.duration')}</dt>
+                <dd>{result.quote.durationMinutes}m</dd>
+              </div>
+              <div>
+                <dt>{t('simulator.billable')}</dt>
+                <dd>{result.quote.billableMinutes}m</dd>
+              </div>
+              <div className="pt-sum__total">
+                <dt>{t('simulator.total')}</dt>
+                <dd>
+                  {result.quote.currency}{' '}
+                  {format.money(result.quote.totalCents, result.quote.currency)}
+                </dd>
+              </div>
+            </dl>
+          </>
+        ) : (
+          <Notice tone="warn" role="status">
+            {result.detail ?? t(result.errorKey)}
+          </Notice>
+        )}
+      </div>
+    </Card>
   )
 }

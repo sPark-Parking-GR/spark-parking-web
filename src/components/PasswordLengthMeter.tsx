@@ -16,53 +16,34 @@ export function PasswordLengthMeter({
   segmented = false,
 }: {
   password: string
-  // Four discrete bars with the label beside them, as the profile redesign draws it.
+  // Bars with the caption row beneath them (the profile and reset-password pages); off draws the
+  // compact meter with the level at the right edge.
   segmented?: boolean
 }) {
   const t = useTranslations('password')
   if (password === '') return null
   const level = levelFor(password.length)
 
-  if (segmented) {
-    return (
-      <div
-        className="pf-meter"
-        data-s={SCORE[level]}
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={SCORE[level]}
-        aria-label={t('meterLabel')}
-      >
-        <div className="pf-meter__bars" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="pf-meter__row">
-          <span>{t('meterLabel')}</span>
-          <b aria-live="polite">{t(`length.${level}`)}</b>
-        </div>
-      </div>
-    )
-  }
-
   return (
-    <div className="password-meter">
-      <div
-        className="password-meter__track"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={4}
-        aria-valuenow={SCORE[level]}
-        aria-label={t('meterLabel')}
-      >
-        <div className="password-meter__fill" data-score={SCORE[level]} />
+    <div
+      className={`pt-strength${segmented ? '' : ' pt-strength--inline'}`}
+      data-s={SCORE[level]}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={4}
+      aria-valuenow={SCORE[level]}
+      aria-label={t('meterLabel')}
+    >
+      <div className="pt-strength__bars" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
       </div>
-      <p className="password-meter__label" aria-live="polite">
-        {t(`length.${level}`)}
-      </p>
+      <div className="pt-strength__row">
+        <span>{t('meterLabel')}</span>
+        <b aria-live="polite">{t(`length.${level}`)}</b>
+      </div>
     </div>
   )
 }

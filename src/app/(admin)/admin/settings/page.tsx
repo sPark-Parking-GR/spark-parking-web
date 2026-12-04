@@ -16,9 +16,9 @@ export default async function SystemSettingsPage() {
   const features = await getSystemFeatures()
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
       <BillingFlagToggle initialEnabled={features.billing} />
-    </>
+    </div>
   )
 }

@@ -2,12 +2,15 @@
 
 import { useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
-import { AlertCircle } from 'lucide-react'
-import { Badge } from '@spark/ui'
+import { Check, Gem } from 'lucide-react'
 import { UpgradeRequestModal } from './UpgradeRequestModal'
 import { Spinner } from './Spinner'
+import { Card, CardHead } from '@/components/portal/Card'
+import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
+import { Notice } from '@/components/portal/Notice'
+import { StatusPill } from '@/components/portal/StatusPill'
 import { FEATURE_LABEL_KEY, QUOTA_KEYS, bpsToPercentInput } from '@/lib/operator-plan-schema'
-import { formatMoney } from '@/lib/booking-format'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { startOperatorCheckoutAction } from '@/lib/operator-subscription-actions'
 import type { OperatorPlanSummary } from '@/lib/operator-subscription-api'
 import type { BillingInterval } from '@spark/types'
@@ -24,6 +27,7 @@ const INTERVAL_LABEL_KEY: Record<BillingInterval, string> = {
 
 export function BillingPlanCatalog({ plans, currentPlanCode }: Props) {
   const t = useTranslations('billing')
+  const format = useDashboardFormatters()
   const [target, setTarget] = useState<OperatorPlanSummary | null>(null)
   const [checkoutPlanId, setCheckoutPlanId] = useState<string | null>(null)
   const [error, setError] = useState<{ planId: string; message: string } | null>(null)
@@ -47,76 +51,91 @@ export function BillingPlanCatalog({ plans, currentPlanCode }: Props) {
 
   return (
     <>
-      <div className="plan-grid">
-        {plans.map((plan) => {
+      <div className="pt-cards">
+        {plans.map((plan, index) => {
           const isCurrent = currentPlanCode !== null && plan.code === currentPlanCode
+          const titleId = `plan-${plan.id}`
           return (
-            <div
+            <Card
               key={plan.id}
-              className={`card plan-card${isCurrent ? ' plan-card--current' : ''}`}
+              as="article"
+              index={index}
+              labelledBy={titleId}
+              className={`pt-card--fill${isCurrent ? ' pt-card--active' : ''}`}
             >
-              <div className="plan-card__head">
-                <h3 className="panel-card__title">{plan.name}</h3>
-                {isCurrent ? <Badge variant="ok">{t('plans.currentBadge')}</Badge> : null}
-              </div>
+              <CardHead
+                level={3}
+                titleId={titleId}
+                icon={<Gem size={20} strokeWidth={1.8} />}
+                tone="violet"
+                title={plan.name}
+                sub={plan.description ?? undefined}
+                actions={
+                  isCurrent ? (
+                    <StatusPill tone="pri" size="sm">
+                      {t('plans.currentBadge')}
+                    </StatusPill>
+                  ) : undefined
+                }
+              />
+              <div className="pt-cbody">
+                <p className="pt-figure">
+                  {format.money(plan.priceCents, plan.currency)}
+                  <small>{t(`plans.interval.${INTERVAL_LABEL_KEY[plan.interval]}`)}</small>
+                </p>
 
-              <p className="plan-card__price">
-                {formatMoney(plan.priceCents, plan.currency)}
-                <span className="text-secondary plan-card__interval">
-                  {t(`plans.interval.${INTERVAL_LABEL_KEY[plan.interval]}`)}
-                </span>
-              </p>
+                <KeyValueGrid
+                  columns={2}
+                  items={[
+                    ...QUOTA_KEYS.map((quota) => {
+                      const limit = plan.entitlements[quota]
+                      return {
+                        label: t(`usage.${quota}`),
+                        value: limit === null ? t('usage.unlimitedShort') : String(limit),
+                      }
+                    }),
+                    {
+                      label: t('current.commission'),
+                      value: t('current.commissionValue', {
+                        percent: bpsToPercentInput(plan.entitlements.commissionBps),
+                      }),
+                    },
+                  ]}
+                />
 
-              {plan.description ? <p className="text-secondary">{plan.description}</p> : null}
+                {plan.entitlements.features.length > 0 ? (
+                  <div className="pt-cluster">
+                    {plan.entitlements.features.map((feature) => (
+                      <StatusPill
+                        key={feature}
+                        tone="neutral"
+                        size="sm"
+                        icon={<Check size={13} strokeWidth={2.4} />}
+                      >
+                        {t(`features.names.${FEATURE_LABEL_KEY[feature]}`)}
+                      </StatusPill>
+                    ))}
+                  </div>
+                ) : null}
 
-              <ul className="plan-card__list">
-                {QUOTA_KEYS.map((quota) => {
-                  const limit = plan.entitlements[quota]
-                  return (
-                    <li key={quota}>
-                      {t('plans.quota', {
-                        resource: t(`usage.${quota}`),
-                        limit: limit === null ? t('usage.unlimitedShort') : String(limit),
-                      })}
-                    </li>
-                  )
-                })}
-                <li>
-                  {t('plans.commission', {
-                    percent: bpsToPercentInput(plan.entitlements.commissionBps),
-                  })}
-                </li>
-              </ul>
-
-              {plan.entitlements.features.length > 0 ? (
-                <span className="badge-stack">
-                  {plan.entitlements.features.map((feature) => (
-                    <Badge key={feature} variant="neutral">
-                      {t(`features.names.${FEATURE_LABEL_KEY[feature]}`)}
-                    </Badge>
-                  ))}
-                </span>
-              ) : null}
-
-              <div className="plan-card__actions">
                 {isCurrent ? null : (
-                  <>
+                  <div className="pt-stack">
                     {error?.planId === plan.id ? (
-                      <p className="form-banner form-banner--error" role="alert">
-                        <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+                      <Notice tone="bad" role="alert">
                         {error.message}
-                      </p>
+                      </Notice>
                     ) : null}
 
                     <button
                       type="button"
-                      className="btn btn--primary btn--block"
+                      className="pt-btn pt-btn--pri pt-btn--block"
                       disabled={checkoutPlanId !== null}
+                      aria-busy={checkoutPlanId === plan.id ? true : undefined}
                       onClick={() => startCheckout(plan)}
                     >
                       {checkoutPlanId === plan.id ? (
                         <>
-                          <Spinner size={15} />
+                          <Spinner size={16} />
                           {t('plans.startingCheckout')}
                         </>
                       ) : (
@@ -126,16 +145,16 @@ export function BillingPlanCatalog({ plans, currentPlanCode }: Props) {
 
                     <button
                       type="button"
-                      className="btn btn--ghost-primary btn--sm btn--block"
+                      className="pt-btn pt-btn--ghost pt-btn--sm pt-btn--block"
                       disabled={checkoutPlanId !== null}
                       onClick={() => setTarget(plan)}
                     >
                       {t('plans.messageInstead')}
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
-            </div>
+            </Card>
           )
         })}
       </div>

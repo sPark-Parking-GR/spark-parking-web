@@ -1,46 +1,51 @@
 'use client'
 
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useTransition } from 'react'
+import { useTranslations } from 'next-intl'
+import { useOptimistic, useTransition } from 'react'
 import { List, Map as MapIcon } from 'lucide-react'
+import { Segmented } from './portal/Segmented'
 
-const VIEWS = [
-  { value: 'table', label: 'Table', Icon: List },
-  { value: 'map', label: 'Map', Icon: MapIcon },
-] as const
+type View = 'table' | 'map'
 
 export function ViewToggle() {
+  const t = useTranslations('portal.view')
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [, startTransition] = useTransition()
+  const current: View = searchParams.get('view') === 'map' ? 'map' : 'table'
+  const [active, setActive] = useOptimistic(current)
 
-  const active = searchParams.get('view') === 'map' ? 'map' : 'table'
-
-  const select = (view: string) => {
-    if (view === active) return
+  const select = (view: View) => {
     const params = new URLSearchParams(searchParams)
     if (view === 'map') params.set('view', 'map')
     else params.delete('view')
     const qs = params.toString()
-    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }))
+    startTransition(() => {
+      setActive(view)
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
+    })
   }
 
   return (
-    <div className="segmented view-toggle" role="tablist" aria-label="View">
-      {VIEWS.map(({ value, label, Icon }) => (
-        <button
-          key={value}
-          type="button"
-          role="tab"
-          aria-selected={active === value}
-          className={`segmented__item${active === value ? ' segmented__item--active' : ''}`}
-          onClick={() => select(value)}
-        >
-          <Icon size={15} strokeWidth={2} aria-hidden="true" />
-          <span className="segmented__label">{label}</span>
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label={t('label')}
+      value={active}
+      onChange={select}
+      iconsOnNarrow
+      options={[
+        {
+          value: 'table',
+          label: t('table'),
+          icon: <List size={16} strokeWidth={1.8} aria-hidden="true" />,
+        },
+        {
+          value: 'map',
+          label: t('map'),
+          icon: <MapIcon size={16} strokeWidth={1.8} aria-hidden="true" />,
+        },
+      ]}
+    />
   )
 }

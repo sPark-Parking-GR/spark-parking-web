@@ -2,9 +2,10 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Field } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
 import { requestUpgradeAction } from '@/lib/operator-subscription-actions'
 import type { OperatorPlanSummary } from '@/lib/operator-subscription-api'
 
@@ -45,52 +46,52 @@ export function UpgradeRequestModal({ plan, onClose }: Props) {
     <Modal open onClose={onClose} title={t('upgrade.title', { plan: plan.name })}>
       {sent ? (
         <>
-          <p className="form-banner form-banner--success" role="status">
-            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
+          <Notice tone="good" role="status">
             {t('upgrade.sent')}
-          </p>
-          <p className="modal__text">{t('upgrade.sentDetail')}</p>
-          <div className="modal__footer">
-            <button type="button" className="btn btn--primary" onClick={onClose}>
+          </Notice>
+          <p className="pt-modal__text">{t('upgrade.sentDetail')}</p>
+          <div className="pt-modal__foot">
+            <button type="button" className="pt-btn pt-btn--pri" onClick={onClose}>
               {t('upgrade.done')}
             </button>
           </div>
         </>
       ) : (
         <>
-          <p className="modal__text">{t('upgrade.body')}</p>
+          <p className="pt-modal__text">{t('upgrade.body')}</p>
 
-          <div className="field">
-            <span className="field__label">{t('upgrade.messageLabel')}</span>
+          <Field id="upgrade-message" label={t('upgrade.messageLabel')}>
             <textarea
-              className="input input--textarea"
+              id="upgrade-message"
+              className="pt-input"
+              rows={4}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder={t('upgrade.messagePlaceholder')}
               disabled={pending}
             />
-          </div>
+          </Field>
 
           {error ? (
-            <div className="form-banner form-banner--error" role="alert">
-              <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
+            <Notice tone="bad" role="alert">
               {error}
-            </div>
+            </Notice>
           ) : null}
 
-          <div className="modal__footer">
-            <button
-              type="button"
-              className="btn btn--secondary"
-              onClick={onClose}
-              disabled={pending}
-            >
+          <div className="pt-modal__foot">
+            <button type="button" className="pt-btn" onClick={onClose} disabled={pending}>
               {t('upgrade.cancel')}
             </button>
-            <button type="button" className="btn btn--primary" disabled={pending} onClick={submit}>
+            <button
+              type="button"
+              className="pt-btn pt-btn--pri"
+              disabled={pending}
+              aria-busy={pending ? true : undefined}
+              onClick={submit}
+            >
               {pending ? (
                 <>
-                  <Spinner size={15} />
+                  <Spinner size={16} />
                   {t('upgrade.sending')}
                 </>
               ) : (

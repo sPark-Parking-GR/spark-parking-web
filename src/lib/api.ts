@@ -1,7 +1,8 @@
+import { forwardingFetch } from './forwarding-fetch'
 import { getActiveSession, persistSession } from './session'
 import type { SessionData } from './session'
 import type { IronSession } from 'iron-session'
-import type { AuthResult } from '@spark/types'
+import { MFA_SESSION_HEADER, type AuthResult, type MfaErrorCode } from '@spark/types'
 import type { OpeningHours } from '@spark/types'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
@@ -217,7 +218,7 @@ function toSessionData(result: AuthResult): SessionData {
 }
 
 async function callRefresh(refreshToken: string): Promise<SessionData> {
-  const response = await fetch(`${BASE_URL}/auth/refresh`, {
+  const response = await forwardingFetch(`${BASE_URL}/auth/refresh`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ refreshToken }),
@@ -252,16 +253,61 @@ function isExpired(expiresAt: number): boolean {
   return Date.now() >= expiresAt - EXPIRY_SKEW_MS
 }
 
-async function authFetch(path: string, init: RequestInit, accessToken: string): Promise<Response> {
+// The API's answer when the account's second factor is missing from the request, or the account
+// must enrol one first. Neither is cured by refreshing the provider token, so neither is retried:
+// the only way forward is signing in again.
+const SIGN_IN_AGAIN_CODES: ReadonlySet<MfaErrorCode> = new Set<MfaErrorCode>([
+  'MFA_REQUIRED',
+  'MFA_ENROLLMENT_REQUIRED',
+])
+
+async function needsSignInAgain(response: Response): Promise<boolean> {
+  const body = (await response
+    .clone()
+    .json()
+    .catch(() => ({}))) as { code?: unknown }
+  return typeof body.code === 'string' && SIGN_IN_AGAIN_CODES.has(body.code as MfaErrorCode)
+}
+
+function destroyQuietly(session: IronSession<SessionData>): void {
+  try {
+    session.destroy()
+  } catch {
+    // read-only render context: the cookie cannot be cleared here, the middleware will catch it
+  }
+}
+
+async function authFetch(
+  path: string,
+  init: RequestInit,
+  accessToken: string,
+  mfaToken: string | undefined,
+): Promise<Response> {
   const headers = new Headers(init.headers)
   headers.set('Authorization', `Bearer ${accessToken}`)
+  if (mfaToken) headers.set(MFA_SESSION_HEADER, mfaToken)
   if (init.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
-  return fetch(`${BASE_URL}${path}`, { ...init, headers, cache: 'no-store' })
+  return forwardingFetch(`${BASE_URL}${path}`, { ...init, headers, cache: 'no-store' })
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await apiResponse(path, init)
+
+  if (response.status === 204) {
+    return undefined as T
+  }
+
+  return response.json() as Promise<T>
+}
+
+/**
+ * The authenticated, refreshed, error-checked response itself, for the few callers that
+ * relay a body rather than parse it as JSON (a file download streamed through a route
+ * handler). Same session and refusal handling as apiFetch.
+ */
+export async function apiResponse(path: string, init: RequestInit = {}): Promise<Response> {
   const session = await getActiveSession()
   if (!session.accessToken) {
     throw new AuthRequiredError()
@@ -283,26 +329,30 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   let response: Response
   try {
-    response = await authFetch(path, init, accessToken)
+    response = await authFetch(path, init, accessToken, session.mfaToken)
   } catch {
     throw new ApiError('Network error', 0)
   }
 
   if (response.status === 401) {
-    try {
-      accessToken = (await refreshSession(session)).accessToken
-    } catch {
-      try {
-        session.destroy()
-      } catch {
-        // read-only context
-      }
+    if (await needsSignInAgain(response)) {
+      destroyQuietly(session)
       throw new AuthRequiredError()
     }
     try {
-      response = await authFetch(path, init, accessToken)
+      accessToken = (await refreshSession(session)).accessToken
+    } catch {
+      destroyQuietly(session)
+      throw new AuthRequiredError()
+    }
+    try {
+      response = await authFetch(path, init, accessToken, session.mfaToken)
     } catch {
       throw new ApiError('Network error', 0)
+    }
+    if (response.status === 401 && (await needsSignInAgain(response))) {
+      destroyQuietly(session)
+      throw new AuthRequiredError()
     }
   }
 
@@ -321,11 +371,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     )
   }
 
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  return response.json() as Promise<T>
+  return response
 }
 
 export function listFacilities(params: {

@@ -3,7 +3,7 @@
 import { useOptimistic, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Eye, EyeOff } from 'lucide-react'
+import { useToast } from './portal/Toast'
 import { updateFacilityLiveAction } from '@/lib/facility-actions'
 
 interface Props {
@@ -17,8 +17,8 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
   const router = useRouter()
   const [isLive, setIsLive] = useState(initialIsActive && initialIsPublished)
   const [optimisticLive, setOptimisticLive] = useOptimistic(isLive)
-  const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
+  const { show } = useToast()
   // Guards against out-of-order responses: interaction stays enabled while a
   // toggle is in flight, so a later click can fire before an earlier one
   // resolves. Only the response matching the most recent click is allowed to
@@ -30,7 +30,6 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
   const toggle = () => {
     const next = !optimisticLive
     const requestId = ++latestRequestId.current
-    setError(null)
     startTransition(async () => {
       setOptimisticLive(next)
       const res = await updateFacilityLiveAction(id, next)
@@ -38,7 +37,7 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
       if (!res.ok) {
         // Transition ends without committing next, so optimisticLive
         // falls back to isLive (the pre-toggle value) automatically.
-        setError(res.detail ?? t(res.errorKey))
+        show(res.detail ?? t(res.errorKey), 'bad')
         return
       }
       setIsLive(next)
@@ -47,30 +46,18 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
   }
 
   return (
-    <div className="publish-toggle">
-      <button
-        type="button"
+    <label className="pt-check" data-tooltip={label} data-tooltip-pos="bottom">
+      <input
+        type="checkbox"
         role="switch"
-        aria-checked={optimisticLive}
+        className="pt-switch"
+        checked={optimisticLive}
         aria-label={label}
-        onClick={toggle}
-        className="publish-switch"
-        data-tooltip={label}
-        data-tooltip-pos="bottom"
-      >
-        <span className="publish-switch__knob">
-          {optimisticLive ? (
-            <Eye size={15} strokeWidth={2.5} aria-hidden="true" />
-          ) : (
-            <EyeOff size={15} strokeWidth={2.5} aria-hidden="true" />
-          )}
-        </span>
-      </button>
-      {error ? (
-        <p className="form-banner form-banner--error" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
+        onChange={toggle}
+      />
+      <span aria-hidden="true">
+        {optimisticLive ? t('publishToggle.liveShort') : t('publishToggle.notLiveShort')}
+      </span>
+    </label>
   )
 }

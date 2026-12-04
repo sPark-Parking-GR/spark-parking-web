@@ -32,10 +32,11 @@ export function BookingFacilityFilter({ facilities }: Props) {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('table.facility')}
+        aria-busy={isPending ? true : undefined}
         value={searchParams.get('facilityId') ?? ''}
         onChange={(e) => setFacility(e.target.value)}
       >
@@ -46,7 +47,7 @@ export function BookingFacilityFilter({ facilities }: Props) {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

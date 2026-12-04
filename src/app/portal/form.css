@@ -1,0 +1,405 @@
+/* ===== forms ===== */
+.pt-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
+.pt-grid2,
+.pt-grid3 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  align-items: start;
+}
+
+.pt-grid3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@container content (max-width: 899px) {
+  .pt-grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container content (max-width: 719px) {
+  .pt-grid2,
+  .pt-grid3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pt-span {
+  grid-column: 1 / -1;
+}
+
+.pt-field,
+.pt-fwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.pt-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.pt-req {
+  color: var(--bad);
+}
+
+.pt-input,
+.pt-select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--input-line);
+  border-radius: 12px;
+  background: var(--input);
+  color: var(--fg);
+  font: inherit;
+  font-size: var(--fs-md);
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base),
+    background var(--dur-base);
+}
+
+textarea.pt-input {
+  height: auto;
+  min-height: 96px;
+  padding: 11px 14px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.pt-input::placeholder {
+  color: var(--dim);
+}
+
+.pt-input[type='number'] {
+  -moz-appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-input[type='number']::-webkit-outer-spin-button,
+.pt-input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.pt-select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 38px;
+  cursor: pointer;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    right 19px center,
+    right 14px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+
+.pt-select option {
+  background: var(--card);
+  color: var(--fg);
+}
+
+.pt-input:hover:not(:disabled, [readonly]),
+.pt-select:hover:not(:disabled) {
+  border-color: var(--input-hover);
+}
+
+.pt-input:is(:focus, :focus-visible),
+.pt-select:is(:focus, :focus-visible) {
+  outline: none;
+  border-color: var(--pri-text);
+  box-shadow: var(--ring);
+}
+
+.pt-input[readonly] {
+  background: var(--card-2);
+  border-style: dashed;
+  color: var(--muted);
+  cursor: default;
+}
+
+.pt-input[readonly]:focus {
+  border-color: var(--line-hi);
+  box-shadow: none;
+}
+
+.pt-input:disabled,
+.pt-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+:is(.pt-input, .pt-select)[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+:is(.pt-input, .pt-select)[aria-invalid='true']:focus {
+  box-shadow: 0 0 0 3px var(--bad-bg);
+}
+
+/* Input with a fixed unit or prefix (€, min, %). */
+.pt-affix {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pt-affix > span {
+  position: absolute;
+  right: 14px;
+  color: var(--dim);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.pt-affix > .pt-input {
+  padding-right: 52px;
+}
+
+.pt-affix--pre > span {
+  right: auto;
+  left: 14px;
+}
+
+.pt-affix--pre > .pt-input {
+  padding-right: 14px;
+  padding-left: 34px;
+}
+
+.pt-help {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--dim);
+  line-height: 1.45;
+  padding: 0 2px;
+}
+
+.pt-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 0 2px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  animation: pt-rise var(--dur-slow) var(--ease-spring);
+}
+
+.pt-msg svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.pt-msg--err {
+  color: var(--bad);
+}
+
+.pt-msg--warn {
+  color: var(--warn);
+}
+
+.pt-msg--ok {
+  color: var(--good);
+}
+
+.pt-msg--muted {
+  color: var(--muted);
+}
+
+.pt-msg--center {
+  justify-content: center;
+}
+
+.pt-counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pt-fieldset > legend {
+  margin-bottom: 10px;
+  padding: 0;
+}
+
+.pt-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pt-check:has(input:disabled) {
+  color: var(--dim);
+  cursor: not-allowed;
+}
+
+/* Small text for a note-sized line; top-aligned box for a label that wraps over several lines. */
+.pt-check--sm {
+  min-height: auto;
+  font-size: var(--fs-sm);
+}
+
+.pt-check--top {
+  align-items: flex-start;
+  min-height: auto;
+  line-height: 1.5;
+}
+
+.pt-check.pt-check--top input[type='checkbox'] {
+  margin-top: 1px;
+}
+
+.pt-check input[type='checkbox'],
+.pt-check input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--input-line);
+  background: var(--input);
+}
+
+.pt-check input[type='radio'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    border-color var(--dur-base),
+    box-shadow var(--dur-base);
+}
+
+.pt-check input[type='radio']::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pri-2);
+  transform: scale(0);
+  transition: transform var(--dur-base) var(--ease-spring);
+}
+
+.pt-check input[type='radio']:checked {
+  border-color: var(--pri-2);
+}
+
+.pt-check input[type='radio']:checked::after {
+  transform: scale(1);
+}
+
+.pt-check input:is([type='checkbox'], [type='radio']):hover:not(:checked, :disabled) {
+  border-color: var(--input-hover);
+}
+
+.pt-check input[type='checkbox']:checked {
+  background: linear-gradient(180deg, var(--pri-2), var(--pri));
+  border-color: transparent;
+}
+
+.pt-check input:is([type='checkbox'], [type='radio']):focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* Switch: <input type="checkbox" role="switch" class="pt-switch">. */
+input[type='checkbox'].pt-switch {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line-hi);
+  place-content: center;
+  transition:
+    background var(--dur-base),
+    box-shadow var(--dur-base);
+}
+
+input[type='checkbox'].pt-switch::after {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c-white);
+  clip-path: none;
+  box-shadow: 0 1px 3px var(--c-black-30);
+  transform: translateX(-8px);
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+input[type='checkbox'].pt-switch:hover:not(:checked, :disabled) {
+  background: var(--input-hover);
+}
+
+input[type='checkbox'].pt-switch:checked {
+  background: linear-gradient(180deg, var(--pri-2), var(--pri));
+}
+
+input[type='checkbox'].pt-switch:checked::after {
+  transform: translateX(8px);
+}
+
+input[type='checkbox'].pt-switch:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+/* Info "i" beside a label; text shows through the shell tooltip layer. */
+.pt-finfo {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--dim);
+  cursor: help;
+  transition:
+    color var(--dur-base),
+    background var(--dur-base);
+}
+
+.pt-finfo:hover,
+.pt-finfo:focus-visible {
+  color: var(--pri-text);
+  background: var(--pri-soft);
+}

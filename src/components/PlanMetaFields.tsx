@@ -1,18 +1,23 @@
 'use client'
 
+import { Tags } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Switch, Stepper } from '@spark/ui'
 import { VEHICLE_TYPE_OPTIONS } from '@/lib/tariff-schema'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field } from '@/components/portal/Field'
+import { NumberStepper } from '@/components/portal/NumberStepper'
+import { SwitchField } from '@/components/portal/SwitchField'
+import { FieldInfo } from './FieldInfo'
 import { MultiSelectControl } from './MultiSelectControl'
 import { VEHICLE_ICON } from './vehicle-icons'
 import { DateTimePicker } from './pickers/DateTimePicker'
-import { FieldInfo } from './FieldInfo'
 import type { TariffDraft } from '@/lib/tariff-api'
 import type { VehicleType } from '@spark/types'
 
 interface Props {
   draft: TariffDraft
   onChange: (patch: Partial<TariffDraft>) => void
+  index?: number
 }
 
 // WHY: datetime-local inputs want 'YYYY-MM-DDTHH:MM'; the draft stores full ISO
@@ -32,7 +37,7 @@ function localInputToIso(value: string): string | null {
   return d.toISOString()
 }
 
-export function PlanMetaFields({ draft, onChange }: Props) {
+export function PlanMetaFields({ draft, onChange, index }: Props) {
   const t = useTranslations('tariffs')
   const vehicleOptions = VEHICLE_TYPE_OPTIONS.map((o) => ({
     value: o.value,
@@ -41,129 +46,122 @@ export function PlanMetaFields({ draft, onChange }: Props) {
   }))
 
   return (
-    <section className="editor-section card">
-      <div className="editor-section__head">
-        <h3 className="h-heading">{t('meta.heading')}</h3>
-      </div>
+    <Card index={index} labelledBy="tariff-meta-title">
+      <CardHead
+        titleId="tariff-meta-title"
+        icon={<Tags size={20} strokeWidth={1.8} />}
+        tone="violet"
+        title={t('meta.heading')}
+        sub={t('meta.sub')}
+      />
+      <div className="pt-cbody pt-form">
+        <div className="pt-grid2">
+          <Field id="tariff-name" label={t('meta.planName')} info={t('meta.info.planName')}>
+            <input
+              id="tariff-name"
+              className="pt-input"
+              type="text"
+              value={draft.name}
+              onChange={(e) => onChange({ name: e.target.value })}
+            />
+          </Field>
+          <Field id="tariff-timezone" label={t('meta.timezone')} info={t('meta.info.timezone')}>
+            <input
+              id="tariff-timezone"
+              className="pt-input"
+              type="text"
+              value={draft.timezone}
+              onChange={(e) => onChange({ timezone: e.target.value })}
+            />
+          </Field>
+        </div>
 
-      <label className="field">
-        <span className="field__label">
-          {t('meta.planName')}
-          <FieldInfo text={t('meta.info.planName')} />
-        </span>
-        <input
-          className="input"
-          type="text"
-          value={draft.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-        />
-      </label>
+        <div className="pt-grid2">
+          <Field
+            id="tariff-grace"
+            label={t('meta.graceMinutes')}
+            info={t('meta.info.graceMinutes')}
+          >
+            <NumberStepper
+              id="tariff-grace"
+              label={t('meta.graceMinutes')}
+              value={draft.graceMinutes}
+              onChange={(graceMinutes) => onChange({ graceMinutes })}
+              step={5}
+              min={0}
+            />
+          </Field>
+          <Field
+            id="tariff-increment"
+            label={t('meta.incrementMinutes')}
+            info={t('meta.info.incrementMinutes')}
+          >
+            <NumberStepper
+              id="tariff-increment"
+              label={t('meta.incrementMinutes')}
+              value={draft.incrementMinutes}
+              onChange={(incrementMinutes) => onChange({ incrementMinutes })}
+              step={5}
+              min={1}
+            />
+          </Field>
+        </div>
 
-      <div className="field-grid">
-        <label className="field">
-          <span className="field__label">
-            {t('meta.timezone')}
-            <FieldInfo text={t('meta.info.timezone')} />
+        <div className="pt-grid2">
+          <Field id="tariff-valid-from" label={t('meta.validFrom')} info={t('meta.info.validFrom')}>
+            <DateTimePicker
+              id="tariff-valid-from"
+              mode="datetime"
+              value={isoToLocalInput(draft.validFrom)}
+              onChange={(v) => onChange({ validFrom: localInputToIso(v) })}
+              placeholder={t('meta.anyTime')}
+              ariaLabel={t('meta.validFrom')}
+            />
+          </Field>
+          <Field id="tariff-valid-to" label={t('meta.validTo')} info={t('meta.info.validTo')}>
+            <DateTimePicker
+              id="tariff-valid-to"
+              mode="datetime"
+              value={isoToLocalInput(draft.validTo)}
+              onChange={(v) => onChange({ validTo: localInputToIso(v) })}
+              placeholder={t('meta.anyTime')}
+              ariaLabel={t('meta.validTo')}
+            />
+          </Field>
+        </div>
+
+        <div className="pt-field">
+          <span className="pt-label" id="tariff-vehicles-label">
+            {t('meta.vehicleTypesLabel')}
+            <FieldInfo text={t('meta.info.vehicleTypesLabel')} />
           </span>
-          <input
-            className="input"
-            type="text"
-            value={draft.timezone}
-            onChange={(e) => onChange({ timezone: e.target.value })}
-          />
-        </label>
-        <div className="field" />
-      </div>
-
-      <div className="field-grid">
-        <div className="field">
-          <span className="field__label">
-            {t('meta.graceMinutes')}
-            <FieldInfo text={t('meta.info.graceMinutes')} />
-          </span>
-          <Stepper
-            value={draft.graceMinutes}
-            onChange={(graceMinutes) => onChange({ graceMinutes })}
-            step={5}
-            min={0}
-            size="sm"
+          <MultiSelectControl
+            options={vehicleOptions}
+            value={draft.vehicleTypes}
+            labelledBy="tariff-vehicles-label"
+            onChange={(vehicleTypes) => onChange({ vehicleTypes: vehicleTypes as VehicleType[] })}
           />
         </div>
-        <div className="field">
-          <span className="field__label">
-            {t('meta.incrementMinutes')}
-            <FieldInfo text={t('meta.info.incrementMinutes')} />
-          </span>
-          <Stepper
-            value={draft.incrementMinutes}
-            onChange={(incrementMinutes) => onChange({ incrementMinutes })}
-            step={5}
-            min={1}
-            size="sm"
-          />
-        </div>
-      </div>
 
-      <div className="field-grid">
-        <div className="field">
-          <span className="field__label">
-            {t('meta.validFrom')}
-            <FieldInfo text={t('meta.info.validFrom')} />
-          </span>
-          <DateTimePicker
-            mode="datetime"
-            value={isoToLocalInput(draft.validFrom)}
-            onChange={(v) => onChange({ validFrom: localInputToIso(v) })}
-            placeholder={t('meta.anyTime')}
-            ariaLabel={t('meta.validFrom')}
+        <div className="pt-stack">
+          <SwitchField
+            id="tariff-active"
+            label={t('meta.active')}
+            info={t('meta.info.active')}
+            checked={draft.isActive}
+            onChange={(isActive) => onChange({ isActive })}
           />
-        </div>
-        <div className="field">
-          <span className="field__label">
-            {t('meta.validTo')}
-            <FieldInfo text={t('meta.info.validTo')} />
-          </span>
-          <DateTimePicker
-            mode="datetime"
-            value={isoToLocalInput(draft.validTo)}
-            onChange={(v) => onChange({ validTo: localInputToIso(v) })}
-            placeholder={t('meta.anyTime')}
-            ariaLabel={t('meta.validTo')}
-          />
-        </div>
-      </div>
-
-      <div className="field">
-        <span className="field__label">
-          {t('meta.vehicleTypesLabel')}
-          <FieldInfo text={t('meta.info.vehicleTypesLabel')} />
-        </span>
-        <MultiSelectControl
-          options={vehicleOptions}
-          value={draft.vehicleTypes}
-          onChange={(vehicleTypes) => onChange({ vehicleTypes: vehicleTypes as VehicleType[] })}
-        />
-      </div>
-
-      <div className="field checkbox-group">
-        <label className="checkbox-label">
-          <Switch checked={draft.isActive} onChange={(isActive) => onChange({ isActive })} />
-          {t('meta.active')}
-          <FieldInfo text={t('meta.info.active')} />
-        </label>
-        <label className="checkbox-label">
-          <Switch
+          <SwitchField
+            id="tariff-default"
+            label={t('meta.defaultPlan')}
+            info={t('meta.info.defaultPlan')}
+            help={draft.vehicleTypes.length > 0 ? t('meta.defaultHint') : undefined}
             checked={draft.isDefault}
             disabled={draft.vehicleTypes.length > 0}
             onChange={(isDefault) => onChange({ isDefault })}
           />
-          {t('meta.defaultPlan')}
-          <FieldInfo text={t('meta.info.defaultPlan')} />
-        </label>
-        {draft.vehicleTypes.length > 0 ? (
-          <p className="text-secondary editor-section__hint">{t('meta.defaultHint')}</p>
-        ) : null}
+        </div>
       </div>
-    </section>
+    </Card>
   )
 }

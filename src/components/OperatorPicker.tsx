@@ -17,6 +17,9 @@ interface Props {
   noResultsLabel: string
   disabled?: boolean
   className?: string
+  id?: string
+  invalid?: boolean
+  describedBy?: string
 }
 
 export function OperatorPicker({
@@ -27,6 +30,9 @@ export function OperatorPicker({
   noResultsLabel,
   disabled,
   className,
+  id,
+  invalid,
+  describedBy,
 }: Props) {
   const listId = useId()
   const selected = operators.find((o) => o.id === value) ?? null
@@ -69,7 +75,7 @@ export function OperatorPicker({
 
   return (
     <div
-      className="address-autocomplete"
+      className="pt-combo"
       ref={containerRef}
       onBlur={(e) => {
         if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
@@ -79,7 +85,8 @@ export function OperatorPicker({
       }}
     >
       <input
-        className={className}
+        id={id}
+        className={className ?? 'pt-input'}
         type="text"
         value={query}
         onChange={(e) => {
@@ -97,28 +104,28 @@ export function OperatorPicker({
         aria-expanded={open}
         aria-autocomplete="list"
         aria-controls={listId}
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={describedBy}
       />
       {open ? (
-        <ul id={listId} className="address-autocomplete__list" role="listbox">
+        <ul id={listId} className="pt-combo__list" role="listbox">
           {filtered.length === 0 ? (
-            <li className="address-autocomplete__option">
-              <span className="address-autocomplete__secondary">{noResultsLabel}</span>
-            </li>
+            <li className="pt-combo__opt pt-combo__opt--empty">{noResultsLabel}</li>
           ) : (
             filtered.map((operator, i) => (
               <li
                 key={operator.id}
                 role="option"
                 aria-selected={i === highlighted}
-                className={`address-autocomplete__option${i === highlighted ? ' is-highlighted' : ''}`}
+                className="pt-combo__opt"
                 onMouseDown={(e) => {
                   e.preventDefault()
                   select(operator)
                 }}
                 onMouseEnter={() => setHighlighted(i)}
               >
-                <span className="address-autocomplete__main">{operator.name}</span>
-                <span className="address-autocomplete__secondary">{operator.subtitle}</span>
+                {operator.name}
+                <small>{operator.subtitle}</small>
               </li>
             ))
           )}

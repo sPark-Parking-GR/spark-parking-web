@@ -15,9 +15,15 @@ export default async function NewFacilityPage() {
   }
 
   return (
-    <>
-      <PageHeader title={t('actions.newFacility')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('actions.newFacility')}
+        crumbs={[
+          { label: t('list.title'), href: '/dashboard/facilities' },
+          { label: t('actions.newFacility') },
+        ]}
+      />
       <FacilityForm mode="create" />
-    </>
+    </div>
   )
 }

@@ -1,0 +1,59 @@
+/* Portal design system: the one shared primitive layer for every in-shell page (pt-).
+   Built only on the @spark/ui tokens (docs/portal-ui.md, "Tokens"). Content grids react to the
+   content column (@container content, set on .dashboard-scroll), not the viewport. Pages compose
+   these classes and add no CSS of their own: anything missing is added here, generically.
+   Catalogue: docs/portal-ui.md. Files load in this order, which is the cascade order. */
+
+@import './base.css';
+@import './layout.css';
+@import './page-head.css';
+@import './card.css';
+@import './tone.css';
+@import './button.css';
+@import './pill.css';
+@import './toolbar.css';
+@import './segmented.css';
+@import './tabs.css';
+@import './table.css';
+@import './list.css';
+@import './kv.css';
+@import './form.css';
+@import './kpi.css';
+@import './note.css';
+@import './identity.css';
+@import './state.css';
+@import './skeleton.css';
+@import './modal.css';
+@import './toast.css';
+@import './pagination.css';
+@import './motion.css';
+@import './media.css';
+@import './card-variants.css';
+@import './note-list.css';
+@import './repeater.css';
+@import './chips.css';
+@import './stepper.css';
+@import './grid-table.css';
+@import './summary.css';
+@import './picker.css';
+@import './selection.css';
+@import './combobox.css';
+@import './meter.css';
+@import './map.css';
+@import './callout.css';
+@import './ring-tile.css';
+@import './steps.css';
+@import './panes.css';
+@import './password.css';
+@import './secret.css';
+@import './skeleton-steps.css';
+@import './refresh.css';
+@import './table-swap.css';
+@import './chart.css';
+@import './figure.css';
+@import './gauge.css';
+@import './float.css';
+@import './auth-skin.css';
+@import './auth.css';
+@import './viewer.css';
+@import './palette.css';

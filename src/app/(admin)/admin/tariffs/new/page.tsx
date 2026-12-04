@@ -39,13 +39,16 @@ export default async function AdminNewTariffPlanPage() {
   const t = await getTranslations('tariffs')
 
   return (
-    <>
-      <PageHeader title={t('new.pageTitle')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('new.pageTitle')}
+        crumbs={[{ label: t('list.title'), href: '/admin/tariffs' }, { label: t('new.pageTitle') }]}
+      />
       <TariffEditor
         mode="create"
         isPlatformAdmin
         plan={buildDefaultDraft(t('new.defaultName'), t('new.defaultWindowLabel'))}
       />
-    </>
+    </div>
   )
 }
