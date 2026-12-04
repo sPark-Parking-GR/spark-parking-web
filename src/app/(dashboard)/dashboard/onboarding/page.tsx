@@ -150,7 +150,7 @@ export default async function OnboardingPage({ searchParams }: PageProps) {
             mode="create"
             returnTo={ONBOARDING_PATH}
             plan={buildDefaultDraft({
-              name: tTariffs('new.defaultName'),
+              name: t('tariff.defaultName'),
               windowLabel: tTariffs('new.defaultWindowLabel'),
               priceCents: FIRST_TARIFF_PRICE_CENTS,
               asDefault: true,

@@ -139,6 +139,53 @@ describe('BillingPlanPanel', () => {
     expect(screen.getByRole('columnheader', { name: 'Resource' })).toHaveAttribute('scope', 'col')
   })
 
+  it('keeps the active-trial display', () => {
+    renderIntl(
+      <BillingPlanPanel
+        subscription={{
+          ...SUBSCRIPTION,
+          status: 'TRIALING',
+          trialEndsAt: '2026-12-20T00:00:00.000Z',
+          usage: { facilities: 1, tariffPlans: 0, staffSeats: 0 },
+          entitlements: { ...SUBSCRIPTION.entitlements, maxFacilities: 1 },
+        }}
+      />,
+    )
+    expect(screen.getByText(/Your trial ends on/)).toBeInTheDocument()
+    expect(screen.getByText('At limit')).toBeInTheDocument()
+  })
+
+  it('drops the zeroed limits once the trial is over and prompts for a plan', () => {
+    renderIntl(
+      <BillingPlanPanel
+        subscription={{
+          ...SUBSCRIPTION,
+          planName: null,
+          status: null,
+          source: 'trial_expired',
+          trialEndsAt: '2026-12-01T00:00:00.000Z',
+          entitlements: {
+            maxFacilities: 0,
+            maxTariffPlans: 0,
+            maxStaffSeats: 0,
+            commissionBps: 0,
+            features: [],
+          },
+          usage: { facilities: 1, tariffPlans: 1, staffSeats: 1 },
+        }}
+      />,
+    )
+    expect(screen.getByText(/Your trial ended on/)).toBeInTheDocument()
+    expect(screen.queryByText(/Your trial ends on/)).toBeNull()
+    expect(
+      screen.getByText(/Choose a plan below to keep adding and changing things/),
+    ).toBeInTheDocument()
+    expect(screen.queryByText('At limit')).toBeNull()
+    expect(screen.queryByText(/reached your plan limit/)).toBeNull()
+    expect(screen.queryByText(/ \/ 0/)).toBeNull()
+    expect(screen.getAllByText('1')).toHaveLength(3)
+  })
+
   it('falls back to the free plan labels', () => {
     renderIntl(
       <BillingPlanPanel
