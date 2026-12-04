@@ -6,10 +6,10 @@ import { StatusPill } from '@/components/portal/StatusPill'
 import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { StarRating } from './StarRating'
 
-interface Props {
-  reviews: readonly PublicReview[]
+interface Props<R extends PublicReview> {
+  reviews: readonly R[]
   /** Controls under a review (reply, hide). Called while rendering, so it may return a client component. */
-  renderActions?: (review: PublicReview) => ReactNode
+  renderActions?: (review: R) => ReactNode
 }
 
 function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactNode }) {
@@ -58,7 +58,7 @@ function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactN
   )
 }
 
-export function ReviewList({ reviews, renderActions }: Props) {
+export function ReviewList<R extends PublicReview>({ reviews, renderActions }: Props<R>) {
   return (
     <ul className="pt-feed">
       {reviews.map((review) => (

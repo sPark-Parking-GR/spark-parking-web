@@ -8,7 +8,7 @@ import {
   deleteOwnerReply,
   getOperatorRatingsOverview,
   listOperatorReviews,
-  listPublicReviews,
+  listAdminReviews,
   loadOperatorRatingsOverview,
   putOwnerReply,
   setReviewStatus,
@@ -68,11 +68,20 @@ describe('operator ratings', () => {
 })
 
 describe('platform review moderation', () => {
-  it('lists the published reviews of a facility, paging by cursor', async () => {
-    await listPublicReviews({ facilityId: 'f1' })
-    expect(apiFetch).toHaveBeenLastCalledWith('/facilities/f1/reviews')
-    await listPublicReviews({ facilityId: 'f1', cursor: 'c2' })
-    expect(apiFetch).toHaveBeenLastCalledWith('/facilities/f1/reviews?cursor=c2')
+  it('lists every review of a facility, hidden ones included, paging by cursor', async () => {
+    await listAdminReviews({ facilityId: 'f1' })
+    expect(apiFetch).toHaveBeenLastCalledWith('/admin/reviews?facilityId=f1&status=ALL')
+    await listAdminReviews({ facilityId: 'f1', cursor: 'c2', limit: 20 })
+    expect(apiFetch).toHaveBeenLastCalledWith(
+      '/admin/reviews?facilityId=f1&status=ALL&cursor=c2&limit=20',
+    )
+  })
+
+  it('can ask for one status and refuses an unknown one or an oversized page', () => {
+    void listAdminReviews({ facilityId: 'f1', status: 'HIDDEN' })
+    expect(apiFetch).toHaveBeenLastCalledWith('/admin/reviews?facilityId=f1&status=HIDDEN')
+    expect(() => listAdminReviews({ facilityId: 'f1', status: 'GONE' as 'ALL' })).toThrow()
+    expect(() => listAdminReviews({ facilityId: 'f1', limit: 51 })).toThrow()
   })
 
   it('PATCHes the status', async () => {
