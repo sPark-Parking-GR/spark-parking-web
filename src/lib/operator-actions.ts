@@ -24,6 +24,7 @@ export type OperatorErrorKey =
   | 'errors.invalidOperator'
   | 'errors.suspendForbidden'
   | 'errors.reactivateForbidden'
+  | 'errors.taxIdAlreadyVerified'
   | 'errors.operatorNotFound'
   | 'errors.genericError'
 
@@ -82,6 +83,8 @@ async function transitionOperator(
     if (err instanceof ApiError) {
       if (err.status === 403) return { ok: false, errorKey: errors.forbiddenKey }
       if (err.status === 404) return { ok: false, errorKey: 'errors.operatorNotFound' }
+      if (err.status === 409 && err.code === 'TAX_ID_ALREADY_VERIFIED')
+        return { ok: false, errorKey: 'errors.taxIdAlreadyVerified' }
       if (err.status === 409)
         return { ok: false, errorKey: 'errors.genericError', detail: err.message }
     }

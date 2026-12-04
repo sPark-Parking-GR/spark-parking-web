@@ -460,6 +460,7 @@
       "invalidOperator": "Invalid operator.",
       "suspendForbidden": "You are not allowed to suspend operators.",
       "reactivateForbidden": "You are not allowed to reactivate operators.",
+      "taxIdAlreadyVerified": "Another verified business already uses this tax ID. Resolve the duplicate before reactivating this one.",
       "operatorNotFound": "Operator not found.",
       "invalidInput": "Invalid input."
     },
