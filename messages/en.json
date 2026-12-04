@@ -46,13 +46,15 @@
       "mobileUsers": "Rider accounts from the mobile app, with suspend, session and erasure controls",
       "settings": "Switch platform-wide features such as bookings and billing on or off",
       "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
-      "facilityReports": "Rider-reported problems with facilities, to review or dismiss"
+      "facilityReports": "Rider-reported problems with facilities, to review or dismiss",
+      "ratings": "What riders say about your car parks"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
     "settings": "System settings",
     "ingestion": "Ingestion",
-    "facilityReports": "Facility reports"
+    "facilityReports": "Facility reports",
+    "ratings": "Ratings"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -818,7 +820,9 @@
       "overviewTab": "Overview",
       "manageTab": "Details",
       "managersTab": "Managers",
-      "tabsLabel": "Facility sections"
+      "tabsLabel": "Facility sections",
+      "ratingsTab": "Ratings",
+      "reviewsTab": "Reviews"
     },
     "overview": {
       "open24h": "Open 24 hours",
@@ -1944,7 +1948,11 @@
         "operatorProfileUpdated": "updated their business details",
         "operatorOnboardingCompleted": "finished business setup",
         "operatorSubscriptionTrialStarted": "started a free trial",
-        "operatorSubscriptionTrialReminderSent": "was sent a trial reminder"
+        "operatorSubscriptionTrialReminderSent": "was sent a trial reminder",
+        "reviewHidden": "hid a review",
+        "reviewRestored": "restored a hidden review",
+        "reviewReplied": "replied to a review",
+        "reviewReplyDeleted": "deleted a reply to a review"
       },
       "detail": {
         "open": "Details",
@@ -3296,6 +3304,10 @@
       "facilities": "Facilities",
       "tariffs": "Pricing",
       "team": "Team"
+    },
+    "rating": {
+      "label": "Rating",
+      "summary": "{average} · {count, plural, one {# review} other {# reviews}}"
     }
   },
   "amenities": {
@@ -3333,6 +3345,141 @@
       "restrooms": "Restrooms",
       "shuttle": "Shuttle",
       "park_ride": "Park & ride"
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "What riders say about your car parks",
+    "facility": "Car park",
+    "kpiRegion": "Rating summary",
+    "noFacility": {
+      "title": "No car park to rate yet",
+      "message": "Riders can review bookable car parks. Add yours and ratings will appear here."
+    },
+    "stars": {
+      "label": "{value} out of 5 stars",
+      "none": "No rating yet"
+    },
+    "average": {
+      "label": "Average rating",
+      "hint": "The mean of every published review, out of 5.",
+      "none": "No reviews yet"
+    },
+    "count": {
+      "label": "Reviews",
+      "hint": "Published reviews riders have left for this car park."
+    },
+    "locked": {
+      "breakdown": {
+        "title": "Rating breakdown and trends",
+        "pitch": "See how every star level splits, which amenities riders love, how your rating moves month by month and how you compare with car parks nearby."
+      },
+      "history": {
+        "title": "Every review, with replies",
+        "pitch": "Browse the full review history, filter by stars or comments and answer riders publicly as your business."
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Newest first. Replies are public and shown under the review.",
+      "latest": "Latest reviews",
+      "latestSubtitle": "Your five most recent reviews.",
+      "emptyTitle": "No reviews yet",
+      "emptyMessage": "Reviews appear here once riders rate this car park.",
+      "noMatchTitle": "No reviews match",
+      "noMatchMessage": "Try another rating or clear the comment filter.",
+      "pagerLabel": "Review pages",
+      "newest": "Back to newest",
+      "older": "Older reviews"
+    },
+    "review": {
+      "verifiedVisit": "Verified visit",
+      "amenityRatings": "Ratings by amenity",
+      "ownerReply": "Reply from the business"
+    },
+    "distribution": {
+      "title": "Star distribution",
+      "subtitle": "How many reviews gave each rating.",
+      "stars": "{count} ★"
+    },
+    "amenities": {
+      "title": "By amenity",
+      "subtitle": "Average rating riders gave each amenity.",
+      "empty": "No amenity ratings yet.",
+      "reviews": "{count, plural, one {# rating} other {# ratings}}"
+    },
+    "trend": {
+      "title": "Last 12 months",
+      "subtitle": "Average rating per month.",
+      "empty": "No reviews in the last 12 months.",
+      "chartLabel": "Average rating by month for the last 12 months",
+      "noReviews": "No reviews",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "month": "Month",
+      "average": "Average",
+      "count": "Reviews"
+    },
+    "benchmark": {
+      "title": "Nearby car parks",
+      "subtitle": "Average of bookable car parks within {radius} km.",
+      "unknown": "Not enough nearby car parks have reviews yet to compare.",
+      "above": "Your {own} is above the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km.",
+      "below": "Your {own} is below the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km.",
+      "level": "Your {own} matches the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km."
+    },
+    "filters": {
+      "rating": "Filter by rating",
+      "allRatings": "All ratings",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "withComment": "With a comment only"
+    },
+    "reply": {
+      "write": "Reply",
+      "edit": "Edit reply",
+      "writeTitle": "Reply to this review",
+      "editTitle": "Edit your reply",
+      "publicNote": "Your reply is public: {author} and every rider reading this car park will see it.",
+      "label": "Your reply",
+      "required": "Write a reply before saving.",
+      "save": "Post reply",
+      "saving": "Posting…",
+      "cancel": "Cancel",
+      "saved": "Reply saved",
+      "delete": "Delete reply",
+      "deleteTitle": "Delete your reply?",
+      "deleteText": "The reply is removed from the review for everyone. You can write a new one later.",
+      "deleteConfirm": "Delete reply",
+      "deleting": "Deleting…",
+      "deleted": "Reply deleted"
+    },
+    "moderation": {
+      "hide": "Hide",
+      "unhide": "Restore",
+      "hideTitle": "Hide this review?",
+      "hideText": "It disappears from the car park and from its rating. The rider is not told, and the review can be restored.",
+      "unhideTitle": "Restore this review?",
+      "unhideText": "It becomes public again and counts towards the rating.",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "hidden": "Review hidden",
+      "restored": "Review restored",
+      "hiddenBadge": "Hidden"
+    },
+    "admin": {
+      "title": "Reviews",
+      "subtitle": "{average} average from {count, plural, one {# review} other {# reviews}}",
+      "subtitleEmpty": "No reviews yet",
+      "hiddenNote": "Only published reviews are listed. A review you hide stays on this page, with Restore, until you leave it.",
+      "emptyMessage": "Nothing published for this car park."
+    },
+    "errors": {
+      "forbidden": "You do not have permission to do that.",
+      "notFound": "That review no longer exists.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "invalidData": "That could not be saved. Check the text and try again.",
+      "featureRequired": "Replying to reviews is not part of your plan.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue.",
+      "genericError": "Something went wrong. Try again."
     }
   }
 }

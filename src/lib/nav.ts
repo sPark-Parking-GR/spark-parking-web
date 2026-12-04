@@ -14,6 +14,7 @@ export type NavIcon =
   | 'operatorDirectory'
   | 'onboarding'
   | 'analytics'
+  | 'ratings'
   | 'audit'
   | 'trash'
   | 'approvals'
@@ -53,6 +54,7 @@ const GROUP_ORDER: NavGroupId[] = [
 const ITEM_ORDER: NavIcon[] = [
   'overview',
   'analytics',
+  'ratings',
   'bookings',
   'scan',
   'operatorDirectory',
@@ -135,6 +137,12 @@ const OPERATOR_NAV_ITEMS: OperatorNavItem[] = [
     roles: OPERATOR_STAFF_ROLES,
   },
   { href: '/dashboard/scan', icon: 'scan', group: 'operations', roles: OPERATOR_ROLES },
+  {
+    href: '/dashboard/ratings',
+    icon: 'ratings',
+    group: 'operations',
+    roles: OPERATOR_STAFF_ROLES,
+  },
   { href: '/dashboard/team', icon: 'team', group: 'accounts', roles: OPERATOR_ADMIN_ROLES },
   { href: '/dashboard/billing', icon: 'billing', group: 'system', roles: OPERATOR_ADMIN_ROLES },
 ]
