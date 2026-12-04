@@ -43,6 +43,7 @@ const PAYLOADS: Record<OperatorAlertKind, OperatorAlert['payload']> = {
   PENDING_VERIFICATION: { facilityName: 'Agora' },
   FACILITY_UNPUBLISHED: { facilityName: 'Agora' },
   NO_TARIFF: { facilityName: 'Agora' },
+  REVIEW_EDITED_AFTER_REPLY: { reviewId: 'r1', rating: 4 },
 }
 
 const EXPECTED: Record<OperatorAlertKind, string> = {
@@ -58,6 +59,8 @@ const EXPECTED: Record<OperatorAlertKind, string> = {
     'Agora is waiting for sPark to verify your business. It is not visible to riders yet.',
   FACILITY_UNPUBLISHED: 'Agora is not published, so riders cannot see it.',
   NO_TARIFF: 'Agora has no tariff, so riders cannot book it.',
+  REVIEW_EDITED_AFTER_REPLY:
+    'A rider edited the 4-star review you replied to. Check whether your reply still fits.',
 }
 
 const alert = (kind: OperatorAlertKind, over: Partial<OperatorAlert> = {}): OperatorAlert => ({
@@ -88,6 +91,24 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('alert messages', () => {
+  it('marks a reminder with its number out of three', () => {
+    renderWith(
+      <AlertsCard
+        alerts={[
+          alert('PENDING_VERIFICATION', { payload: { facilityName: 'Agora', reminder: 2 } }),
+        ]}
+        unreadCount={1}
+        now={NOW}
+      />,
+    )
+    expect(screen.getByText('Reminder 2 of 3')).toBeInTheDocument()
+  })
+
+  it('shows no reminder marker on an ordinary alert', () => {
+    renderWith(<AlertsCard alerts={[alert('NO_TARIFF')]} unreadCount={1} now={NOW} />)
+    expect(screen.queryByText(/^Reminder/)).toBeNull()
+  })
+
   it.each(OPERATOR_ALERT_KINDS)('renders %s from its payload', (kind) => {
     renderWith(<AlertsCard alerts={[alert(kind)]} unreadCount={1} now={NOW} />)
     expect(screen.getByText(EXPECTED[kind])).toBeInTheDocument()

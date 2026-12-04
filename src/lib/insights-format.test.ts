@@ -3,6 +3,7 @@ import type { EngagementCounts, InsightsSeriesPoint } from '@spark/types'
 import {
   alertHref,
   alertMessageParams,
+  alertReminder,
   benchmarkRows,
   computeDelta,
   dailyAverage,
@@ -177,5 +178,28 @@ describe('alert helpers', () => {
       '/dashboard/facilities/f1',
     )
     expect(alertHref({ kind: 'LOW_REVIEW', facilityId: 'f1' }, false)).toBe('/dashboard/ratings')
+    expect(alertHref({ kind: 'REVIEW_EDITED_AFTER_REPLY', facilityId: 'f1' }, false)).toBe(
+      '/dashboard/ratings',
+    )
+  })
+})
+
+describe('alertReminder', () => {
+  it.each([
+    [1, 1],
+    [3, 3],
+    [7, 3],
+  ])('reads reminder %s as %s', (reminder, expected) => {
+    expect(alertReminder({ payload: { reminder } })).toBe(expected)
+  })
+
+  it.each([
+    [{}],
+    [{ reminder: '2' }],
+    [{ reminder: 0 }],
+    [{ reminder: 1.5 }],
+    [{ reminder: null }],
+  ])('ignores %j', (payload) => {
+    expect(alertReminder({ payload })).toBeNull()
   })
 })

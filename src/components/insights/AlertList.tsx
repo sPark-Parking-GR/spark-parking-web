@@ -7,7 +7,13 @@ import type { OperatorAlert } from '@spark/types'
 import { useBillingEnabled } from '@/components/PlanGate'
 import { IconTile } from '@/components/portal/Card'
 import { StatusPill } from '@/components/portal/StatusPill'
-import { alertHref, alertMessageParams, formatRelativeTime } from '@/lib/insights-format'
+import {
+  ALERT_REMINDER_MAX,
+  alertHref,
+  alertMessageParams,
+  alertReminder,
+  formatRelativeTime,
+} from '@/lib/insights-format'
 import { ALERT_ICONS, ALERT_TONES } from './alert-kinds'
 
 interface Props {
@@ -30,6 +36,7 @@ export function AlertList({ alerts, now, isRead, onMarkRead }: Props) {
         const Icon = ALERT_ICONS[alert.kind]
         const read = isRead(alert)
         const href = alertHref(alert, billingEnabled)
+        const reminder = alertReminder(alert)
         return (
           <li key={alert.id} data-read={read ? 'true' : 'false'}>
             <IconTile tone={ALERT_TONES[alert.severity]} size="sm">
@@ -43,6 +50,14 @@ export function AlertList({ alerts, now, isRead, onMarkRead }: Props) {
                 <time dateTime={alert.createdAt}>
                   {formatRelativeTime(alert.createdAt, new Date(now), locale)}
                 </time>
+                {reminder === null ? null : (
+                  <>
+                    {' · '}
+                    <StatusPill tone="amber" size="sm">
+                      {t('reminder', { number: reminder, max: ALERT_REMINDER_MAX })}
+                    </StatusPill>
+                  </>
+                )}
                 {href ? (
                   <>
                     {' · '}

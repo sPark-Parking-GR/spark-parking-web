@@ -69,6 +69,7 @@ export const AUDIT_ACTIONS = [
   'review.restored',
   'review.replied',
   'review.reply_deleted',
+  'review.burst_detected',
 
   'tariff_plan.created',
   'tariff_plan.updated',

@@ -2,6 +2,7 @@ import {
   Clock,
   EyeOff,
   Gauge,
+  MessageSquareReply,
   ShieldAlert,
   Star,
   Tags,
@@ -25,6 +26,7 @@ export const ALERT_ICONS: Record<OperatorAlertKind, LucideIcon> = {
   PENDING_VERIFICATION: ShieldAlert,
   FACILITY_UNPUBLISHED: EyeOff,
   NO_TARIFF: Tags,
+  REVIEW_EDITED_AFTER_REPLY: MessageSquareReply,
 }
 
 export const ALERT_TONES: Record<OperatorAlertSeverity, Tone> = {

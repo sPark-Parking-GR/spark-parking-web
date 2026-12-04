@@ -204,6 +204,15 @@ export function alertMessageParams(
   }
 }
 
+export const ALERT_REMINDER_MAX = 3
+
+/** Which reminder of a repeating alert this is (1 to 3), or null for an ordinary alert. */
+export function alertReminder(alert: Pick<OperatorAlert, 'payload'>): number | null {
+  const value = alert.payload['reminder']
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) return null
+  return Math.min(value, ALERT_REMINDER_MAX)
+}
+
 export function alertHref(
   alert: Pick<OperatorAlert, 'kind' | 'facilityId'>,
   billingEnabled: boolean,
@@ -211,6 +220,7 @@ export function alertHref(
   switch (alert.kind) {
     case 'LOW_REVIEW':
     case 'RATING_DROP':
+    case 'REVIEW_EDITED_AFTER_REPLY':
       return '/dashboard/ratings'
     case 'VIEWS_DROP':
     case 'VIEWS_UP':

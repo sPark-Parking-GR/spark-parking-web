@@ -119,6 +119,7 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
   'review.restored': { key: 'reviewRestored', tone: 'success' },
   'review.replied': { key: 'reviewReplied', tone: 'success' },
   'review.reply_deleted': { key: 'reviewReplyDeleted', tone: 'danger' },
+  'review.burst_detected': { key: 'reviewBurstDetected', tone: 'warning' },
 
   'tariff_plan.created': { key: 'tariffPlanCreated', tone: 'success' },
   'tariff_plan.updated': { key: 'tariffPlanUpdated', tone: 'warning' },
