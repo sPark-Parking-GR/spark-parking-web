@@ -2,15 +2,16 @@ import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
 import { FacilityForm } from '@/components/FacilityForm'
-import { hasHeadroomFor } from '@/lib/plan-headroom'
+import { TrialExpiredGate } from '@/components/TrialExpiredGate'
+import { loadQuotaGate } from '@/lib/plan-headroom'
 import { requireSession } from '@/lib/dal'
 
 export default async function NewFacilityPage() {
   const t = await getTranslations('facilities')
-  await requireSession()
+  const session = await requireSession()
 
-  const canCreateFacility = await hasHeadroomFor('facilities')
-  if (!canCreateFacility) {
+  const gate = await loadQuotaGate('facilities')
+  if (gate.state === 'limit') {
     redirect('/dashboard/facilities?facilityLimit=1')
   }
 
@@ -23,7 +24,11 @@ export default async function NewFacilityPage() {
           { label: t('actions.newFacility') },
         ]}
       />
-      <FacilityForm mode="create" />
+      {gate.state === 'trial_expired' ? (
+        <TrialExpiredGate role={session.user.role} />
+      ) : (
+        <FacilityForm mode="create" />
+      )}
     </div>
   )
 }

@@ -25,6 +25,8 @@ export class ApiError extends Error {
      * address need opposite remedies, and the number alone cannot tell them apart.
      */
     readonly code?: string,
+    /** Names the offending input when one refusal code covers several (IDENTITY_LOCKED). */
+    readonly field?: string,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -361,6 +363,7 @@ export async function apiResponse(path: string, init: RequestInit = {}): Promise
       message?: string
       errors?: ApiFieldError[]
       code?: string
+      field?: string
     }
     const errors = Array.isArray(body.errors) ? body.errors : undefined
     throw new ApiError(
@@ -368,6 +371,7 @@ export async function apiResponse(path: string, init: RequestInit = {}): Promise
       response.status,
       errors,
       typeof body.code === 'string' ? body.code : undefined,
+      typeof body.field === 'string' ? body.field : undefined,
     )
   }
 

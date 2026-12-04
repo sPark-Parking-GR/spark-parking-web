@@ -15,7 +15,8 @@ import {
   updateTariffPlanManagers,
 } from './tariff-api'
 import { tariffDraftSchema } from './tariff-schema'
-import { isEntitlementLimitError } from './plan-limit'
+import { isEntitlementLimitError, isTrialExpiredError } from './plan-limit'
+import { ONBOARDING_PATH } from './onboarding-gate'
 import { getActiveSession } from './session'
 import type { SimulateRequest, SimulateQuote, PlanAssignments } from './tariff-api'
 
@@ -43,6 +44,9 @@ function mapApiError(err: unknown): TariffActionResult {
       // A quota refusal only ever happens on create (no default-plan replacement makes
       // sense there), while every other 409 here comes from removing an in-use default —
       // keep the two apart so the plan-limit one gets an upgrade CTA, not the replacement modal.
+      if (isTrialExpiredError(err)) {
+        return { ok: false, errorKey: 'errors.trialExpired', detail: err.message || undefined }
+      }
       if (isEntitlementLimitError(err)) {
         return { ok: false, errorKey: 'errors.limitExceeded', detail: err.message || undefined }
       }
@@ -103,6 +107,9 @@ export async function saveTariffPlanAction(
   revalidatePath(basePath)
   if (planId) {
     revalidatePath(`${basePath}/${planId}`)
+  } else if (formData.get('returnTo') === ONBOARDING_PATH) {
+    revalidatePath(ONBOARDING_PATH)
+    redirect(ONBOARDING_PATH)
   }
   redirect(basePath)
 }

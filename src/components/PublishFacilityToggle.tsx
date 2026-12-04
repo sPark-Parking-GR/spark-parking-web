@@ -10,9 +10,16 @@ interface Props {
   id: string
   initialIsActive: boolean
   initialIsPublished: boolean
+  /** Why going live is not possible yet (operator not verified); switching off stays allowed. */
+  lockedHint?: string
 }
 
-export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished }: Props) {
+export function PublishFacilityToggle({
+  id,
+  initialIsActive,
+  initialIsPublished,
+  lockedHint,
+}: Props) {
   const t = useTranslations('facilities')
   const router = useRouter()
   const [isLive, setIsLive] = useState(initialIsActive && initialIsPublished)
@@ -25,7 +32,12 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
   // commit, so a stale one can't clobber isLive with an outdated value.
   const latestRequestId = useRef(0)
 
-  const label = optimisticLive ? t('publishToggle.live') : t('publishToggle.notLive')
+  const locked = lockedHint !== undefined && !optimisticLive
+  const label = locked
+    ? lockedHint
+    : optimisticLive
+      ? t('publishToggle.live')
+      : t('publishToggle.notLive')
 
   const toggle = () => {
     const next = !optimisticLive
@@ -53,6 +65,7 @@ export function PublishFacilityToggle({ id, initialIsActive, initialIsPublished 
         className="pt-switch"
         checked={optimisticLive}
         aria-label={label}
+        disabled={locked}
         onChange={toggle}
       />
       <span aria-hidden="true">

@@ -1,13 +1,14 @@
 'use client'
 
 import { useActionState, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Building2 } from 'lucide-react'
 import { saveTariffPlanAction } from '@/lib/tariff-actions'
 import { simulateTariffAction } from '@/lib/tariff-actions'
 import { tariffDraftSchema, buildRateGrid } from '@/lib/tariff-schema'
 import { PlanMetaFields } from './PlanMetaFields'
+import { UpgradeLink } from './PlanGate'
 import { WindowsEditor } from './WindowsEditor'
 import { TiersEditor } from './TiersEditor'
 import { RateGrid } from './RateGrid'
@@ -35,6 +36,8 @@ interface Props {
   plan?: TariffDraft
   plans?: TariffPlanListItem[]
   isPlatformAdmin?: boolean
+  /** Where a successful create goes instead of the tariff list (the setup wizard). */
+  returnTo?: string
 }
 
 const INITIAL_STATE: TariffActionResult = { ok: true }
@@ -107,8 +110,16 @@ function defaultSimWindow(): { startsAt: string; endsAt: string } {
   return { startsAt: fmt(start), endsAt: fmt(end) }
 }
 
-export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = false }: Props) {
+export function TariffEditor({
+  mode,
+  planId,
+  plan,
+  plans,
+  isPlatformAdmin = false,
+  returnTo,
+}: Props) {
   const t = useTranslations('tariffs')
+  const router = useRouter()
   const [draft, dispatch] = useReducer(reducer, plan as TariffDraft)
   const [baseline] = useState(() => JSON.stringify(plan))
   const [resetCount, setResetCount] = useState(0)
@@ -120,6 +131,12 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
     [planId, newDefaultPlanId],
   )
   const [state, formAction, pending] = useActionState(boundSave, INITIAL_STATE)
+
+  const trialExpired = !state.ok && state.errorKey === 'errors.trialExpired'
+  useEffect(() => {
+    // The create page swaps the editor for the plan picker once the trial is over.
+    if (trialExpired && mode === 'create') router.refresh()
+  }, [trialExpired, mode, router])
 
   const replacementCandidates = useMemo(
     () =>
@@ -208,12 +225,12 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
       {state && !state.ok && !state.requiresDefaultReplacement ? (
         <div className="pt-cbody">
           <Notice tone="bad" role="alert">
-            {state.errorKey === 'errors.limitExceeded' && !isPlatformAdmin ? (
+            {(state.errorKey === 'errors.limitExceeded' ||
+              state.errorKey === 'errors.trialExpired') &&
+            !isPlatformAdmin ? (
               <span className="pt-cluster">
                 <span>{state.detail ?? t(state.errorKey)}</span>
-                <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
-                  {t('upgradeCta')}
-                </Link>
+                <UpgradeLink label={t('upgradeCta')} />
               </span>
             ) : (
               (state.detail ?? t(state.errorKey))
@@ -239,6 +256,7 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
       className="pt-split pt-split--end"
     >
       <input type="hidden" name="draft" value={draftKey} />
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
       {guard}
 
       <div className="pt-col">

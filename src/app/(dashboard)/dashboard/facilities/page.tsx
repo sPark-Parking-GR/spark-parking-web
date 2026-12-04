@@ -12,7 +12,8 @@ import { Pagination } from '@/components/Pagination'
 import { Notice } from '@/components/portal/Notice'
 import { Toolbar } from '@/components/portal/Toolbar'
 import { listFacilities } from '@/lib/api'
-import { hasHeadroomFor } from '@/lib/plan-headroom'
+import { loadQuotaGate } from '@/lib/plan-headroom'
+import { UpgradeLink } from '@/components/PlanGate'
 import type { FacilityKind } from '@/lib/api'
 import { buildQuery, loadPage, requireSession } from '@/lib/dal'
 
@@ -66,7 +67,8 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
     </Toolbar>
   )
 
-  const canCreateFacility = await hasHeadroomFor('facilities')
+  const facilityGate = await loadQuotaGate('facilities')
+  const canCreateFacility = facilityGate.state === 'open' || facilityGate.state === 'unknown'
 
   const header = (
     <PageHeader
@@ -83,7 +85,11 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
             className="pt-btn pt-btn--pri"
             disabled
             aria-disabled="true"
-            data-tooltip={t('list.facilityLimitReached')}
+            data-tooltip={
+              facilityGate.state === 'trial_expired'
+                ? t('list.trialExpired')
+                : t('list.facilityLimitReached')
+            }
             data-tooltip-pos="bottom"
           >
             <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -95,13 +101,11 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
   )
 
   const limitBanner =
-    params.facilityLimit === '1' ? (
+    params.facilityLimit === '1' || facilityGate.state === 'limit' ? (
       <Notice tone="warn" role="alert">
         <span className="pt-cluster">
           <span>{t('list.facilityLimitReached')}</span>
-          <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
-            {t('actions.upgradePlan')}
-          </Link>
+          <UpgradeLink label={t('actions.upgradePlan')} />
         </span>
       </Notice>
     ) : null
