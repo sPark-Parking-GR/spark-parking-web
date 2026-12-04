@@ -14,6 +14,7 @@ type AuthTitle =
   | 'acceptTerms'
   | 'acceptInvite'
   | 'acceptAdminInvite'
+  | 'setup'
 
 const nav = (key: NavIcon): PageTitleKey => ({ namespace: 'nav', key })
 const doc = (key: AuthTitle): PageTitleKey => ({ namespace: 'documentTitle', key })
@@ -30,6 +31,7 @@ const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
   ['/invite/admin/accept', doc('acceptAdminInvite')],
   ['/invite/accept', doc('acceptInvite')],
   ['/dashboard/accept-terms', doc('acceptTerms')],
+  ['/dashboard/onboarding', doc('setup')],
   ['/dashboard/profile', { namespace: 'shell', key: 'profile' }],
   ['/dashboard/facilities', nav('facilities')],
   ['/dashboard/tariffs', nav('tariffs')],

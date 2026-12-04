@@ -16,6 +16,7 @@ import {
 import { listTariffPlans } from '@/lib/tariff-api'
 import { getFacilityManagersAction } from '@/lib/facility-actions'
 import { requireSession } from '@/lib/dal'
+import { loadOnboarding } from '@/lib/onboarding-api'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -58,6 +59,8 @@ export default async function EditFacilityPage({ params, searchParams }: PagePro
   }
 
   const managers = await managersPromise
+  const onboarding = canManageAccess ? await loadOnboarding() : null
+  const awaitingVerification = onboarding !== null && onboarding.operatorStatus === 'PENDING'
   const activeTab =
     tab === 'manage' ? 'manage' : tab === 'managers' && managers ? 'managers' : 'overview'
 
@@ -77,6 +80,7 @@ export default async function EditFacilityPage({ params, searchParams }: PagePro
               id={id}
               initialIsActive={facility.isActive}
               initialIsPublished={facility.isPublished}
+              lockedHint={awaitingVerification ? t('publishToggle.pendingVerification') : undefined}
             />
             <DeleteFacilityButton id={id} />
           </>

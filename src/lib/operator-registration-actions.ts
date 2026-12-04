@@ -113,5 +113,5 @@ export async function registerOperatorAction(input: {
     { remember: false },
   )
 
-  return { ok: true, redirectTo: '/dashboard' }
+  return { ok: true, redirectTo: '/dashboard/onboarding' }
 }
