@@ -219,6 +219,7 @@ const operatorDraft: OperatorPlanDraft = {
   },
   isPublic: true,
   sortOrder: 0,
+  trialDays: null,
 }
 
 describe('OperatorPlanEditor', () => {

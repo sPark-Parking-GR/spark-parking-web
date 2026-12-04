@@ -534,6 +534,7 @@ const planViews: OperatorPlanView[] = [
     entitlements,
     isPublic: true,
     sortOrder: 0,
+    trialDays: null,
     lifecycleStatus: 'ACTIVE',
     subscribers: 0,
   },

@@ -20,6 +20,7 @@ export interface OperatorPlanView {
   entitlements: Entitlements
   isPublic: boolean
   sortOrder: number
+  trialDays: number | null
   lifecycleStatus: SubscriptionLifecycleStatus
   subscribers: number
 }
@@ -53,6 +54,7 @@ export interface OperatorPlanDraft {
   entitlements: Entitlements
   isPublic: boolean
   sortOrder: number
+  trialDays: number | null
 }
 
 export type CreateOperatorPlanInput = Omit<OperatorPlanDraft, 'description'> & {
