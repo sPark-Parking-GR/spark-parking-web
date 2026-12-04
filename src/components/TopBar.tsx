@@ -5,6 +5,7 @@ import { TopBarTitle } from '@/components/TopBarTitle'
 import { SignOutButton } from '@/components/SignOutButton'
 import { LanguageSwitch } from '@/components/LanguageSwitch'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { AlertsBell } from '@/components/insights/AlertsBell'
 import { CommandPalette } from '@/components/portal/CommandPalette'
 import type { NavItem } from '@/lib/nav'
 import type { ShellAccount } from '@/lib/shell-account'
@@ -29,6 +30,7 @@ export async function TopBar({ account, items, isPlatform }: TopBarProps) {
       </div>
       <div className="ds-spacer" />
       <CommandPalette items={items} />
+      {items.some((item) => item.href === '/dashboard/insights') ? <AlertsBell /> : null}
       <LanguageSwitch />
       <ThemeToggle />
       <span className="ds-vsep" aria-hidden="true" />
