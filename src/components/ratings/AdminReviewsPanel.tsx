@@ -44,7 +44,12 @@ export async function AdminReviewsPanel({ facilityId, basePath, cursor }: Props)
           <ReviewList
             reviews={page.items}
             renderActions={(review) => (
-              <ReviewModerationControl reviewId={review.id} initialStatus={review.status} />
+              <ReviewModerationControl
+                reviewId={review.id}
+                initialStatus={review.status}
+                initialReason={review.moderationReason}
+                authorSuspended={review.authorSuspended}
+              />
             )}
           />
         )}

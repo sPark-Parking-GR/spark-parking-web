@@ -85,15 +85,20 @@ describe('platform review moderation', () => {
   })
 
   it('PATCHes the status', async () => {
-    await setReviewStatus('r1', 'HIDDEN')
+    await setReviewStatus('r1', { status: 'HIDDEN', reason: 'Spam' })
     expect(apiFetch).toHaveBeenCalledWith('/admin/reviews/r1', {
       method: 'PATCH',
-      body: JSON.stringify({ status: 'HIDDEN' }),
+      body: JSON.stringify({ status: 'HIDDEN', reason: 'Spam' }),
     })
   })
 
   it('refuses a status the API does not know', () => {
-    expect(() => setReviewStatus('r1', 'DELETED' as 'HIDDEN')).toThrow()
+    expect(() => setReviewStatus('r1', { status: 'DELETED' as 'PUBLISHED' })).toThrow()
+    expect(apiFetch).not.toHaveBeenCalled()
+  })
+
+  it('refuses to hide without a reason', () => {
+    expect(() => setReviewStatus('r1', { status: 'HIDDEN' })).toThrow()
     expect(apiFetch).not.toHaveBeenCalled()
   })
 })

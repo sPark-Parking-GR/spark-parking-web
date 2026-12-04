@@ -1,11 +1,28 @@
 import { z } from 'zod'
-import { REVIEW_BODY_MAX_LENGTH, REVIEW_STATUSES } from '@spark/types'
+import {
+  REVIEW_BODY_MAX_LENGTH,
+  REVIEW_MODERATION_REASON_MAX_LENGTH,
+  REVIEW_STATUSES,
+} from '@spark/types'
+import type { AdminReviewStatusRequest } from '@spark/types'
 
 export const ratingsIdSchema = z.string().trim().min(1).max(64)
 
 export const ownerReplyBodySchema = z.string().trim().min(1).max(REVIEW_BODY_MAX_LENGTH)
 
-export const reviewStatusSchema = z.enum(REVIEW_STATUSES)
+export const REVIEW_MODERATION_REASON_MIN_LENGTH = 3
+
+export const moderationReasonSchema = z
+  .string()
+  .trim()
+  .min(REVIEW_MODERATION_REASON_MIN_LENGTH)
+  .max(REVIEW_MODERATION_REASON_MAX_LENGTH)
+
+/** Hiding needs the reason the author will read; restoring carries none. */
+export const reviewStatusChangeSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('HIDDEN'), reason: moderationReasonSchema }),
+  z.object({ status: z.literal('PUBLISHED') }),
+]) satisfies z.ZodType<AdminReviewStatusRequest, z.ZodTypeDef, unknown>
 
 const starSchema = z.coerce.number().int().min(1).max(5)
 

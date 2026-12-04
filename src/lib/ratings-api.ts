@@ -1,10 +1,10 @@
 import type {
   AdminReview,
   AdminReviewPage,
+  AdminReviewStatusRequest,
   OperatorRatingsOverview,
   OperatorReviewPage,
   PublicReview,
-  ReviewStatus,
 } from '@spark/types'
 import { apiFetch } from './api'
 import {
@@ -12,7 +12,7 @@ import {
   ownerReplyBodySchema,
   adminReviewQuerySchema,
   ratingsIdSchema,
-  reviewStatusSchema,
+  reviewStatusChangeSchema,
 } from './ratings-schema'
 import type { AdminReviewQuery, OperatorReviewQuery } from './ratings-schema'
 
@@ -62,9 +62,12 @@ export function listAdminReviews(query: AdminReviewQuery): Promise<AdminReviewPa
   return apiFetch<AdminReviewPage>(`/admin/reviews?${params}`)
 }
 
-export function setReviewStatus(reviewId: string, status: ReviewStatus): Promise<AdminReview> {
+export function setReviewStatus(
+  reviewId: string,
+  change: AdminReviewStatusRequest,
+): Promise<AdminReview> {
   return apiFetch<AdminReview>(`/admin/reviews/${ratingsIdSchema.parse(reviewId)}`, {
     method: 'PATCH',
-    body: JSON.stringify({ status: reviewStatusSchema.parse(status) }),
+    body: JSON.stringify(reviewStatusChangeSchema.parse(change)),
   })
 }
