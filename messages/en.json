@@ -1303,7 +1303,7 @@
       "info": {
         "maxFacilities": "How many facilities the operator may have at once. Creating one past the limit is refused until they upgrade or remove one.",
         "maxTariffPlans": "How many tariff plans the operator may keep at once, counted across all their facilities.",
-        "maxStaffSeats": "How many team members the operator may have, counting pending invites.",
+        "maxStaffSeats": "How many team members besides the account owner the operator may have, counting pending invites.",
         "commissionBps": "The platform's take on each booking, as a percentage of the stay total. Stored as basis points; enter it as a percentage, e.g. 2.50.",
         "features": "Capabilities the plan unlocks. Each one gates a real surface — an unticked feature is refused, not merely hidden.",
         "trialDays": "How long a new operator on this plan can use it for free. Required for the trial plan; leave empty on any other plan."
@@ -2297,7 +2297,7 @@
       "sending": "Sending…",
       "sent": "Invite sent.",
       "sentNotDelivered": "The invite was created, but the email failed to send. The recipient cannot use this invite until you send a new one.",
-      "seatLimitMessage": "You've used all the staff seats on your plan. Upgrade your plan to invite more team members, or remove someone first."
+      "seatLimitMessage": "You've used all the team member seats on your plan (people besides you). Upgrade your plan to invite more team members, or remove someone first."
     },
     "roleOptions": {
       "ADMIN": "Admin",
@@ -2414,7 +2414,7 @@
       "forbidden": "You do not have permission to do this.",
       "notFound": "This member no longer exists.",
       "conflict": "This action can no longer be applied — try refreshing the page.",
-      "seatLimitReached": "You've used all the staff seats on your plan.",
+      "seatLimitReached": "You've used all the team member seats on your plan (people besides you).",
       "featureRequired": "Your plan does not include custom access for staff members.",
       "invalidData": "Enter a valid email address.",
       "genericError": "Something went wrong. Try again.",
@@ -2444,6 +2444,8 @@
       "commission": "Commission",
       "commissionValue": "{percent}%",
       "trialEnds": "Your trial ends on {date}.",
+      "trialEnded": "Your trial ended on {date}.",
+      "choosePlan": "Choose a plan below to keep adding and changing things.",
       "cancelling": "Your plan ends on {date} and will not renew.",
       "exempt": "Your account is exempt from plan limits — nothing below is capped.",
       "statusOptions": {
@@ -2459,7 +2461,7 @@
       "value": "{current} / {limit}",
       "maxFacilities": "Facilities",
       "maxTariffPlans": "Tariff plans",
-      "maxStaffSeats": "Staff seats",
+      "maxStaffSeats": "Team members besides you",
       "unlimitedShort": "∞",
       "nearLimit": "You are close to your plan limit for: {resources}. Nothing is blocked yet.",
       "atLimit": "You have reached your plan limit for: {resources}. Further additions will be refused.",
@@ -3244,6 +3246,7 @@
       "edit": "Edit car park"
     },
     "tariff": {
+      "defaultName": "Standard",
       "doneTitle": "Your pricing is set up",
       "doneSub": "Riders are charged with this plan.",
       "name": "Plan",
