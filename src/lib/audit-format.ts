@@ -115,6 +115,11 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
 
   'facility_report.status_changed': { key: 'facilityReportStatusChanged', tone: 'warning' },
 
+  'review.hidden': { key: 'reviewHidden', tone: 'danger' },
+  'review.restored': { key: 'reviewRestored', tone: 'success' },
+  'review.replied': { key: 'reviewReplied', tone: 'success' },
+  'review.reply_deleted': { key: 'reviewReplyDeleted', tone: 'danger' },
+
   'tariff_plan.created': { key: 'tariffPlanCreated', tone: 'success' },
   'tariff_plan.updated': { key: 'tariffPlanUpdated', tone: 'warning' },
   'tariff_plan.archived': { key: 'tariffPlanArchived', tone: 'danger' },

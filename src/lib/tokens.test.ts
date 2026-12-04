@@ -74,6 +74,7 @@ describe('token stylesheet', () => {
       'h',
       'from',
       'to',
+      'fill',
       'ar',
       'min',
       'gap',
