@@ -140,3 +140,9 @@ export interface AdminReview extends PublicReview {
   facilityId: string
   status: ReviewStatus
 }
+
+/** GET /admin/reviews?facilityId&status=PUBLISHED|HIDDEN|ALL&cursor&limit */
+export interface AdminReviewPage {
+  items: AdminReview[]
+  nextCursor: string | null
+}
