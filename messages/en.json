@@ -3631,10 +3631,10 @@
         "RATING_DROP": "The rating of {facility} dropped from {from} to {to}.",
         "VIEWS_DROP": "Page views for {facility} are down {percent}% on last week.",
         "VIEWS_UP": "Page views for {facility} are up {percent}% on last week.",
-        "MILESTONE": "{facility} reached {total, number} {metric, select, impressions {searches} detailViews {page views} routeRequests {directions requests} saves {saves} bookings {bookings} reviews {reviews} other {views}}.",
+        "MILESTONE": "{metric, select, reviews {{total, plural, one {{facility} received its first review} other {{facility} reached # reviews}}} other {{facility} reached {total, number} {metric, select, impressions {searches} detailViews {page views} routeRequests {directions requests} saves {saves} bookings {bookings} other {views}}}}.",
         "TRIAL_ENDING": "Your free trial ends {days, plural, =0 {today} one {in # day} other {in # days}}.",
         "TRIAL_EXPIRED": "Your free trial has ended. Choose a plan to keep your car parks bookable.",
-        "QUOTA_REACHED": "You have reached the limit of your plan for {resource, select, facilities {car parks} staff {team members} tariffs {tariffs} other {this resource}}: {limit}.",
+        "QUOTA_REACHED": "You have reached the limit of your plan for {resource, select, facilities {car parks} tariffPlans {tariff plans} staffSeats {team members} other {this resource}}: {limit}.",
         "PENDING_VERIFICATION": "{facility} is waiting for sPark to verify your business. It is not visible to riders yet.",
         "FACILITY_UNPUBLISHED": "{facility} is not published, so riders cannot see it.",
         "NO_TARIFF": "{facility} has no tariff, so riders cannot book it."

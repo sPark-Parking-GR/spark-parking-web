@@ -94,6 +94,41 @@ describe('alert messages', () => {
     expect(screen.getByText('1 hour ago')).toBeInTheDocument()
   })
 
+  it.each([
+    ['en', { count: 1, metric: 'reviews' }, 'Agora received its first review'],
+    ['en', { count: 10, metric: 'reviews' }, 'Agora reached 10 reviews'],
+    ['en', { count: 1000, metric: 'impressions' }, 'Agora reached 1,000 searches'],
+    ['el', { count: 1, metric: 'reviews' }, 'Το Agora έλαβε την πρώτη του αξιολόγηση'],
+    ['el', { count: 10, metric: 'reviews' }, 'Το Agora έφτασε τις 10 αξιολογήσεις'],
+  ])('words the %s milestone %j', (locale, payload, expected) => {
+    renderWith(
+      <AlertsCard
+        alerts={[alert('MILESTONE', { payload: { facilityName: 'Agora', ...payload } })]}
+        unreadCount={1}
+        now={NOW}
+      />,
+      { locale },
+    )
+    expect(screen.getByText(expected + '.')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['facilities', 'car parks'],
+    ['tariffPlans', 'tariff plans'],
+    ['staffSeats', 'team members'],
+  ])('labels the %s quota', (resource, label) => {
+    renderWith(
+      <AlertsCard
+        alerts={[alert('QUOTA_REACHED', { payload: { resource, limit: 2 } })]}
+        unreadCount={1}
+        now={NOW}
+      />,
+    )
+    expect(
+      screen.getByText(`You have reached the limit of your plan for ${label}: 2.`),
+    ).toBeInTheDocument()
+  })
+
   it.each(OPERATOR_ALERT_KINDS)(
     'renders %s in Greek without a raw key or a missing value',
     (kind) => {

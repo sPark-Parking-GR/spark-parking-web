@@ -3631,10 +3631,10 @@
         "RATING_DROP": "Η βαθμολογία του {facility} έπεσε από {from} σε {to}.",
         "VIEWS_DROP": "Οι προβολές σελίδας του {facility} μειώθηκαν κατά {percent}% σε σχέση με την περασμένη εβδομάδα.",
         "VIEWS_UP": "Οι προβολές σελίδας του {facility} αυξήθηκαν κατά {percent}% σε σχέση με την περασμένη εβδομάδα.",
-        "MILESTONE": "Το {facility} έφτασε τις {total, number} {metric, select, impressions {αναζητήσεις} detailViews {προβολές σελίδας} routeRequests {αιτήματα οδηγιών} saves {αποθηκεύσεις} bookings {κρατήσεις} reviews {αξιολογήσεις} other {προβολές}}.",
+        "MILESTONE": "{metric, select, reviews {{total, plural, one {Το {facility} έλαβε την πρώτη του αξιολόγηση} other {Το {facility} έφτασε τις # αξιολογήσεις}}} other {Το {facility} έφτασε τις {total, number} {metric, select, impressions {αναζητήσεις} detailViews {προβολές σελίδας} routeRequests {αιτήματα οδηγιών} saves {αποθηκεύσεις} bookings {κρατήσεις} other {προβολές}}}}.",
         "TRIAL_ENDING": "Η δοκιμαστική σας περίοδος λήγει {days, plural, =0 {σήμερα} one {σε # ημέρα} other {σε # ημέρες}}.",
         "TRIAL_EXPIRED": "Η δοκιμαστική σας περίοδος έληξε. Επιλέξτε πλάνο για να παραμείνουν τα πάρκινγκ σας διαθέσιμα για κράτηση.",
-        "QUOTA_REACHED": "Φτάσατε το όριο του πλάνου σας για {resource, select, facilities {πάρκινγκ} staff {μέλη ομάδας} tariffs {τιμολόγια} other {αυτόν τον πόρο}}: {limit}.",
+        "QUOTA_REACHED": "Φτάσατε το όριο του πλάνου σας για {resource, select, facilities {πάρκινγκ} tariffPlans {πλάνα τιμολόγησης} staffSeats {μέλη ομάδας} other {αυτόν τον πόρο}}: {limit}.",
         "PENDING_VERIFICATION": "Το {facility} περιμένει την επαλήθευση της επιχείρησής σας από το sPark. Δεν είναι ακόμη ορατό στους οδηγούς.",
         "FACILITY_UNPUBLISHED": "Το {facility} δεν είναι δημοσιευμένο, γι’ αυτό οι οδηγοί δεν μπορούν να το δουν.",
         "NO_TARIFF": "Το {facility} δεν έχει τιμολόγιο, γι’ αυτό οι οδηγοί δεν μπορούν να κάνουν κράτηση."
