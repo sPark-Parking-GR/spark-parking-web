@@ -277,6 +277,7 @@ const ACTION_META: Record<AuditAction | LegacyAuditAction, { key: string; tone: 
 
   'audit.exported': { key: 'auditExported', tone: 'warning' },
   'audit.payload_viewed': { key: 'auditPayloadViewed', tone: 'primary' },
+  'audit.operator_exported': { key: 'auditOperatorExported', tone: 'warning' },
 }
 
 function humanize(action: string): string {

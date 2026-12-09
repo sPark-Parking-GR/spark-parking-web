@@ -9,6 +9,7 @@ import { isPlatformRole } from '@spark/types'
 import { getSession, hasLapsedAdminWindow, isAuthenticated, isDashboardRole } from '@/lib/session'
 import { requireLegalAcceptance } from '@/lib/legal-gate'
 import { navForOperator, navForPlatformAdmin } from '@/lib/nav'
+import { loadAccessOrNull, visibleAcrossOperators } from '@/lib/operator-analytics-access'
 import { canAccessBilling } from '@/lib/system-flags-api'
 import { loadOnboarding } from '@/lib/onboarding-api'
 import { PATHNAME_HEADER, onboardingRedirect } from '@/lib/onboarding-gate'
@@ -36,9 +37,13 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const platform = isPlatformRole(role)
   const billingEnabled = await canAccessBilling(role)
 
-  const [onboarding, planUsage] = platform
-    ? [null, null]
-    : await Promise.all([role === 'operator_admin' ? loadOnboarding() : null, loadPlanUsage()])
+  const [onboarding, planUsage, access] = platform
+    ? [null, null, null]
+    : await Promise.all([
+        role === 'operator_admin' ? loadOnboarding() : null,
+        loadPlanUsage(),
+        loadAccessOrNull(),
+      ])
 
   const target = onboardingRedirect({
     role,
@@ -48,7 +53,11 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   })
   if (target) redirect(target)
 
-  const items = platform ? navForPlatformAdmin(role) : navForOperator(role, billingEnabled)
+  // The sidebar is shared by every page and cannot see ?operatorId=, so it offers what any of the
+  // caller's operators serves; each page then checks the operator it is actually showing.
+  const items = platform
+    ? navForPlatformAdmin(role)
+    : navForOperator(role, billingEnabled, access ? visibleAcrossOperators(access) : undefined)
 
   return (
     <DashboardShell items={items} user={session.user} extras={<PageTransitionReveal />}>

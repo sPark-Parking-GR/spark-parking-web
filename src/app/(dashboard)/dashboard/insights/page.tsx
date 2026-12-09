@@ -2,9 +2,10 @@ import { redirect } from 'next/navigation'
 import { Building2 } from 'lucide-react'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { INSIGHTS_LOCKED_MAX_DAYS } from '@spark/types'
-import type { InsightsOverview, InsightsRangeDays } from '@spark/types'
+import type { InsightsOverview, InsightsPortfolio, InsightsRangeDays } from '@spark/types'
 import { InsightsView } from '@/components/insights/InsightsView'
 import { LiveRefresher } from '@/components/insights/LiveRefresher'
+import { PortfolioLocked, PortfolioView } from '@/components/insights/PortfolioView'
 import { RangeSelector } from '@/components/insights/RangeSelector'
 import { PageHeader } from '@/components/PageHeader'
 import { FacilitySelect } from '@/components/portal/FacilitySelect'
@@ -13,12 +14,17 @@ import { listFacilities } from '@/lib/api'
 import { settle } from '@/lib/dashboard-overview-data'
 import { requireSession } from '@/lib/dal'
 import { getInsightsOverview, listOperatorAlerts } from '@/lib/insights-api'
+import { canSee, loadOperatorAccess } from '@/lib/operator-analytics-access'
+import { getInsightsPortfolio } from '@/lib/operator-analytics-api'
 import { parseInsightsDays } from '@/lib/insights-schema'
 import { isFeatureRequiredError } from '@/lib/plan-limit'
 
 interface PageProps {
-  searchParams: Promise<{ facilityId?: string; days?: string }>
+  searchParams: Promise<{ facilityId?: string; days?: string; operatorId?: string }>
 }
+
+// The facility selector's choice for every car park added together.
+const ALL_FACILITIES = 'all'
 
 // Insights exist only for bookable car parks: the other kinds are catalogue entries nobody books.
 const FACILITY_LIMIT = 100
@@ -36,6 +42,19 @@ async function loadOverview(
   }
 }
 
+async function loadPortfolio(
+  days: InsightsRangeDays,
+  operatorId: string,
+): Promise<InsightsPortfolio | null> {
+  try {
+    return await getInsightsPortfolio({ days, operatorId })
+  } catch (err) {
+    // Without insights.advanced the portfolio is refused outright; the page pitches it instead.
+    if (isFeatureRequiredError(err)) return null
+    throw err
+  }
+}
+
 export default async function InsightsPage({ searchParams }: PageProps) {
   const session = await requireSession()
   if (session.user.role !== 'operator_admin' && session.user.role !== 'operator_staff') {
@@ -43,10 +62,54 @@ export default async function InsightsPage({ searchParams }: PageProps) {
   }
 
   const params = await searchParams
-  const [t, locale] = await Promise.all([getTranslations('businessInsights'), getLocale()])
-  const { items } = await listFacilities({ take: FACILITY_LIMIT, kind: 'BUSINESS' })
-  const facilities = items.filter((f) => f.kind === 'BUSINESS')
+  const access = await loadOperatorAccess(params.operatorId)
+  const showFacility = canSee(access, 'facilityInsights')
+  const showPortfolio = canSee(access, 'portfolio')
+  if (!access || (!showFacility && !showPortfolio)) redirect('/dashboard')
+
+  const [t, tPortfolio, locale] = await Promise.all([
+    getTranslations('businessInsights'),
+    getTranslations('operatorAnalytics.portfolio'),
+    getLocale(),
+  ])
+  const facilities = showFacility
+    ? (await listFacilities({ take: FACILITY_LIMIT, kind: 'BUSINESS' })).items.filter(
+        (f) => f.kind === 'BUSINESS',
+      )
+    : []
+  const allFacilities = showPortfolio && (!showFacility || params.facilityId === ALL_FACILITIES)
   const selected = facilities.find((f) => f.id === params.facilityId) ?? facilities[0]
+
+  if (allFacilities) {
+    const days = parseInsightsDays(params.days)
+    const portfolio = await loadPortfolio(days, access.operatorId)
+    return (
+      <div className="pt-page">
+        <PageHeader
+          title={t('title')}
+          description={t('description')}
+          actions={
+            <>
+              <RangeSelector
+                active={portfolio ? days : INSIGHTS_LOCKED_MAX_DAYS}
+                locked={portfolio === null}
+              />
+              {portfolio ? <LiveRefresher generatedAt={portfolio.generatedAt} /> : null}
+            </>
+          }
+        />
+        {showFacility ? (
+          <FacilitySelect
+            facilities={facilities}
+            selectedId={ALL_FACILITIES}
+            label={t('facility')}
+            allOption={{ id: ALL_FACILITIES, label: tPortfolio('allFacilities') }}
+          />
+        ) : null}
+        {portfolio ? <PortfolioView portfolio={portfolio} /> : <PortfolioLocked />}
+      </div>
+    )
+  }
 
   if (!selected) {
     return (
@@ -82,8 +145,15 @@ export default async function InsightsPage({ searchParams }: PageProps) {
           </>
         }
       />
-      {facilities.length > 1 ? (
-        <FacilitySelect facilities={facilities} selectedId={selected.id} label={t('facility')} />
+      {facilities.length > 1 || showPortfolio ? (
+        <FacilitySelect
+          facilities={facilities}
+          selectedId={selected.id}
+          label={t('facility')}
+          allOption={
+            showPortfolio ? { id: ALL_FACILITIES, label: tPortfolio('allFacilities') } : undefined
+          }
+        />
       ) : null}
       <InsightsView key={selected.id} overview={overview} alerts={alerts} locale={locale} />
     </div>

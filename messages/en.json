@@ -48,7 +48,9 @@
       "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
       "facilityReports": "Rider-reported problems with facilities, to review or dismiss",
       "ratings": "What riders say about your car parks",
-      "insights": "How riders find and choose your car parks"
+      "insights": "How riders find and choose your car parks",
+      "teamActivity": "How your team's work breaks down, and a log of every change",
+      "myActivity": "Your own actions and activity log"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
@@ -56,7 +58,9 @@
     "ingestion": "Ingestion",
     "facilityReports": "Facility reports",
     "ratings": "Ratings",
-    "insights": "Insights"
+    "insights": "Insights",
+    "teamActivity": "Team activity",
+    "myActivity": "My activity"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -1962,6 +1966,7 @@
         "systemFlagUpdated": "changed a system switch",
         "auditExported": "exported the audit log",
         "auditPayloadViewed": "viewed an audit entry's details",
+        "auditOperatorExported": "exported the team activity log",
         "authMfaChallengeIssued": "was asked for a two-factor code",
         "authMfaRecoveryUsed": "used a two-factor recovery code",
         "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
@@ -4032,6 +4037,131 @@
     "revenue": {
       "billingOffTitle": "Bookings are disabled in production",
       "billingOffMessage": "Billing is switched off, so riders cannot book yet. Any figures below come from existing data."
+    }
+  },
+  "operatorAnalytics": {
+    "title": "Team activity",
+    "description": "What your team did on your car parks, and a log of every change.",
+    "myTitle": "My activity",
+    "myDescription": "What you did on your car parks, and a log of your own actions.",
+    "tabs": {
+      "label": "Team activity sections",
+      "performance": "Performance",
+      "log": "Activity log"
+    },
+    "kpi": {
+      "region": "Totals for the period",
+      "checkIns": {
+        "label": "Check-ins",
+        "hint": "Vehicles checked in at the barrier or by scan."
+      },
+      "checkOuts": {
+        "label": "Check-outs",
+        "hint": "Vehicles checked out."
+      },
+      "cancellations": {
+        "label": "Cancellations",
+        "hint": "Bookings cancelled on a rider's behalf."
+      },
+      "refunds": {
+        "label": "Refunds",
+        "hint": "Refunds issued."
+      },
+      "reviewReplies": {
+        "label": "Review replies",
+        "hint": "Replies written to rider reviews."
+      },
+      "facilityEdits": {
+        "label": "Car park edits",
+        "hint": "Changes to car park details and settings."
+      },
+      "tariffEdits": {
+        "label": "Tariff edits",
+        "hint": "Changes to tariffs and their assignments."
+      }
+    },
+    "groups": {
+      "desk": "Desk work",
+      "exceptions": "Cancellations and refunds",
+      "management": "Replies and edits"
+    },
+    "series": {
+      "title": "Actions per day",
+      "subtitle": "Counted by day over the selected period."
+    },
+    "members": {
+      "title": "Team members",
+      "subtitle": "Actions each member took in the period.",
+      "cols": {
+        "member": "Member",
+        "role": "Role",
+        "total": "Total",
+        "lastActive": "Last active"
+      },
+      "roles": {
+        "ADMIN": "Admin",
+        "STAFF": "Staff"
+      },
+      "unnamed": "Unnamed member",
+      "never": "No activity yet",
+      "emptyTitle": "No team members yet",
+      "emptyMessage": "Members appear here once they join your team."
+    },
+    "mine": {
+      "total": "Your actions",
+      "lastActive": "Last active {when}",
+      "neverActive": "No activity yet"
+    },
+    "log": {
+      "filters": {
+        "region": "Filter the activity log",
+        "member": "Filter by member",
+        "anyMember": "Any member",
+        "action": "Filter by action",
+        "anyAction": "Any action",
+        "facility": "Filter by car park",
+        "anyFacility": "Any car park",
+        "from": "From date",
+        "to": "To date"
+      },
+      "export": "Export CSV",
+      "exportHint": "Download the log with the filters applied.",
+      "loadMore": "Load more",
+      "loadingMore": "Loading…",
+      "loadError": "Couldn't load more entries. Try again.",
+      "forbidden": "Your plan doesn't include this section.",
+      "emptyTitle": "No activity yet",
+      "emptyMessage": "Actions appear here as they happen.",
+      "emptyFiltered": "No entries match these filters.",
+      "feedLabel": "Activity log entries"
+    },
+    "portfolio": {
+      "allFacilities": "All facilities",
+      "tilesRegion": "Totals across all your car parks",
+      "series": {
+        "title": "Daily engagement",
+        "subtitle": "All your car parks added together."
+      },
+      "ranking": {
+        "title": "Car parks ranked",
+        "subtitle": "Ordered by how often each was seen in search.",
+        "cols": {
+          "rank": "#",
+          "facility": "Car park",
+          "rating": "Rating"
+        },
+        "noRating": "No ratings",
+        "ratingCount": "{count, plural, one {# review} other {# reviews}}",
+        "emptyTitle": "No car parks yet",
+        "emptyMessage": "Car parks appear here once you add one."
+      },
+      "locked": {
+        "title": "Portfolio insights",
+        "pitch": "See every car park side by side, with totals, trends against the period before and a ranking. Available on plans with advanced insights."
+      }
+    },
+    "errors": {
+      "loadFailed": "Couldn't load these figures right now. Try again shortly."
     }
   }
 }

@@ -38,6 +38,8 @@ const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
   ['/dashboard/bookings', nav('bookings')],
   ['/dashboard/scan', nav('scan')],
   ['/dashboard/team', nav('team')],
+  ['/dashboard/team/activity', nav('teamActivity')],
+  ['/dashboard/me/activity', nav('myActivity')],
   ['/dashboard/billing', nav('billing')],
   ['/dashboard/ratings', nav('ratings')],
   ['/dashboard/insights', nav('insights')],

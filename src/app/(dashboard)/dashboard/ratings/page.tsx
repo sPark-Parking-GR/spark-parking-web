@@ -7,6 +7,7 @@ import { StateBlock } from '@/components/portal/StateBlock'
 import { RatingsPanel } from '@/components/ratings/RatingsPanel'
 import { listFacilities } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
+import { canSee, loadOperatorAccess } from '@/lib/operator-analytics-access'
 import { parseReviewFilters } from '@/lib/ratings-schema'
 
 interface PageProps {
@@ -15,6 +16,7 @@ interface PageProps {
     rating?: string
     comment?: string
     cursor?: string
+    operatorId?: string
   }>
 }
 
@@ -28,6 +30,7 @@ export default async function RatingsPage({ searchParams }: PageProps) {
   }
 
   const params = await searchParams
+  if (!canSee(await loadOperatorAccess(params.operatorId), 'ratings')) redirect('/dashboard')
   const t = await getTranslations('ratings')
   const { items } = await listFacilities({ take: FACILITY_LIMIT, kind: 'BUSINESS' })
   const facilities = items.filter((f) => f.kind === 'BUSINESS')

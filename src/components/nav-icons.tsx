@@ -22,6 +22,8 @@ import {
   DatabaseZap,
   Star,
   TrendingUp,
+  Activity,
+  ListChecks,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { NavIcon } from '@/lib/nav'
@@ -50,4 +52,6 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   facilityReports: Flag,
   ratings: Star,
   insights: TrendingUp,
+  teamActivity: Activity,
+  myActivity: ListChecks,
 }

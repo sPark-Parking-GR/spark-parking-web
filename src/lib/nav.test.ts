@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { hasPlatformPermission } from '@spark/types'
-import { groupNavItems, navForAdmin, navForOperator, navForPlatformAdmin, tabItemsFor } from './nav'
+import type { AnalyticsSection } from '@spark/types'
+import {
+  groupNavItems,
+  isNavActive,
+  navForAdmin,
+  navForOperator,
+  navForPlatformAdmin,
+  tabItemsFor,
+} from './nav'
 
 const MOBILE_HREF = '/admin/mobile-users'
 
@@ -157,5 +165,68 @@ describe('phone tab bar items', () => {
     expect(tabItemsFor(navForOperator('operator_admin', false)).map((i) => i.icon)).toEqual([
       'overview',
     ])
+  })
+})
+
+describe('analytics sections in the operator sidebar', () => {
+  const hrefs = (role: 'operator_admin' | 'operator_staff', visible?: AnalyticsSection[]) =>
+    navForOperator(role, true, visible).map((item) => item.href)
+
+  it('keeps insights and ratings when the sections are unknown, and offers no activity pages', () => {
+    const owner = hrefs('operator_admin')
+    expect(owner).toContain('/dashboard/insights')
+    expect(owner).toContain('/dashboard/ratings')
+    expect(owner).not.toContain('/dashboard/team/activity')
+    expect(hrefs('operator_staff')).not.toContain('/dashboard/me/activity')
+  })
+
+  it('hides insights unless facility insights or the portfolio is served', () => {
+    expect(hrefs('operator_admin', ['ratings'])).not.toContain('/dashboard/insights')
+    expect(hrefs('operator_admin', ['portfolio'])).toContain('/dashboard/insights')
+    expect(hrefs('operator_staff', ['facilityInsights'])).toContain('/dashboard/insights')
+  })
+
+  it('hides ratings unless the ratings section is served', () => {
+    expect(hrefs('operator_admin', ['facilityInsights'])).not.toContain('/dashboard/ratings')
+    expect(hrefs('operator_staff', ['ratings'])).toContain('/dashboard/ratings')
+  })
+
+  it('offers team activity to owners whose plan serves team performance or the audit feed', () => {
+    expect(hrefs('operator_admin', ['teamPerformance'])).toContain('/dashboard/team/activity')
+    expect(hrefs('operator_admin', ['teamAudit'])).toContain('/dashboard/team/activity')
+    expect(hrefs('operator_admin', ['revenue'])).not.toContain('/dashboard/team/activity')
+    expect(hrefs('operator_staff', ['teamPerformance', 'teamAudit'])).not.toContain(
+      '/dashboard/team/activity',
+    )
+  })
+
+  it('offers my activity to staff whose plan serves it', () => {
+    expect(hrefs('operator_staff', ['myActivity'])).toContain('/dashboard/me/activity')
+    expect(hrefs('operator_staff', ['ratings'])).not.toContain('/dashboard/me/activity')
+    expect(hrefs('operator_admin', ['myActivity'])).not.toContain('/dashboard/me/activity')
+  })
+
+  it('leaves the other items alone', () => {
+    expect(hrefs('operator_admin', [])).toEqual([
+      '/dashboard',
+      '/dashboard/facilities',
+      '/dashboard/tariffs',
+      '/dashboard/bookings',
+      '/dashboard/scan',
+      '/dashboard/team',
+      '/dashboard/billing',
+    ])
+  })
+
+  it('does not light the team entry beside its activity child', () => {
+    expect(isNavActive('/dashboard/team/activity', '/dashboard/team')).toBe(false)
+    expect(isNavActive('/dashboard/team/activity', '/dashboard/team/activity')).toBe(true)
+    expect(isNavActive('/dashboard/team', '/dashboard/team')).toBe(true)
+  })
+
+  it('does not filter the platform tier', () => {
+    expect(navForPlatformAdmin('platform_admin').map((item) => item.href)).toContain(
+      '/admin/analytics',
+    )
   })
 })

@@ -1,5 +1,5 @@
 import { hasPlatformPermission } from '@spark/types'
-import type { PlatformPermission, UserRole } from '@spark/types'
+import type { AnalyticsSection, PlatformPermission, UserRole } from '@spark/types'
 
 export type NavIcon =
   | 'overview'
@@ -16,6 +16,8 @@ export type NavIcon =
   | 'analytics'
   | 'ratings'
   | 'insights'
+  | 'teamActivity'
+  | 'myActivity'
   | 'audit'
   | 'trash'
   | 'approvals'
@@ -72,6 +74,8 @@ const ITEM_ORDER: NavIcon[] = [
   'mobileUsers',
   'admins',
   'team',
+  'teamActivity',
+  'myActivity',
   'audit',
   'trash',
   'settings',
@@ -97,15 +101,26 @@ export function tabItemsFor(items: NavItem[]): NavItem[] {
   })
 }
 
+// Entries that are themselves a sidebar item nested under another one's path: the parent must
+// not light up beside its child.
+const NESTED_NAV_HREFS: Record<string, string[]> = {
+  '/dashboard/team': ['/dashboard/team/activity'],
+}
+
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === '/dashboard') {
     return pathname === '/dashboard'
   }
+  if (NESTED_NAV_HREFS[href]?.some((child) => isNavActive(pathname, child))) return false
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
 interface OperatorNavItem extends NavItem {
   roles: UserRole[]
+  /** Offered while the plan serves at least one of these. Unset: the plan does not decide. */
+  sections?: AnalyticsSection[]
+  /** Offered only once the sections are known; an unknown set must not reveal it. */
+  sectionsRequired?: boolean
 }
 
 // platform_admin has its own /admin/* equivalent for facilities, tariffs and bookings
@@ -144,14 +159,32 @@ const OPERATOR_NAV_ITEMS: OperatorNavItem[] = [
     icon: 'insights',
     group: 'operations',
     roles: OPERATOR_STAFF_ROLES,
+    sections: ['facilityInsights', 'portfolio'],
   },
   {
     href: '/dashboard/ratings',
     icon: 'ratings',
     group: 'operations',
     roles: OPERATOR_STAFF_ROLES,
+    sections: ['ratings'],
+  },
+  {
+    href: '/dashboard/me/activity',
+    icon: 'myActivity',
+    group: 'operations',
+    roles: ['operator_staff'],
+    sections: ['myActivity'],
+    sectionsRequired: true,
   },
   { href: '/dashboard/team', icon: 'team', group: 'accounts', roles: OPERATOR_ADMIN_ROLES },
+  {
+    href: '/dashboard/team/activity',
+    icon: 'teamActivity',
+    group: 'accounts',
+    roles: OPERATOR_ADMIN_ROLES,
+    sections: ['teamPerformance', 'teamAudit'],
+    sectionsRequired: true,
+  },
   { href: '/dashboard/billing', icon: 'billing', group: 'system', roles: OPERATOR_ADMIN_ROLES },
 ]
 
@@ -223,10 +256,26 @@ const BILLING_GATED_OPERATOR_HREFS = new Set([
   '/dashboard/billing',
 ])
 
-export function navForOperator(role: UserRole, billingEnabled: boolean): NavItem[] {
+function servedBy(item: OperatorNavItem, visible: readonly AnalyticsSection[] | undefined) {
+  if (!item.sections) return true
+  if (visible === undefined) return !item.sectionsRequired
+  return item.sections.some((section) => visible.includes(section))
+}
+
+/**
+ * `visible` is what the operator's subscription plan serves the caller (`/operator-analytics/access`).
+ * Left out, the analytics items that exist today stay and the new activity pages are not offered.
+ */
+export function navForOperator(
+  role: UserRole,
+  billingEnabled: boolean,
+  visible?: readonly AnalyticsSection[],
+): NavItem[] {
   return OPERATOR_NAV_ITEMS.filter(
     (item) =>
-      item.roles.includes(role) && (billingEnabled || !BILLING_GATED_OPERATOR_HREFS.has(item.href)),
+      item.roles.includes(role) &&
+      (billingEnabled || !BILLING_GATED_OPERATOR_HREFS.has(item.href)) &&
+      servedBy(item, visible),
   )
 }
 

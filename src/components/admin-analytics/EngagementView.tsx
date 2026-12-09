@@ -15,7 +15,7 @@ import { DailyLineChart } from './DailyLineChart'
 import { DeltaTrend } from './DeltaTrend'
 import { useKeyLabel } from './labels'
 
-const TILES: Record<EngagementMetric, { icon: LucideIcon; tone: StatTone }> = {
+export const ENGAGEMENT_TILES: Record<EngagementMetric, { icon: LucideIcon; tone: StatTone }> = {
   impressions: { icon: Search, tone: 'blue' },
   detailViews: { icon: SquareParking, tone: 'violet' },
   routeRequests: { icon: Navigation, tone: 'cyan' },
@@ -51,8 +51,8 @@ export function EngagementView({ stats, kindItems }: Props) {
           <StatCard
             key={metric}
             index={index}
-            icon={TILES[metric].icon}
-            tone={TILES[metric].tone}
+            icon={ENGAGEMENT_TILES[metric].icon}
+            tone={ENGAGEMENT_TILES[metric].tone}
             label={tMetrics(`${metric}.label`)}
             hint={t(`hints.${metric}`)}
             value={f.number(stats.totals[metric])}
