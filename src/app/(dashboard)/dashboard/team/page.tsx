@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { PageHeader } from '@/components/PageHeader'
@@ -9,6 +10,7 @@ import { TeamMembersTable } from '@/components/TeamMembersTable'
 import { TeamInvitesTable } from '@/components/TeamInvitesTable'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
+import { loadAccessOrNull, pickOperatorAccess } from '@/lib/operator-analytics-access'
 import { getMyAdminOperatorId, getOperatorMembers, listMemberInvites } from '@/lib/team-api'
 import { loadQuotaGate } from '@/lib/plan-headroom'
 import { TrialExpiredGate } from '@/components/TrialExpiredGate'
@@ -21,7 +23,10 @@ export default async function TeamPage() {
     redirect('/dashboard')
   }
 
-  const t = await getTranslations('team')
+  const [t, tActivity] = await Promise.all([
+    getTranslations('team'),
+    getTranslations('operatorAnalytics'),
+  ])
 
   let invites: TeamMemberInvite[] = []
   try {
@@ -65,12 +70,26 @@ export default async function TeamPage() {
     throw err
   }
 
+  const access = pickOperatorAccess((await loadAccessOrNull()) ?? { operators: [] }, operatorId)
+  const showActivity =
+    access?.visible.includes('teamPerformance') || access?.visible.includes('teamAudit')
+
   const gate = await loadQuotaGate('staffSeats')
   const hasSeatHeadroom = gate.state === 'open' || gate.state === 'unknown'
 
   return (
     <div className="pt-page">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          showActivity ? (
+            <Link href="/dashboard/team/activity" className="pt-btn pt-btn--sm">
+              {tActivity('title')}
+            </Link>
+          ) : undefined
+        }
+      />
       <Notice tone="info">{t('explainer')}</Notice>
 
       {gate.state === 'trial_expired' ? (
