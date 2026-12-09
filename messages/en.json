@@ -1425,7 +1425,25 @@
       "trialDaysInvalid": "Trial length must be a whole number of days.",
       "trialDaysMin": "Trial length cannot be negative.",
       "trialDaysMax": "Trial length cannot exceed 365 days.",
-      "trialDaysRequired": "The trial plan needs a trial length."
+      "trialDaysRequired": "The trial plan needs a trial length.",
+      "analyticsInvalid": "Pick analytics sections from the list."
+    },
+    "analytics": {
+      "heading": "Analytics",
+      "hint": "Which analytics sections operators on this plan can see. Unticked sections are hidden from them.",
+      "audiences": {
+        "owner": "Owners",
+        "staff": "Staff"
+      },
+      "sections": {
+        "facilityInsights": "Facility insights",
+        "portfolio": "Portfolio (all facilities together)",
+        "ratings": "Ratings",
+        "revenue": "Revenue and occupancy",
+        "teamPerformance": "Team performance",
+        "teamAudit": "Team activity log",
+        "myActivity": "My activity"
+      }
     }
   },
   "driverPlans": {
@@ -3676,6 +3694,344 @@
     "bell": {
       "label": "Alerts",
       "labelUnread": "Alerts, {count} unread"
+    }
+  },
+  "adminAnalytics": {
+    "tabs": {
+      "label": "Analytics sections",
+      "overview": "Overview",
+      "users": "Users",
+      "facilities": "Facilities",
+      "engagement": "Engagement",
+      "subscriptions": "Subscriptions",
+      "search": "Search & routing",
+      "revenue": "Revenue"
+    },
+    "common": {
+      "loadError": "Couldn't load these figures right now. Try again shortly.",
+      "noData": "Nothing to show yet",
+      "noDataMessage": "Figures appear here once there is activity in the selected period.",
+      "previous": "vs {count} before"
+    },
+    "chart": {
+      "viewAs": "Show as",
+      "asChart": "Chart",
+      "asTable": "Table",
+      "date": "Date",
+      "chartLabel": "Line chart: {title}",
+      "emptyTitle": "Nothing to chart yet",
+      "emptyMessage": "The days fill in here as soon as there is activity."
+    },
+    "labels": {
+      "riderStatus": {
+        "ACTIVE": "Active",
+        "DEACTIVATED": "Deactivated",
+        "SUSPENDED": "Suspended",
+        "DELETED": "Erased"
+      },
+      "role": {
+        "guest": "Guest",
+        "user": "Rider",
+        "operator_staff": "Operator staff",
+        "operator_admin": "Operator owner",
+        "platform_admin": "Platform admin",
+        "super_admin": "Super admin"
+      },
+      "operatorStatus": {
+        "PENDING": "Pending",
+        "VERIFIED": "Verified",
+        "SUSPENDED": "Suspended"
+      },
+      "facilityKind": {
+        "BUSINESS": "Business",
+        "FREE_PUBLIC": "Free public",
+        "RESTRICTED": "Restricted",
+        "UNKNOWN": "Unknown"
+      },
+      "parkingOutcome": {
+        "PARKED": "Parked",
+        "FULL": "Found full",
+        "ABANDONED": "Abandoned"
+      },
+      "publication": {
+        "published": "Published",
+        "unpublished": "Unpublished"
+      },
+      "claim": {
+        "claimed": "Claimed by an operator",
+        "unclaimed": "Unclaimed"
+      },
+      "vote": {
+        "up": "Up-votes",
+        "down": "Down-votes"
+      },
+      "subscriptionStatus": {
+        "TRIALING": "Trialing",
+        "ACTIVE": "Active",
+        "PAST_DUE": "Past due",
+        "CANCELLED": "Cancelled"
+      }
+    },
+    "overview": {
+      "region": "Platform headlines",
+      "unavailable": "Couldn't load",
+      "kpi": {
+        "riders": {
+          "label": "Riders",
+          "hint": "Rider accounts on the platform."
+        },
+        "newRiders": {
+          "label": "New riders",
+          "hint": "Riders who signed up in the selected period."
+        },
+        "monthlyActive": {
+          "label": "Monthly active riders",
+          "hint": "Distinct riders active in the last 30 days."
+        },
+        "published": {
+          "label": "Published facilities",
+          "hint": "Facilities currently visible to riders.",
+          "ofTotal": "of {total} facilities"
+        },
+        "impressions": {
+          "label": "Impressions",
+          "hint": "Times a facility appeared in rider search results in the selected period."
+        },
+        "routeRequests": {
+          "label": "Route requests",
+          "hint": "Directions requested in the selected period."
+        },
+        "operatorSubscriptions": {
+          "label": "Active operator plans",
+          "hint": "Operators on an active paid subscription.",
+          "recurring": "{amount} per month"
+        },
+        "navStarts": {
+          "label": "Navigation this month",
+          "hint": "Navigation SDK uses this month against the monthly cap.",
+          "value": "{used} / {cap}"
+        }
+      }
+    },
+    "users": {
+      "kpi": {
+        "riders": {
+          "label": "Riders",
+          "hint": "Rider accounts on the platform."
+        },
+        "newRiders": {
+          "label": "New riders",
+          "hint": "Riders who signed up in the selected period."
+        },
+        "daily": {
+          "label": "Active today",
+          "hint": "Distinct riders active in the last day."
+        },
+        "weekly": {
+          "label": "Active this week",
+          "hint": "Distinct riders active in the last 7 days."
+        },
+        "monthly": {
+          "label": "Active this month",
+          "hint": "Distinct riders active in the last 30 days."
+        },
+        "verified": {
+          "label": "Email verified",
+          "hint": "Riders who confirmed their email address.",
+          "share": "{percent} of riders"
+        }
+      },
+      "signUps": {
+        "title": "Sign-ups",
+        "subtitle": "New riders per day",
+        "series": "New riders"
+      },
+      "active": {
+        "title": "Daily active riders",
+        "subtitle": "Distinct riders active each day",
+        "series": "Active riders"
+      },
+      "status": {
+        "title": "Riders by status",
+        "subtitle": "Account state of every rider"
+      },
+      "roles": {
+        "title": "Portal accounts by role",
+        "subtitle": "Excludes archived and purged accounts"
+      },
+      "operators": {
+        "title": "Operators by status",
+        "subtitle": "{total} operators, {added} new in this period"
+      }
+    },
+    "facilities": {
+      "kpi": {
+        "total": {
+          "label": "Facilities",
+          "hint": "Every facility in the catalogue."
+        },
+        "published": {
+          "label": "Published",
+          "hint": "Facilities visible to riders.",
+          "hidden": "{count} unpublished"
+        },
+        "claimed": {
+          "label": "Claimed",
+          "hint": "Business facilities owned by a real operator.",
+          "unclaimed": "{count} unclaimed"
+        },
+        "reports": {
+          "label": "Open reports",
+          "hint": "Rider reports awaiting review.",
+          "created": "{count} filed in this period"
+        },
+        "votes": {
+          "label": "Votes cast",
+          "hint": "Up- and down-votes cast in the selected period."
+        },
+        "sessions": {
+          "label": "Parking sessions",
+          "hint": "Parking check-ins in the selected period."
+        }
+      },
+      "kind": {
+        "title": "By kind",
+        "subtitle": "How the catalogue splits"
+      },
+      "publication": {
+        "title": "Published and unpublished",
+        "subtitle": "Visibility to riders"
+      },
+      "claim": {
+        "title": "Claimed and unclaimed",
+        "subtitle": "Business facilities by ownership"
+      },
+      "votes": {
+        "title": "Votes",
+        "subtitle": "All votes cast on facilities"
+      },
+      "outcomes": {
+        "title": "Parking outcomes",
+        "subtitle": "What riders reported in the selected period"
+      }
+    },
+    "engagement": {
+      "kindFilter": "Facility kind",
+      "allKinds": "All kinds",
+      "tilesRegion": "Engagement totals",
+      "hints": {
+        "impressions": "Times a facility appeared in rider search results.",
+        "detailViews": "Times a rider opened a facility page.",
+        "routeRequests": "Times a rider asked for directions.",
+        "saves": "Times a rider saved a facility.",
+        "bookings": "Bookings riders started."
+      },
+      "series": {
+        "title": "Engagement over time",
+        "subtitle": "Searches, page views and directions requests per day"
+      },
+      "byKind": {
+        "title": "By facility kind",
+        "subtitle": "Totals for the selected period",
+        "emptyTitle": "No engagement yet",
+        "emptyMessage": "Kinds appear here once riders interact with facilities."
+      },
+      "top": {
+        "title": "Top facilities",
+        "subtitle": "The 20 most seen in the selected period",
+        "emptyTitle": "No facilities ranked yet",
+        "emptyMessage": "Facilities appear here once they are seen in search."
+      },
+      "cols": {
+        "kind": "Kind",
+        "facility": "Facility"
+      }
+    },
+    "subscriptions": {
+      "operator": {
+        "title": "Operators",
+        "subtitle": "Business plans"
+      },
+      "driver": {
+        "title": "Drivers",
+        "subtitle": "Rider plans"
+      },
+      "recurring": "Monthly recurring",
+      "new": "New",
+      "cancelled": "Cancelled",
+      "trialConversions": "Trial conversions",
+      "byStatus": {
+        "title": "By status"
+      },
+      "byPlan": {
+        "title": "By plan",
+        "emptyTitle": "No plans in use",
+        "emptyMessage": "Plans appear here once someone subscribes.",
+        "plan": "Plan",
+        "active": "Active",
+        "trialing": "Trialing"
+      }
+    },
+    "search": {
+      "metrics": {
+        "searches": {
+          "label": "Searches",
+          "hint": "Searches run by riders."
+        },
+        "searchesZeroResults": {
+          "label": "Searches with no results",
+          "hint": "Searches that found nothing."
+        },
+        "autocompleteQueries": {
+          "label": "Autocomplete queries",
+          "hint": "Place suggestions requested while typing."
+        },
+        "routeRequests": {
+          "label": "Route requests",
+          "hint": "Routes requested."
+        },
+        "etaBatchRequests": {
+          "label": "Travel time lookups",
+          "hint": "Batches of travel-time estimates requested."
+        },
+        "navStarts": {
+          "label": "Navigation starts",
+          "hint": "Turn-by-turn navigation sessions started."
+        },
+        "mobileSignUps": {
+          "label": "Sign-ups",
+          "hint": "Rider accounts created in the app."
+        }
+      },
+      "series": {
+        "title": "Searches and routing",
+        "subtitle": "Searches, route requests and navigation starts per day"
+      },
+      "navSdk": {
+        "title": "Navigation SDK usage",
+        "subtitle": "Uses this month against the monthly cap",
+        "used": "Used",
+        "warnTitle": "Close to the monthly cap",
+        "warnMessage": "{percent} of the cap is used. Starting more routes may exhaust it before the month ends."
+      },
+      "heatmap": {
+        "title": "Search demand hotspots",
+        "subtitle": "The {count} busiest map cells (about 1.2 × 0.6 km each)",
+        "emptyTitle": "No search demand yet",
+        "emptyMessage": "Busy areas appear here once riders search.",
+        "cols": {
+          "rank": "#",
+          "cell": "Cell",
+          "centre": "Centre",
+          "searches": "Searches",
+          "zero": "No results",
+          "zeroRate": "No-result rate"
+        }
+      }
+    },
+    "revenue": {
+      "billingOffTitle": "Bookings are disabled in production",
+      "billingOffMessage": "Billing is switched off, so riders cannot book yet. Any figures below come from existing data."
     }
   }
 }
