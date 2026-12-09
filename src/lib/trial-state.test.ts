@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { OperatorPlanUsage } from '@spark/types'
 import { trialState } from './trial-state'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 
 function usage(patch: Partial<OperatorPlanUsage>): OperatorPlanUsage {
   return {
@@ -15,6 +16,7 @@ function usage(patch: Partial<OperatorPlanUsage>): OperatorPlanUsage {
       maxStaffSeats: 0,
       features: [],
       commissionBps: 0,
+      analytics: ALL_ANALYTICS_SECTIONS,
     },
     usage: { facilities: 0, tariffPlans: 0, staffSeats: 0 },
     trial: null,

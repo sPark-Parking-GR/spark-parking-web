@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { operatorPlanDraftSchema, trialDaysInputToValue } from './operator-plan-schema'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 
 const draft = {
   code: 'basic',
@@ -14,6 +15,7 @@ const draft = {
     maxStaffSeats: 0,
     features: [],
     commissionBps: 0,
+    analytics: ALL_ANALYTICS_SECTIONS,
   },
   isPublic: true,
   sortOrder: 0,
@@ -55,5 +57,41 @@ describe('trialDaysInputToValue', () => {
     expect(trialDaysInputToValue('  ')).toBeNull()
     expect(trialDaysInputToValue('14')).toBe(14)
     expect(trialDaysInputToValue('abc')).toBeNaN()
+  })
+})
+
+describe('analytics sections on the operator plan draft', () => {
+  const withAnalytics = (analytics: unknown) =>
+    messages({ entitlements: { ...draft.entitlements, analytics } })
+
+  it('accepts the sections each audience may have', () => {
+    expect(withAnalytics({ owner: ['teamPerformance', 'revenue'], staff: ['myActivity'] })).toEqual(
+      [],
+    )
+    expect(withAnalytics({ owner: [], staff: [] })).toEqual([])
+  })
+
+  it('refuses a section the audience does not have, or an unknown one', () => {
+    expect(withAnalytics({ owner: [], staff: ['teamPerformance'] })).toEqual([
+      'validation.analyticsInvalid',
+    ])
+    expect(withAnalytics({ owner: ['nope'], staff: [] })).toEqual(['validation.analyticsInvalid'])
+  })
+
+  it('is required', () => {
+    expect(messages({ entitlements: { ...draft.entitlements, analytics: undefined } })).not.toEqual(
+      [],
+    )
+  })
+
+  it('drops duplicates', () => {
+    const parsed = operatorPlanDraftSchema.parse({
+      ...draft,
+      entitlements: {
+        ...draft.entitlements,
+        analytics: { owner: ['ratings', 'ratings'], staff: [] },
+      },
+    })
+    expect(parsed.entitlements.analytics.owner).toEqual(['ratings'])
   })
 })

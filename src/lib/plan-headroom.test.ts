@@ -5,6 +5,7 @@ const loadPlanUsage = vi.fn()
 vi.mock('./plan-usage-api', () => ({ loadPlanUsage: () => loadPlanUsage() }))
 
 import { evaluateQuota, hasHeadroomFor, loadQuotaGate } from './plan-headroom'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 
 function usage(
   entitlements: Partial<Entitlements>,
@@ -23,6 +24,7 @@ function usage(
       maxStaffSeats: 0,
       features: [],
       commissionBps: 0,
+      analytics: ALL_ANALYTICS_SECTIONS,
       ...entitlements,
     },
     usage: { facilities: 0, tariffPlans: 0, staffSeats: 0, ...used },

@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { SUBSCRIPTION_FEATURES } from '@spark/types'
-import type { SubscriptionFeature, SubscriptionStatus } from '@spark/types'
+import { ANALYTICS_SECTIONS, ANALYTICS_SECTIONS_BY_AUDIENCE, SUBSCRIPTION_FEATURES } from '@spark/types'
+import type { AnalyticsAudience, AnalyticsSection, SubscriptionFeature, SubscriptionStatus } from '@spark/types'
 
 export const QUOTA_KEYS = ['maxFacilities', 'maxTariffPlans', 'maxStaffSeats'] as const
 
@@ -44,12 +44,30 @@ const featuresSchema = z.array(z.enum(SUBSCRIPTION_FEATURES), {
   invalid_type_error: 'validation.featuresInvalid',
 })
 
+function analyticsSectionsFor(audience: AnalyticsAudience) {
+  const allowed: readonly AnalyticsSection[] = ANALYTICS_SECTIONS_BY_AUDIENCE[audience]
+  return z
+    .array(z.enum(ANALYTICS_SECTIONS, { message: 'validation.analyticsInvalid' }), {
+      invalid_type_error: 'validation.analyticsInvalid',
+    })
+    .refine((sections) => sections.every((section) => allowed.includes(section)), {
+      message: 'validation.analyticsInvalid',
+    })
+    .transform((sections) => [...new Set(sections)])
+}
+
+export const analyticsDraftSchema = z.object({
+  owner: analyticsSectionsFor('owner'),
+  staff: analyticsSectionsFor('staff'),
+})
+
 export const entitlementsDraftSchema = z.object({
   maxFacilities: limitSchema,
   maxTariffPlans: limitSchema,
   maxStaffSeats: limitSchema,
   features: featuresSchema,
   commissionBps: commissionSchema,
+  analytics: analyticsDraftSchema,
 })
 
 export const entitlementOverrideDraftSchema = entitlementsDraftSchema.partial()

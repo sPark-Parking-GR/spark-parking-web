@@ -34,6 +34,7 @@ import { emptyDriverPlanDraft } from '@/lib/driver-plan-types'
 import { PlanTable } from './PlanTable'
 import type { PlanRow, PlanTableLabels } from './PlanTable'
 import type { OperatorPlanDraft } from '@/lib/operator-plan-api'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 
 function renderIntl(ui: ReactElement) {
   return render(
@@ -216,6 +217,7 @@ const operatorDraft: OperatorPlanDraft = {
     maxStaffSeats: 5,
     features: [],
     commissionBps: 250,
+    analytics: ALL_ANALYTICS_SECTIONS,
   },
   isPublic: true,
   sortOrder: 0,
@@ -253,6 +255,22 @@ describe('OperatorPlanEditor', () => {
     expect(advanced).toBeChecked()
     await user.click(screen.getByRole('switch', { name: /Public plan/ }))
     expect(screen.getByRole('switch', { name: /Public plan/ })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
+  })
+
+  it('lists only the sections valid for each audience and edits them per audience', async () => {
+    const user = userEvent.setup()
+    renderIntl(<OperatorPlanEditor mode="edit" planId="p2" plan={operatorDraft} />)
+
+    const owners = screen.getByRole('group', { name: 'Owners' })
+    const staff = screen.getByRole('group', { name: 'Staff' })
+    expect(within(owners).getByRole('checkbox', { name: 'Team performance' })).toBeChecked()
+    expect(within(staff).queryByRole('checkbox', { name: 'Team performance' })).toBeNull()
+    expect(within(staff).getByRole('checkbox', { name: 'My activity' })).toBeChecked()
+
+    await user.click(within(staff).getByRole('checkbox', { name: 'Ratings' }))
+    expect(within(staff).getByRole('checkbox', { name: 'Ratings' })).not.toBeChecked()
+    expect(within(owners).getByRole('checkbox', { name: 'Ratings' })).toBeChecked()
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeEnabled()
   })
 })

@@ -38,6 +38,7 @@ import { BillingPlanCatalog } from './BillingPlanCatalog'
 import { BillingPlanPanel } from './BillingPlanPanel'
 import { DateRangeControl } from './DateRangeControl'
 import { IngestionPanel } from './IngestionPanel'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 import { TopFacilitiesTable } from './TopFacilitiesTable'
 import type { OperatorPlanSummary, MyOperatorSubscription } from '@/lib/operator-subscription-api'
 import type { IngestionStatus } from '@/lib/ingestion-types'
@@ -123,6 +124,7 @@ const SUBSCRIPTION: MyOperatorSubscription = {
     maxTariffPlans: 10,
     maxStaffSeats: null,
     commissionBps: 500,
+    analytics: ALL_ANALYTICS_SECTIONS,
     features: ['analytics.advanced'],
   },
   usage: { facilities: 5, tariffPlans: 1, staffSeats: 2 },
@@ -169,6 +171,7 @@ describe('BillingPlanPanel', () => {
             maxTariffPlans: 0,
             maxStaffSeats: 0,
             commissionBps: 0,
+            analytics: ALL_ANALYTICS_SECTIONS,
             features: [],
           },
           usage: { facilities: 1, tariffPlans: 1, staffSeats: 1 },

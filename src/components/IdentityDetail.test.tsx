@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../messages/en.json'
 import type { OperatorPlanView, OperatorSubscriptionView } from '@/lib/operator-plan-api'
 import type { DriverSubscriptionDetail } from '@/lib/driver-plan-types'
+import { ALL_ANALYTICS_SECTIONS } from '@spark/types'
 
 const refresh = vi.hoisted(() => vi.fn())
 const getImpactPreviewAction = vi.hoisted(() => vi.fn())
@@ -520,6 +521,7 @@ const entitlements = {
   maxStaffSeats: 3,
   features: [],
   commissionBps: 250,
+  analytics: ALL_ANALYTICS_SECTIONS,
 }
 
 const planViews: OperatorPlanView[] = [

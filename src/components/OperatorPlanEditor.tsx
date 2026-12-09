@@ -3,8 +3,12 @@
 import { useActionState, useMemo, useReducer, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
-import { Eye, SlidersHorizontal, Tags } from 'lucide-react'
-import { SUBSCRIPTION_FEATURES } from '@spark/types'
+import { ChartLine, Eye, SlidersHorizontal, Tags } from 'lucide-react'
+import {
+  ANALYTICS_AUDIENCES,
+  ANALYTICS_SECTIONS_BY_AUDIENCE,
+  SUBSCRIPTION_FEATURES,
+} from '@spark/types'
 import { saveOperatorPlanAction } from '@/lib/operator-plan-actions'
 import {
   BILLING_INTERVALS,
@@ -29,7 +33,13 @@ import { PlanDetailsFields, PlanListingFields } from './subscription-plans/PlanF
 import type { QuotaKey } from '@/lib/operator-plan-schema'
 import type { OperatorPlanActionResult } from '@/lib/operator-plan-actions'
 import type { OperatorPlanDraft } from '@/lib/operator-plan-api'
-import type { BillingInterval, Entitlements, SubscriptionFeature } from '@spark/types'
+import type {
+  AnalyticsAudience,
+  AnalyticsSection,
+  BillingInterval,
+  Entitlements,
+  SubscriptionFeature,
+} from '@spark/types'
 
 interface Props {
   mode: 'create' | 'edit'
@@ -44,6 +54,7 @@ type Action =
   | { type: 'entitlements'; patch: Partial<Entitlements> }
   | { type: 'quota'; key: QuotaKey; value: number | null }
   | { type: 'feature'; feature: SubscriptionFeature; enabled: boolean }
+  | { type: 'analytics'; audience: AnalyticsAudience; section: AnalyticsSection; enabled: boolean }
   | { type: 'reset'; draft: OperatorPlanDraft }
 
 function reducer(draft: OperatorPlanDraft, action: Action): OperatorPlanDraft {
@@ -62,6 +73,21 @@ function reducer(draft: OperatorPlanDraft, action: Action): OperatorPlanDraft {
         ? [...new Set([...draft.entitlements.features, action.feature])]
         : draft.entitlements.features.filter((feature) => feature !== action.feature)
       return { ...draft, entitlements: { ...draft.entitlements, features } }
+    }
+    case 'analytics': {
+      const current = draft.entitlements.analytics[action.audience]
+      const next = action.enabled
+        ? ANALYTICS_SECTIONS_BY_AUDIENCE[action.audience].filter(
+            (section) => section === action.section || current.includes(section),
+          )
+        : current.filter((section) => section !== action.section)
+      return {
+        ...draft,
+        entitlements: {
+          ...draft.entitlements,
+          analytics: { ...draft.entitlements.analytics, [action.audience]: next },
+        },
+      }
     }
     case 'reset':
       return action.draft
@@ -279,7 +305,40 @@ export function OperatorPlanEditor({ mode, planId, plan }: Props) {
         </div>
       </Card>
 
-      <Card index={3} labelledBy="operator-plan-visibility">
+      <Card index={3} labelledBy="operator-plan-analytics">
+        <CardHead
+          titleId="operator-plan-analytics"
+          icon={<ChartLine size={20} strokeWidth={1.8} />}
+          tone="cyan"
+          title={t('analytics.heading')}
+          sub={t('analytics.hint')}
+        />
+        <div className="pt-cbody pt-form">
+          <div className="pt-grid2">
+            {ANALYTICS_AUDIENCES.map((audience) => (
+              <CheckboxGroup
+                key={audience}
+                legend={t(`analytics.audiences.${audience}`)}
+                options={ANALYTICS_SECTIONS_BY_AUDIENCE[audience].map((section) => ({
+                  value: section,
+                  label: t(`analytics.sections.${section}`),
+                }))}
+                selected={draft.entitlements.analytics[audience]}
+                onToggle={(section, enabled) =>
+                  dispatch({
+                    type: 'analytics',
+                    audience,
+                    section: section as AnalyticsSection,
+                    enabled,
+                  })
+                }
+              />
+            ))}
+          </div>
+        </div>
+      </Card>
+
+      <Card index={4} labelledBy="operator-plan-visibility">
         <CardHead
           titleId="operator-plan-visibility"
           icon={<Eye size={20} strokeWidth={1.8} />}

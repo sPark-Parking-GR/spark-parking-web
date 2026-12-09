@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { hasPlatformPermission } from '@spark/types'
+import { ALL_ANALYTICS_SECTIONS, hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { OperatorPlanEditor } from '@/components/OperatorPlanEditor'
 import { requireSession } from '@/lib/dal'
@@ -20,6 +20,10 @@ function buildDefaultDraft(): OperatorPlanDraft {
       maxStaffSeats: 1,
       features: [],
       commissionBps: 0,
+      analytics: {
+        owner: [...ALL_ANALYTICS_SECTIONS.owner],
+        staff: [...ALL_ANALYTICS_SECTIONS.staff],
+      },
     },
     isPublic: true,
     sortOrder: 0,
