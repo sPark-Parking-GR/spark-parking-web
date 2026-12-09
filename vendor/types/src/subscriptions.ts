@@ -1,3 +1,5 @@
+import type { AnalyticsEntitlement } from './analytics-hub'
+
 /**
  * What an operator plan grants, and what the API reports about the plan an operator is on.
  *
@@ -65,6 +67,8 @@ export type Entitlements = {
   features: SubscriptionFeature[]
   /** The platform's take on a booking, in basis points of the stay total. */
   commissionBps: number
+  /** Which analytics sections the plan serves to the operator's owners and to its staff. */
+  analytics: AnalyticsEntitlement
 }
 
 /**

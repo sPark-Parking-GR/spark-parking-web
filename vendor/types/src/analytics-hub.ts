@@ -6,12 +6,12 @@
  */
 import type { EngagementCounts, InsightsSeriesPoint } from './insights'
 
-// ─── Visibility: which analytics sections a platform admin lets an operator's members see ───
+// ─── Which analytics sections a subscription plan serves, to its owners and to its staff ───
 
 export const ANALYTICS_SECTIONS = [
   /** Per-facility engagement tiles, series, funnel, benchmark and alerts. */
   'facilityInsights',
-  /** All facilities of the operator added together (needs `insights.advanced`). */
+  /** All facilities of the operator added together (also needs `insights.advanced`). */
   'portfolio',
   'ratings',
   /** Booking revenue and occupancy. Also gated by the billing system flag. */
@@ -30,7 +30,7 @@ export const ANALYTICS_AUDIENCES = ['owner', 'staff'] as const
 
 export type AnalyticsAudience = (typeof ANALYTICS_AUDIENCES)[number]
 
-/** Sections that exist at all for an audience; hiding a section outside it means nothing. */
+/** Sections that exist at all for an audience; granting one outside it means nothing. */
 export const ANALYTICS_SECTIONS_BY_AUDIENCE: Record<AnalyticsAudience, readonly AnalyticsSection[]> =
   {
     owner: ['facilityInsights', 'portfolio', 'ratings', 'revenue', 'teamPerformance', 'teamAudit'],
@@ -41,18 +41,20 @@ export function isAnalyticsSection(value: string): value is AnalyticsSection {
   return (ANALYTICS_SECTIONS as readonly string[]).includes(value)
 }
 
-/** GET/PUT /admin/operators/:id/analytics-visibility. Every section is visible unless listed. */
-export interface OperatorAnalyticsVisibility {
-  operatorId: string
-  hiddenForOwner: AnalyticsSection[]
-  hiddenForStaff: AnalyticsSection[]
-  /** ISO-8601; null when never changed. */
-  updatedAt: string | null
+/**
+ * The `analytics` key of a plan's Entitlements: an allow-list per audience, set by a platform
+ * admin on the plan (and, like every entitlement key, replaceable by a negotiated override).
+ * A type alias, not an interface, because it is stored inside a Prisma `Json` column.
+ */
+export type AnalyticsEntitlement = {
+  owner: AnalyticsSection[]
+  staff: AnalyticsSection[]
 }
 
-export interface UpdateOperatorAnalyticsVisibility {
-  hiddenForOwner: AnalyticsSection[]
-  hiddenForStaff: AnalyticsSection[]
+/** What a plan written before this key existed is migrated to: everything. */
+export const ALL_ANALYTICS_SECTIONS: AnalyticsEntitlement = {
+  owner: [...ANALYTICS_SECTIONS_BY_AUDIENCE.owner],
+  staff: [...ANALYTICS_SECTIONS_BY_AUDIENCE.staff],
 }
 
 /** GET /operator-analytics/access: what the caller may see, per operator they belong to. */
