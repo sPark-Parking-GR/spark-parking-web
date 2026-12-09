@@ -174,6 +174,7 @@ export const AUDIT_ACTIONS = [
 
   'audit.exported',
   'audit.payload_viewed',
+  'audit.operator_exported',
 ] as const
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number]
