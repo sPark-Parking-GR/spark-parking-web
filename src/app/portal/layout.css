@@ -78,26 +78,6 @@
   margin: 0;
 }
 
-/* A summary row pinned to the bottom of the scroll area while its source is out of view. */
-.pt-totalbar {
-  grid-column: 1 / -1;
-  position: sticky;
-  bottom: 12px;
-  z-index: var(--z-above);
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 4px 18px;
-  background: var(--card-2);
-  border: 1px solid var(--line-hi);
-  border-radius: var(--r-lg);
-  box-shadow: 0 12px 30px -12px var(--c-black-60);
-}
-
-.pt-totalbar[hidden] {
-  display: none;
-}
-
 @container content (max-width: 979px) {
   .pt-split,
   .pt-split--end {

@@ -13,7 +13,7 @@ import { WindowsEditor } from './WindowsEditor'
 import { TiersEditor } from './TiersEditor'
 import { RateGrid } from './RateGrid'
 import { CapsEditor } from './CapsEditor'
-import { QuoteSimulator, QuoteTotalBar } from './QuoteSimulator'
+import { QuoteSimulator } from './QuoteSimulator'
 import { DefaultReplacementModal } from './DefaultReplacementModal'
 import { Card, CardHead } from '@/components/portal/Card'
 import { Field } from '@/components/portal/Field'
@@ -348,7 +348,6 @@ export function TariffEditor({
           }}
         />
       </div>
-      <QuoteTotalBar result={simResult} />
 
       <DefaultReplacementModal
         open={showReplacementModal}
