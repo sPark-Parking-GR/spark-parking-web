@@ -10,6 +10,9 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 
+const GAP = 6
+const EDGE = 8
+
 interface Props {
   open: boolean
   anchorRef: RefObject<HTMLElement | null>
@@ -50,21 +53,28 @@ export function Popover({
       const ph = panel?.offsetHeight ?? 0
       const pw = panel?.offsetWidth ?? rect.width
 
-      let top = rect.bottom + 6
-      if (top + ph > window.innerHeight - 8 && rect.top - ph - 6 > 8) {
-        top = rect.top - ph - 6
-      }
+      const vh = window.innerHeight
+      const below = vh - EDGE - (rect.bottom + GAP)
+      const above = rect.top - GAP - EDGE
+      // Below when it fits, else above when that fits, else whichever side has more room;
+      // either way pushed back inside the viewport (the panel scrolls when even that is short).
+      let top =
+        ph <= below || (ph > above && below >= above) ? rect.bottom + GAP : rect.top - GAP - ph
+      top = Math.max(EDGE, Math.min(top, vh - EDGE - ph))
       let left = rect.left
-      if (left + pw > window.innerWidth - 8) {
-        left = Math.max(8, window.innerWidth - 8 - pw)
+      if (left + pw > window.innerWidth - EDGE) {
+        left = Math.max(EDGE, window.innerWidth - EDGE - pw)
       }
       setPos({ top, left })
     }
 
     place()
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => place())
+    if (panelRef.current) resize?.observe(panelRef.current)
     window.addEventListener('scroll', place, true)
     window.addEventListener('resize', place)
     return () => {
+      resize?.disconnect()
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
     }
