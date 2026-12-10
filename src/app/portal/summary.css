@@ -39,3 +39,26 @@
   font-size: var(--fs-xl);
   font-weight: 700;
 }
+
+/* A card foot holding a summary total, with a quiet action under it (the quote's breakdown). */
+.pt-cfoot--sum {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+
+.pt-cfoot--sum .pt-sum > div {
+  border-bottom: 0;
+}
+
+.pt-quote__more {
+  align-self: flex-end;
+}
+
+.pt-quote__pop {
+  width: min(440px, calc(100vw - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  user-select: text;
+}

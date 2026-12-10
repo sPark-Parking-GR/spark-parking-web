@@ -509,37 +509,83 @@ describe('QuoteSimulator', () => {
     expect(screen.getByText('Adjust the plan to preview a quote.')).toBeInTheDocument()
   })
 
-  it('renders line items and the total, and flags a pending refresh', () => {
-    renderIntl(
-      <QuoteSimulator
-        {...base}
-        pending
-        result={{
-          ok: true,
-          quote: {
-            durationMinutes: 180,
-            billableMinutes: 180,
-            totalCents: 450,
-            currency: 'EUR',
-            lineItems: [
-              {
-                label: 'All day',
-                durationMinutes: 180,
-                unitPriceCents: 150,
-                quantity: 3,
-                subtotalCents: 450,
-              },
-            ],
-          },
-        }}
-      />,
-    )
+  const QUOTE = {
+    ok: true as const,
+    quote: {
+      durationMinutes: 180,
+      billableMinutes: 180,
+      totalCents: 450,
+      currency: 'EUR',
+      lineItems: [
+        {
+          label: 'All day',
+          durationMinutes: 180,
+          unitPriceCents: 150,
+          quantity: 3,
+          subtotalCents: 450,
+        },
+      ],
+    },
+  }
+
+  it('shows the total up front, keeps the breakdown closed and flags a pending refresh', () => {
+    renderIntl(<QuoteSimulator {...base} pending result={QUOTE} />)
 
     expect(screen.getByText('Updating…')).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: 'Subtotal' })).toBeInTheDocument()
-    expect(screen.getByRole('cell', { name: '€4.50' })).toBeInTheDocument()
-    const total = screen.getByText('Total').closest('div')
-    expect(total).toHaveTextContent(/^Total€4\.50$/)
+    expect(screen.getByText('Total').closest('div')).toHaveTextContent(/^Total€4\.50$/)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Try a stay against the plan as you edit it.' }),
+    ).toBeInTheDocument()
+  })
+
+  it('pins the breakdown on click and closes it on a click or focus outside', async () => {
+    const user = userEvent.setup()
+    renderIntl(
+      <>
+        <QuoteSimulator {...base} result={QUOTE} />
+        <button type="button">Elsewhere</button>
+      </>,
+    )
+    const more = screen.getByRole('button', { name: 'Breakdown' })
+
+    await user.click(more)
+    const dialog = screen.getByRole('dialog', { name: /How the total is built/ })
+    expect(within(dialog).getByRole('columnheader', { name: 'Subtotal' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('cell', { name: '€4.50' })).toBeInTheDocument()
+    expect(more).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(within(dialog).getByText('All day'))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Elsewhere' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+
+    await user.click(more)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    screen.getByRole('button', { name: 'Elsewhere' }).focus()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
+  it('opens the breakdown on hover, keeps it while the pointer is over it, closes it on leaving', async () => {
+    const user = userEvent.setup()
+    renderIntl(
+      <>
+        <QuoteSimulator {...base} result={QUOTE} />
+        <p>Outside</p>
+      </>,
+    )
+    const more = screen.getByRole('button', { name: 'Breakdown' })
+
+    await user.hover(more)
+    const dialog = screen.getByRole('dialog')
+    await user.hover(dialog)
+    await new Promise((r) => setTimeout(r, 250))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.unhover(dialog)
+    await user.hover(screen.getByText('Outside'))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   it('announces a failed quote as a status', () => {

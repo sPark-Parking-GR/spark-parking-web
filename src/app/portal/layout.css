@@ -73,11 +73,6 @@
   overflow-y: auto;
 }
 
-.pt-cfoot--sum {
-  display: block;
-  margin: 0;
-}
-
 @container content (max-width: 979px) {
   .pt-split,
   .pt-split--end {

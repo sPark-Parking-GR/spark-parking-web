@@ -41,6 +41,12 @@
   min-width: 0;
 }
 
+.pt-chead__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .pt-chead :is(h2, h3) {
   margin: 0;
   font-size: var(--fs-lg);

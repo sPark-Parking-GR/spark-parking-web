@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
+import { FieldInfo } from '../FieldInfo'
 import { toneClass } from './tone'
 import type { Tone } from './tone'
 
@@ -62,6 +63,8 @@ interface CardHeadProps {
   title: ReactNode
   titleId?: string
   sub?: ReactNode
+  /** A description kept behind an info button beside the title instead of under it. */
+  info?: string
   icon?: ReactNode
   tone?: Tone
   actions?: ReactNode
@@ -74,6 +77,7 @@ export function CardHead({
   title,
   titleId,
   sub,
+  info,
   icon,
   tone = 'blue',
   actions,
@@ -85,9 +89,18 @@ export function CardHead({
     <div className={`pt-chead${flat ? ' pt-chead--flat' : ''}`}>
       {icon ? <IconTile tone={tone}>{icon}</IconTile> : null}
       <div className="pt-chead__grow">
-        <Heading id={titleId} tabIndex={-1}>
-          {title}
-        </Heading>
+        {info ? (
+          <div className="pt-chead__title">
+            <Heading id={titleId} tabIndex={-1}>
+              {title}
+            </Heading>
+            <FieldInfo text={info} pos="bottom" />
+          </div>
+        ) : (
+          <Heading id={titleId} tabIndex={-1}>
+            {title}
+          </Heading>
+        )}
         {sub ? <p>{sub}</p> : null}
       </div>
       {actions ? <div className="pt-chead__actions">{actions}</div> : null}

@@ -1137,6 +1137,8 @@
       "duration": "Duration",
       "billable": "Billable",
       "total": "Total",
+      "breakdown": "Breakdown",
+      "breakdownLabel": "How the total is built: duration, billable time and each charge.",
       "info": {
         "startsAt": "Test check-in time for this preview only — does not affect the saved plan.",
         "endsAt": "Test check-out time for this preview only — does not affect the saved plan.",

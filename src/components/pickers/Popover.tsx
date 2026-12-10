@@ -1,6 +1,13 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { createPortal } from 'react-dom'
 
 interface Props {
@@ -9,11 +16,26 @@ interface Props {
   onClose: () => void
   /** Accessible name of the dialog. */
   label?: string
+  /** Also close when focus moves anywhere outside the panel and its trigger. */
+  closeOnFocusOut?: boolean
+  className?: string
+  onPointerEnter?: (e: ReactPointerEvent<HTMLDivElement>) => void
+  onPointerLeave?: (e: ReactPointerEvent<HTMLDivElement>) => void
   children: ReactNode
 }
 
 /** Floating panel anchored under (or over, when short of room) its trigger; portals to <body>. */
-export function Popover({ open, anchorRef, onClose, label, children }: Props) {
+export function Popover({
+  open,
+  anchorRef,
+  onClose,
+  label,
+  closeOnFocusOut,
+  className,
+  onPointerEnter,
+  onPointerLeave,
+  children,
+}: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null)
 
@@ -62,22 +84,32 @@ export function Popover({ open, anchorRef, onClose, label, children }: Props) {
       onClose()
     }
 
+    function onFocusIn(e: FocusEvent) {
+      const target = e.target as Node
+      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return
+      onClose()
+    }
+
     document.addEventListener('pointerdown', onPointerDown, true)
     document.addEventListener('keydown', onKey)
+    if (closeOnFocusOut) document.addEventListener('focusin', onFocusIn)
     return () => {
       document.removeEventListener('pointerdown', onPointerDown, true)
       document.removeEventListener('keydown', onKey)
+      document.removeEventListener('focusin', onFocusIn)
     }
-  }, [open, onClose, anchorRef])
+  }, [open, onClose, anchorRef, closeOnFocusOut])
 
   if (!open || typeof document === 'undefined') return null
 
   return createPortal(
     <div
       ref={panelRef}
-      className="pt-layer pt-popover"
+      className={`pt-layer pt-popover${className ? ` ${className}` : ''}`}
       role="dialog"
       aria-label={label}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
       style={{
         top: pos?.top ?? -9999,
         left: pos?.left ?? -9999,
