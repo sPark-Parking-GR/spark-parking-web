@@ -6,6 +6,8 @@ import { useState } from 'react'
 import type { PointerEvent } from 'react'
 import { labelIndexes, niceMax, smoothPath } from '@/components/dashboard-overview/RevenueAreaChart'
 import { Card, CardHead } from '@/components/portal/Card'
+import { ChartTip } from '@/components/portal/ChartTip'
+import { nearestIndex, useChartSize } from '@/components/portal/use-chart-size'
 import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 
 export interface ChartSeries<K extends string> {
@@ -22,8 +24,6 @@ interface Props<K extends string> {
   index?: number
 }
 
-const WIDTH = 600
-const HEIGHT = 250
 const PAD_L = 44
 const PAD_R = 6
 const PAD_TOP = 8
@@ -43,12 +43,13 @@ export function DailyLineChart<K extends string>({
   const f = useDashboardFormatters()
   const [view, setView] = useState<'chart' | 'table'>('chart')
   const [hover, setHover] = useState<number | null>(null)
+  const [plotRef, { width, height }] = useChartSize()
 
   const empty = points.every((p) => series.every((s) => p[s.key] === 0))
   const peak = Math.max(...points.flatMap((p) => series.map((s) => p[s.key])), 0)
   const max = empty ? EMPTY_MAX : niceMax(peak * 1.08)
-  const iw = WIDTH - PAD_L - PAD_R
-  const ih = HEIGHT - PAD_BOTTOM - PAD_TOP
+  const iw = Math.max(1, width - PAD_L - PAD_R)
+  const ih = Math.max(1, height - PAD_BOTTOM - PAD_TOP)
   const x = (i: number) => PAD_L + (points.length <= 1 ? iw / 2 : (i * iw) / (points.length - 1))
   const y = (v: number) => PAD_TOP + ih - (v / max) * ih
   const dayLong = (day: string) =>
@@ -58,10 +59,7 @@ export function DailyLineChart<K extends string>({
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     if (points.length === 0 || empty) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const px = (e.clientX - rect.left) * (rect.width > 0 ? WIDTH / rect.width : 1)
-    const idx = Math.round(((px - PAD_L) / iw) * (points.length - 1))
-    setHover(Math.max(0, Math.min(points.length - 1, idx)))
+    setHover(nearestIndex(e.clientX, e.currentTarget, width, PAD_L, iw, points.length))
   }
   const hovered = hover === null ? undefined : points[hover]
 
@@ -129,11 +127,12 @@ export function DailyLineChart<K extends string>({
           </div>
         ) : (
           <div
+            ref={plotRef}
             className={`pt-chart pt-rise${empty ? ' is-dim' : ''}`}
             data-state={empty ? 'empty' : 'data'}
           >
             <svg
-              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              viewBox={`0 0 ${width} ${height}`}
               role="img"
               aria-label={t('chartLabel', { title })}
               onPointerMove={onMove}
@@ -145,7 +144,7 @@ export function DailyLineChart<K extends string>({
                   <line
                     className={`pt-chart__gl${k === 0 ? ' is-base' : ''}`}
                     x1={PAD_L}
-                    x2={WIDTH - PAD_R}
+                    x2={width - PAD_R}
                     y1={y(v)}
                     y2={y(v)}
                   />
@@ -154,14 +153,14 @@ export function DailyLineChart<K extends string>({
                   </text>
                 </g>
               ))}
-              {labelIndexes(points.length, WIDTH).map((i, k, all) => {
+              {labelIndexes(points.length, width).map((i, k, all) => {
                 const p = points[i]
                 if (!p) return null
                 return (
                   <text
                     key={i}
                     x={x(i)}
-                    y={HEIGHT - 6}
+                    y={height - 6}
                     textAnchor={k === 0 ? 'start' : k === all.length - 1 ? 'end' : 'middle'}
                   >
                     {dayShort(p.day)}
@@ -188,18 +187,14 @@ export function DailyLineChart<K extends string>({
               )}
             </svg>
             {hovered && hover !== null ? (
-              <div
-                className="pt-chart__tip"
-                style={{ left: Math.min(Math.max(0, x(hover) + 12), WIDTH - 170), top: 0 }}
-                aria-hidden="true"
-              >
+              <ChartTip x={x(hover)}>
                 <small>{dayLong(hovered.day)}</small>
                 {series.map((s) => (
                   <div key={s.key}>
                     {s.label}: <b>{f.number(hovered[s.key])}</b>
                   </div>
                 ))}
-              </div>
+              </ChartTip>
             ) : null}
             {empty ? (
               <div className="pt-chart__empty pt-rise" role="status">

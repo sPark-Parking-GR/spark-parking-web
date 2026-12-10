@@ -7,6 +7,7 @@ import { BreakdownCard } from './BreakdownCard'
 import { DailyLineChart } from './DailyLineChart'
 import { DeltaTrend } from './DeltaTrend'
 import { useKeyLabel } from './labels'
+import { FlowColumns } from '@/components/portal/FlowColumns'
 
 export function UsersView({ stats }: { stats: AdminUserStats }) {
   const t = useTranslations('adminAnalytics.users')
@@ -97,7 +98,7 @@ export function UsersView({ stats }: { stats: AdminUserStats }) {
         />
       </div>
 
-      <div className="pt-halves">
+      <FlowColumns>
         <BreakdownCard
           id="users-status"
           title={t('status.title')}
@@ -125,7 +126,7 @@ export function UsersView({ stats }: { stats: AdminUserStats }) {
           label={operatorLabel}
           index={10}
         />
-      </div>
+      </FlowColumns>
     </>
   )
 }

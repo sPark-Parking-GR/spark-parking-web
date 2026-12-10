@@ -1,6 +1,15 @@
 import { z } from 'zod'
-import { ANALYTICS_SECTIONS, ANALYTICS_SECTIONS_BY_AUDIENCE, SUBSCRIPTION_FEATURES } from '@spark/types'
-import type { AnalyticsAudience, AnalyticsSection, SubscriptionFeature, SubscriptionStatus } from '@spark/types'
+import {
+  ANALYTICS_SECTIONS,
+  ANALYTICS_SECTIONS_BY_AUDIENCE,
+  SUBSCRIPTION_FEATURES,
+} from '@spark/types'
+import type {
+  AnalyticsAudience,
+  AnalyticsSection,
+  SubscriptionFeature,
+  SubscriptionStatus,
+} from '@spark/types'
 
 export const QUOTA_KEYS = ['maxFacilities', 'maxTariffPlans', 'maxStaffSeats'] as const
 

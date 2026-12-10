@@ -5,6 +5,7 @@ import { StatCard } from '@/components/StatCard'
 import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { BreakdownCard } from './BreakdownCard'
 import { useKeyLabel } from './labels'
+import { FlowColumns } from '@/components/portal/FlowColumns'
 
 export function FacilitiesView({ stats }: { stats: AdminFacilityStats }) {
   const t = useTranslations('adminAnalytics.facilities')
@@ -71,7 +72,7 @@ export function FacilitiesView({ stats }: { stats: AdminFacilityStats }) {
         />
       </div>
 
-      <div className="pt-halves">
+      <FlowColumns>
         <BreakdownCard
           id="facilities-kind"
           title={t('kind.title')}
@@ -112,7 +113,7 @@ export function FacilitiesView({ stats }: { stats: AdminFacilityStats }) {
           label={outcomeLabel}
           index={10}
         />
-      </div>
+      </FlowColumns>
     </>
   )
 }

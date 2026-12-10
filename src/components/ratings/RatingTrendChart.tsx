@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useState } from 'react'
 import type { PointerEvent } from 'react'
 import type { MonthlyRating } from '@spark/types'
+import { ChartTip } from '@/components/portal/ChartTip'
+import { nearestIndex, useChartSize } from '@/components/portal/use-chart-size'
 import { intlLocale } from '@/lib/dashboard-format'
 import { formatRatingAverage } from '@/lib/ratings-format'
 
@@ -11,8 +13,6 @@ interface Props {
   monthly: readonly MonthlyRating[]
 }
 
-const WIDTH = 600
-const HEIGHT = 250
 const PAD_LEFT = 28
 const PAD_RIGHT = 8
 const PAD_TOP = 12
@@ -22,19 +22,22 @@ const MAX_STARS = 5
 const GRID = [1, 3, 5]
 const LABEL_EVERY = 2
 
-const innerWidth = WIDTH - PAD_LEFT - PAD_RIGHT
-const innerHeight = HEIGHT - PAD_TOP - PAD_BOTTOM
-
-function xAt(index: number, count: number): number {
-  return PAD_LEFT + (count <= 1 ? innerWidth / 2 : (index * innerWidth) / (count - 1))
-}
-
-function yAt(value: number): number {
-  return PAD_TOP + innerHeight - ((value - MIN_STARS) / (MAX_STARS - MIN_STARS)) * innerHeight
+function geometry(width: number, height: number, count: number) {
+  const innerWidth = Math.max(1, width - PAD_LEFT - PAD_RIGHT)
+  const innerHeight = Math.max(1, height - PAD_TOP - PAD_BOTTOM)
+  const xAt = (index: number) =>
+    PAD_LEFT + (count <= 1 ? innerWidth / 2 : (index * innerWidth) / (count - 1))
+  const yAt = (value: number) =>
+    PAD_TOP + innerHeight - ((value - MIN_STARS) / (MAX_STARS - MIN_STARS)) * innerHeight
+  return { innerWidth, xAt, yAt }
 }
 
 /** Consecutive months that have an average; a month with no reviews breaks the line. */
-function segments(monthly: readonly MonthlyRating[]): string[] {
+function segments(
+  monthly: readonly MonthlyRating[],
+  xAt: (index: number) => number,
+  yAt: (value: number) => number,
+): string[] {
   const paths: string[] = []
   let current = ''
   monthly.forEach((m, i) => {
@@ -43,7 +46,7 @@ function segments(monthly: readonly MonthlyRating[]): string[] {
       current = ''
       return
     }
-    const point = `${xAt(i, monthly.length)},${yAt(m.average)}`
+    const point = `${xAt(i)},${yAt(m.average)}`
     current += current ? ` L${point}` : `M${point}`
   })
   if (current) paths.push(current)
@@ -54,6 +57,8 @@ export function RatingTrendChart({ monthly }: Props) {
   const t = useTranslations('ratings.trend')
   const locale = useLocale()
   const [hover, setHover] = useState<number | null>(null)
+  const [plotRef, { width, height }] = useChartSize()
+  const { innerWidth, xAt, yAt } = geometry(width, height, monthly.length)
 
   const monthLabel = new Intl.DateTimeFormat(intlLocale(locale), {
     month: 'short',
@@ -68,20 +73,16 @@ export function RatingTrendChart({ monthly }: Props) {
     formatter.format(new Date(`${month}-01T00:00:00Z`))
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const scale = rect.width > 0 ? WIDTH / rect.width : 1
-    const px = (e.clientX - rect.left) * scale
-    const index = Math.round(((px - PAD_LEFT) / innerWidth) * (monthly.length - 1))
-    setHover(Math.max(0, Math.min(monthly.length - 1, index)))
+    setHover(nearestIndex(e.clientX, e.currentTarget, width, PAD_LEFT, innerWidth, monthly.length))
   }
 
   const hovered = hover === null ? undefined : monthly[hover]
-  const hoveredX = hover === null ? 0 : xAt(hover, monthly.length)
+  const hoveredX = hover === null ? 0 : xAt(hover)
 
   return (
-    <div className="pt-chart" data-state="data">
+    <div ref={plotRef} className="pt-chart" data-state="data">
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={t('chartLabel')}
         onPointerMove={onMove}
@@ -93,7 +94,7 @@ export function RatingTrendChart({ monthly }: Props) {
             <line
               className={`pt-chart__gl${value === MIN_STARS ? ' is-base' : ''}`}
               x1={PAD_LEFT}
-              x2={WIDTH - PAD_RIGHT}
+              x2={width - PAD_RIGHT}
               y1={yAt(value)}
               y2={yAt(value)}
             />
@@ -104,12 +105,12 @@ export function RatingTrendChart({ monthly }: Props) {
         ))}
         {monthly.map((m, i) =>
           i % LABEL_EVERY === monthly.length % LABEL_EVERY ? (
-            <text key={m.month} x={xAt(i, monthly.length)} y={HEIGHT - 6} textAnchor="middle">
+            <text key={m.month} x={xAt(i)} y={height - 6} textAnchor="middle">
               {labelFor(m.month, monthLabel)}
             </text>
           ) : null,
         )}
-        {segments(monthly).map((d) => (
+        {segments(monthly, xAt, yAt).map((d) => (
           <path key={d} className="pt-chart__line" d={d} />
         ))}
         {monthly.map((m, i) =>
@@ -118,28 +119,21 @@ export function RatingTrendChart({ monthly }: Props) {
               key={m.month}
               className="pt-chart__dot"
               r={hover === i ? 7 : 5}
-              cx={xAt(i, monthly.length)}
+              cx={xAt(i)}
               cy={yAt(m.average)}
             />
           ),
         )}
       </svg>
       {hovered ? (
-        <div
-          className="pt-chart__tip"
-          style={{
-            left: `clamp(0px, calc(${(hoveredX / WIDTH) * 100}% - 70px), calc(100% - 150px))`,
-            top: 0,
-          }}
-          aria-hidden="true"
-        >
+        <ChartTip x={hoveredX}>
           <small>{labelFor(hovered.month, monthLong)}</small>
           <b>
             {hovered.average === null
               ? t('noReviews')
               : `${formatRatingAverage(hovered.average, locale)} · ${t('reviews', { count: hovered.count })}`}
           </b>
-        </div>
+        </ChartTip>
       ) : null}
       <table className="pt-sr">
         <caption>{t('title')}</caption>

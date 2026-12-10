@@ -25,6 +25,23 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Seven: a row of four over a row of three, each row filling the width. */
+.pt-kpis[data-count='7'] {
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.pt-kpis[data-count='7'] > .pt-kpi {
+  grid-column: span 3;
+}
+
+.pt-kpis[data-count='7'] > .pt-kpi:nth-child(n + 5) {
+  grid-column: span 4;
+}
+
+.pt-kpis[data-count='8'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
 @container content (max-width: 1159px) {
   .pt-kpis,
   .pt-kpis[data-count] {
@@ -45,12 +62,20 @@
   }
 
   .pt-kpis[data-count='4'] > .pt-kpi,
+  .pt-kpis[data-count='8'] > .pt-kpi:nth-child(n),
   .pt-kpis[data-count='2'] > .pt-kpi {
     grid-column: span 3;
   }
 
   .pt-kpis[data-count='1'] > .pt-kpi {
     grid-column: 1 / -1;
+  }
+  .pt-kpis[data-count='7'] > .pt-kpi:nth-child(n) {
+    grid-column: span 2;
+  }
+
+  .pt-kpis[data-count='7'] > .pt-kpi:nth-child(n + 4) {
+    grid-column: span 3;
   }
 }
 
