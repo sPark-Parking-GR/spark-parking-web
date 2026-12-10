@@ -121,10 +121,18 @@ describe('audit filter parameters', () => {
     expect(parseAuditFilterParams({ from: '2026-13-45' }).fromDay).toBeUndefined()
   })
 
-  it('turns days into a range whose end is the midnight after the last day', () => {
+  it('turns days into a range cut at Athens midnight, ending the midnight after the last day', () => {
     expect(auditRangeIso('2026-12-01', '2026-12-03')).toEqual({
-      from: '2026-12-01T00:00:00.000Z',
-      to: '2026-12-04T00:00:00.000Z',
+      from: '2026-11-30T22:00:00.000Z',
+      to: '2026-12-03T22:00:00.000Z',
+    })
+    expect(auditRangeIso('2026-07-01', '2026-07-01')).toEqual({
+      from: '2026-06-30T21:00:00.000Z',
+      to: '2026-07-01T21:00:00.000Z',
+    })
+    expect(auditRangeIso('2026-03-29', '2026-03-29')).toEqual({
+      from: '2026-03-28T22:00:00.000Z',
+      to: '2026-03-29T21:00:00.000Z',
     })
     expect(auditRangeIso(undefined, undefined)).toEqual({ from: undefined, to: undefined })
   })

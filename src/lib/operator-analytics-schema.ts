@@ -76,15 +76,44 @@ export function parseAuditFilterParams(raw: {
   }
 }
 
-/** Day filters as the API's ISO range: `to` is exclusive, so it is the midnight after the last day. */
+const ATHENS = 'Europe/Athens'
+
+const athensParts = new Intl.DateTimeFormat('en-GB', {
+  timeZone: ATHENS,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+})
+
+/** How far Athens wall-clock time is ahead of UTC at the instant `ms`. */
+function athensOffsetMs(ms: number): number {
+  const p = Object.fromEntries(athensParts.formatToParts(ms).map((x) => [x.type, x.value]))
+  const wall = Date.UTC(+p.year!, +p.month! - 1, +p.day!, +p.hour!, +p.minute!, +p.second!)
+  return wall - Math.floor(ms / 1000) * 1000
+}
+
+/** The instant an Athens calendar day (`YYYY-MM-DD`) begins. */
+function athensMidnight(day: string, plusDays = 0): Date {
+  const [y, m, d] = day.split('-').map(Number)
+  const guess = Date.UTC(y!, m! - 1, d! + plusDays)
+  return new Date(guess - athensOffsetMs(guess - athensOffsetMs(guess)))
+}
+
+/**
+ * Day filters as the API's ISO range, cut at Athens midnight like every other day in the
+ * portal's analytics; `to` is exclusive, so it is the midnight after the last day.
+ */
 export function auditRangeIso(
   fromDay: string | undefined,
   toDay: string | undefined,
 ): { from?: string; to?: string } {
-  const next = toDay ? new Date(Date.parse(`${toDay}T00:00:00Z`) + 24 * 60 * 60 * 1000) : undefined
   return {
-    from: fromDay ? new Date(`${fromDay}T00:00:00Z`).toISOString() : undefined,
-    to: next?.toISOString(),
+    from: fromDay ? athensMidnight(fromDay).toISOString() : undefined,
+    to: toDay ? athensMidnight(toDay, 1).toISOString() : undefined,
   }
 }
 

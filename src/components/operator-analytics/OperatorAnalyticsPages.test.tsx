@@ -299,7 +299,7 @@ describe('an owner session', () => {
       }),
     )
     expect(requested).toContain(
-      `/operator-analytics/audit?operatorId=op1&actorId=u1&from=2026-12-01T00%3A00%3A00.000Z&limit=25`,
+      `/operator-analytics/audit?operatorId=op1&actorId=u1&from=2026-11-30T22%3A00%3A00.000Z&limit=25`,
     )
     expect(screen.getByRole('link', { name: /Export CSV/ })).toHaveAttribute(
       'href',
@@ -343,7 +343,7 @@ describe('an owner session', () => {
     )
     expect(response.status).toBe(200)
     expect(mocks.apiResponse).toHaveBeenCalledWith(
-      '/operator-analytics/audit/export?operatorId=op1&to=2026-12-04T00%3A00%3A00.000Z',
+      '/operator-analytics/audit/export?operatorId=op1&to=2026-12-03T22%3A00%3A00.000Z',
     )
     expect(response.headers.get('content-disposition')).toBe(
       'attachment; filename="activity-log.csv"',
