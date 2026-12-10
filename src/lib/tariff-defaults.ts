@@ -1,5 +1,6 @@
 import { ALL_DAYS_MASK, makeKey } from './tariff-schema'
 import type { TariffDraft } from './tariff-api'
+import { DEFAULT_TIME_ZONE } from '@/lib/time-zones'
 
 interface DefaultDraftOptions {
   name: string
@@ -24,7 +25,7 @@ export function buildDefaultDraft({
     isDefault: asDefault,
     validFrom: null,
     validTo: null,
-    timezone: 'Europe/Athens',
+    timezone: DEFAULT_TIME_ZONE,
     graceMinutes: 0,
     incrementMinutes: 60,
     vehicleTypes: asDefault ? [] : ['car'],

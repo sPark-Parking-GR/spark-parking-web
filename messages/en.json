@@ -1004,6 +1004,8 @@
       "sub": "Name, billing rules, validity and eligible vehicles.",
       "planName": "Plan name",
       "timezone": "Timezone (IANA)",
+      "timezoneSearch": "Search time zones",
+      "timezoneNoResults": "No time zone matches",
       "graceMinutes": "Grace minutes",
       "incrementMinutes": "Increment minutes",
       "validFrom": "Valid from",
@@ -1015,7 +1017,7 @@
       "defaultHint": "Turning this on clears the vehicle types: a default plan applies to every vehicle.",
       "info": {
         "planName": "Internal name shown in plan lists and to staff — not shown to end customers.",
-        "timezone": "IANA zone (e.g. Europe/Athens) used to convert window times and weekdays to local wall-clock time.",
+        "timezone": "Time zone used to turn window times and weekdays into local wall-clock time. Athens unless the facilities are elsewhere.",
         "graceMinutes": "Subtracted from the stay's duration before billing. Stays shorter than this are free; longer stays are billed for duration minus grace.",
         "incrementMinutes": "After grace is subtracted, billable duration rounds up to the next multiple of this value — e.g. a 61-minute stay with a 15-minute increment bills as 75 minutes.",
         "validFrom": "Plan becomes eligible for quoting and booking from this date onward. Leave empty for no start limit.",

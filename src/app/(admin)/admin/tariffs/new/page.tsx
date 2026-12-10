@@ -4,6 +4,7 @@ import { TariffEditor } from '@/components/TariffEditor'
 import { makeKey, ALL_DAYS_MASK } from '@/lib/tariff-schema'
 import { requireSession } from '@/lib/dal'
 import type { TariffDraft } from '@/lib/tariff-api'
+import { DEFAULT_TIME_ZONE } from '@/lib/time-zones'
 
 function buildDefaultDraft(name: string, windowLabel: string): TariffDraft {
   const windowKey = makeKey()
@@ -14,7 +15,7 @@ function buildDefaultDraft(name: string, windowLabel: string): TariffDraft {
     isDefault: false,
     validFrom: null,
     validTo: null,
-    timezone: 'Europe/Athens',
+    timezone: DEFAULT_TIME_ZONE,
     graceMinutes: 0,
     incrementMinutes: 60,
     vehicleTypes: ['car'],

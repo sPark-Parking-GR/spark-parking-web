@@ -2,10 +2,13 @@
 
 import { Tags } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { useMemo } from 'react'
 import { VEHICLE_TYPE_OPTIONS } from '@/lib/tariff-schema'
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from '@/lib/time-zones'
 import { Card, CardHead } from '@/components/portal/Card'
 import { Field } from '@/components/portal/Field'
 import { NumberStepper } from '@/components/portal/NumberStepper'
+import { SearchSelect } from '@/components/portal/SearchSelect'
 import { SwitchField } from '@/components/portal/SwitchField'
 import { FieldInfo } from './FieldInfo'
 import { MultiSelectControl } from './MultiSelectControl'
@@ -39,6 +42,7 @@ function localInputToIso(value: string): string | null {
 
 export function PlanMetaFields({ draft, onChange, index }: Props) {
   const t = useTranslations('tariffs')
+  const zoneOptions = useMemo(() => timeZoneOptions(draft.timezone), [draft.timezone])
   const vehicleOptions = VEHICLE_TYPE_OPTIONS.map((o) => ({
     value: o.value,
     label: t(o.labelKey),
@@ -66,12 +70,13 @@ export function PlanMetaFields({ draft, onChange, index }: Props) {
             />
           </Field>
           <Field id="tariff-timezone" label={t('meta.timezone')} info={t('meta.info.timezone')}>
-            <input
+            <SearchSelect
               id="tariff-timezone"
-              className="pt-input"
-              type="text"
-              value={draft.timezone}
-              onChange={(e) => onChange({ timezone: e.target.value })}
+              options={zoneOptions}
+              value={draft.timezone || DEFAULT_TIME_ZONE}
+              onChange={(timezone) => onChange({ timezone })}
+              placeholder={t('meta.timezoneSearch')}
+              noResultsLabel={t('meta.timezoneNoResults')}
             />
           </Field>
         </div>

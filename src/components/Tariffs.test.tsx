@@ -358,6 +358,17 @@ describe('PlanMetaFields', () => {
     expect(onChange).toHaveBeenLastCalledWith({ vehicleTypes: ['van'], isDefault: false })
   })
 
+  it('picks the time zone from a searchable list that starts on Athens', async () => {
+    const onChange = vi.fn()
+    renderIntl(<PlanMetaFields draft={{ ...DRAFT, timezone: '' }} onChange={onChange} />)
+    const zone = screen.getByRole('combobox', { name: /Timezone/ })
+    expect(zone).toHaveValue('Europe/Athens')
+    await userEvent.clear(zone)
+    await userEvent.type(zone, 'new york')
+    await userEvent.click(screen.getByRole('option', { name: /America\/New York/ }))
+    expect(onChange).toHaveBeenLastCalledWith({ timezone: 'America/New_York' })
+  })
+
   it('steps grace minutes by five', async () => {
     const onChange = vi.fn()
     renderIntl(<PlanMetaFields draft={DRAFT} onChange={onChange} />)
