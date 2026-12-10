@@ -130,12 +130,14 @@ textarea.pt-input {
   .pt-select {
     display: flex;
     align-items: center;
+    gap: 8px;
+    padding-right: 14px;
     background-image: none;
   }
 
   .pt-select::picker-icon {
-    position: absolute;
-    right: 14px;
+    flex: none;
+    margin-inline-start: auto;
     color: var(--muted);
     transition: rotate var(--dur-base);
   }
