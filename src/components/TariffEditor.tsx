@@ -13,7 +13,7 @@ import { WindowsEditor } from './WindowsEditor'
 import { TiersEditor } from './TiersEditor'
 import { RateGrid } from './RateGrid'
 import { CapsEditor } from './CapsEditor'
-import { QuoteSimulator } from './QuoteSimulator'
+import { QuoteSimulator, QuoteTotalBar } from './QuoteSimulator'
 import { DefaultReplacementModal } from './DefaultReplacementModal'
 import { Card, CardHead } from '@/components/portal/Card'
 import { Field } from '@/components/portal/Field'
@@ -333,7 +333,7 @@ export function TariffEditor({
         ) : null}
       </div>
 
-      <div className="pt-sticky">
+      <div className="pt-sticky pt-sticky--fit">
         <QuoteSimulator
           startsAt={startsAt}
           endsAt={endsAt}
@@ -348,6 +348,7 @@ export function TariffEditor({
           }}
         />
       </div>
+      <QuoteTotalBar result={simResult} />
 
       <DefaultReplacementModal
         open={showReplacementModal}

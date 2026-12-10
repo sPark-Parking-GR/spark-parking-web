@@ -1012,7 +1012,7 @@
       "vehicleTypesLabel": "Vehicle types",
       "active": "Active",
       "defaultPlan": "Default plan for this operator",
-      "defaultHint": "Leave vehicle types empty to make this plan eligible to be the default.",
+      "defaultHint": "Turning this on clears the vehicle types: a default plan applies to every vehicle.",
       "info": {
         "planName": "Internal name shown in plan lists and to staff — not shown to end customers.",
         "timezone": "IANA zone (e.g. Europe/Athens) used to convert window times and weekdays to local wall-clock time.",
@@ -1022,7 +1022,7 @@
         "validTo": "Plan stops being eligible for quoting and booking after this date. Leave empty for no end limit.",
         "vehicleTypesLabel": "Limits this plan to the selected vehicle types. Leave empty to price every vehicle type — required for the plan to be eligible as default.",
         "active": "Inactive plans stay saved but can't be assigned to facilities or used for quotes.",
-        "defaultPlan": "Applied automatically to any facility with no plan explicitly assigned. Only available when vehicle types is empty."
+        "defaultPlan": "Applied automatically to any facility with no plan explicitly assigned. A default plan covers every vehicle type, so turning it on clears them and choosing one turns it off."
       }
     },
     "visibility": {

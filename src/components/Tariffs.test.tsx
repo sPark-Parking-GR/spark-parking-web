@@ -317,7 +317,7 @@ describe('PlanMetaFields', () => {
     expect(onChange).toHaveBeenLastCalledWith({ name: 'Standard!' })
   })
 
-  it('exposes active and default as switches and locks default while vehicles are restricted', async () => {
+  it('exposes active and default as switches; turning default on clears the vehicle types', async () => {
     const onChange = vi.fn()
     const { rerender } = renderIntl(<PlanMetaFields draft={DRAFT} onChange={onChange} />)
 
@@ -334,8 +334,19 @@ describe('PlanMetaFields', () => {
         <PlanMetaFields draft={{ ...DRAFT, vehicleTypes: ['car'] }} onChange={onChange} />
       </NextIntlClientProvider>,
     )
-    expect(screen.getByRole('switch', { name: /Default plan/ })).toBeDisabled()
-    expect(screen.getByText(/Leave vehicle types empty/)).toBeInTheDocument()
+    const restricted = screen.getByRole('switch', { name: /Default plan/ })
+    expect(restricted).toBeEnabled()
+    expect(screen.getByText(/Turning this on clears the vehicle types/)).toBeInTheDocument()
+    await userEvent.click(restricted)
+    expect(onChange).toHaveBeenLastCalledWith({ isDefault: true, vehicleTypes: [] })
+  })
+
+  it('turns the default off once a vehicle type is chosen', async () => {
+    const onChange = vi.fn()
+    renderIntl(<PlanMetaFields draft={{ ...DRAFT, isDefault: true }} onChange={onChange} />)
+    const group = screen.getByRole('group', { name: /Vehicle types/ })
+    await userEvent.click(within(group).getByRole('button', { name: 'Car' }))
+    expect(onChange).toHaveBeenLastCalledWith({ vehicleTypes: ['car'], isDefault: false })
   })
 
   it('names the vehicle group by its label and toggles a type', async () => {
@@ -344,7 +355,7 @@ describe('PlanMetaFields', () => {
 
     const group = screen.getByRole('group', { name: /Vehicle types/ })
     await userEvent.click(within(group).getByRole('button', { name: 'Van' }))
-    expect(onChange).toHaveBeenLastCalledWith({ vehicleTypes: ['van'] })
+    expect(onChange).toHaveBeenLastCalledWith({ vehicleTypes: ['van'], isDefault: false })
   })
 
   it('steps grace minutes by five', async () => {
@@ -516,7 +527,8 @@ describe('QuoteSimulator', () => {
     expect(screen.getByText('Updating…')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Subtotal' })).toBeInTheDocument()
     expect(screen.getByRole('cell', { name: '€4.50' })).toBeInTheDocument()
-    expect(screen.getByText('EUR €4.50')).toBeInTheDocument()
+    const total = screen.getByText('Total').closest('div')
+    expect(total).toHaveTextContent(/^Total€4\.50$/)
   })
 
   it('announces a failed quote as a status', () => {

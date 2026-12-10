@@ -139,7 +139,12 @@ export function PlanMetaFields({ draft, onChange, index }: Props) {
             options={vehicleOptions}
             value={draft.vehicleTypes}
             labelledBy="tariff-vehicles-label"
-            onChange={(vehicleTypes) => onChange({ vehicleTypes: vehicleTypes as VehicleType[] })}
+            onChange={(next) => {
+              const vehicleTypes = next as VehicleType[]
+              onChange(
+                vehicleTypes.length > 0 ? { vehicleTypes, isDefault: false } : { vehicleTypes },
+              )
+            }}
           />
         </div>
 
@@ -157,8 +162,9 @@ export function PlanMetaFields({ draft, onChange, index }: Props) {
             info={t('meta.info.defaultPlan')}
             help={draft.vehicleTypes.length > 0 ? t('meta.defaultHint') : undefined}
             checked={draft.isDefault}
-            disabled={draft.vehicleTypes.length > 0}
-            onChange={(isDefault) => onChange({ isDefault })}
+            onChange={(isDefault) =>
+              onChange(isDefault ? { isDefault, vehicleTypes: [] } : { isDefault })
+            }
           />
         </div>
       </div>

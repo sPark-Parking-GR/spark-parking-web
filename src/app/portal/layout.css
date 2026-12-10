@@ -53,6 +53,51 @@
   min-width: 0;
 }
 
+/* A side panel never taller than the scroll area below the 64px top bar: its body scrolls and
+   its foot (a total, an action) stays in view. */
+.pt-sticky--fit {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 64px - 40px);
+}
+
+.pt-sticky--fit > .pt-card--fit {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.pt-card--fit > .pt-cbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.pt-cfoot--sum {
+  display: block;
+  margin: 0;
+}
+
+/* A summary row pinned to the bottom of the scroll area while its source is out of view. */
+.pt-totalbar {
+  grid-column: 1 / -1;
+  position: sticky;
+  bottom: 12px;
+  z-index: var(--z-above);
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 18px;
+  background: var(--card-2);
+  border: 1px solid var(--line-hi);
+  border-radius: var(--r-lg);
+  box-shadow: 0 12px 30px -12px var(--c-black-60);
+}
+
+.pt-totalbar[hidden] {
+  display: none;
+}
+
 @container content (max-width: 979px) {
   .pt-split,
   .pt-split--end {
@@ -61,6 +106,10 @@
 
   .pt-sticky {
     position: static;
+  }
+
+  .pt-sticky--fit {
+    max-height: none;
   }
 }
 
