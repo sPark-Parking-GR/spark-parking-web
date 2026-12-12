@@ -77,10 +77,7 @@ export interface PublicReview {
  * 24 hours. Both apply only to writing a new review; an existing one stays editable.
  */
 export type ReviewIneligibleReason =
-  | 'EMAIL_NOT_VERIFIED'
-  | 'NOT_REVIEWABLE'
-  | 'ACCOUNT_TOO_NEW'
-  | 'DAILY_LIMIT'
+  'EMAIL_NOT_VERIFIED' | 'NOT_REVIEWABLE' | 'ACCOUNT_TOO_NEW' | 'DAILY_LIMIT'
 
 export interface ReviewEligibility {
   canReview: boolean

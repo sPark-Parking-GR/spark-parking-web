@@ -7,13 +7,7 @@ import { describePayload } from '@/lib/audit-payload'
 const REDACTED = '[REDACTED]'
 
 /** What an audit entry recorded: who, when, from where, and the payload as a diff. */
-export async function AuditEntryDetail({
-  entry,
-  when,
-}: {
-  entry: AuditLogDetail
-  when: string
-}) {
+export async function AuditEntryDetail({ entry, when }: { entry: AuditLogDetail; when: string }) {
   const t = await getTranslations('insights.audit')
   const { changes, details } = describePayload(entry.payload)
   const show = (value: string) => (value === REDACTED ? t('detail.redacted') : value)
@@ -35,7 +29,10 @@ export async function AuditEntryDetail({
               : `${entry.entityType} · ${entry.entityId}`,
             wide: true,
           },
-          { label: t('detail.ip'), value: <span className="pt-mono">{entry.ipAddress ?? none}</span> },
+          {
+            label: t('detail.ip'),
+            value: <span className="pt-mono">{entry.ipAddress ?? none}</span>,
+          },
           {
             label: t('detail.requestId'),
             value: <span className="pt-mono">{entry.requestId ?? none}</span>,

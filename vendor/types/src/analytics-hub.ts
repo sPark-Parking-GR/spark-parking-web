@@ -31,11 +31,13 @@ export const ANALYTICS_AUDIENCES = ['owner', 'staff'] as const
 export type AnalyticsAudience = (typeof ANALYTICS_AUDIENCES)[number]
 
 /** Sections that exist at all for an audience; granting one outside it means nothing. */
-export const ANALYTICS_SECTIONS_BY_AUDIENCE: Record<AnalyticsAudience, readonly AnalyticsSection[]> =
-  {
-    owner: ['facilityInsights', 'portfolio', 'ratings', 'revenue', 'teamPerformance', 'teamAudit'],
-    staff: ['facilityInsights', 'portfolio', 'ratings', 'revenue', 'myActivity'],
-  }
+export const ANALYTICS_SECTIONS_BY_AUDIENCE: Record<
+  AnalyticsAudience,
+  readonly AnalyticsSection[]
+> = {
+  owner: ['facilityInsights', 'portfolio', 'ratings', 'revenue', 'teamPerformance', 'teamAudit'],
+  staff: ['facilityInsights', 'portfolio', 'ratings', 'revenue', 'myActivity'],
+}
 
 export function isAnalyticsSection(value: string): value is AnalyticsSection {
   return (ANALYTICS_SECTIONS as readonly string[]).includes(value)

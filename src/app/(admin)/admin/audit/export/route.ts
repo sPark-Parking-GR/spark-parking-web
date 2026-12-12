@@ -49,7 +49,8 @@ export async function GET(request: Request): Promise<Response> {
   return new Response(upstream.body, {
     status: 200,
     headers: {
-      'Content-Type': format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8',
+      'Content-Type':
+        format === 'csv' ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8',
       'Content-Disposition': `attachment; filename="${safeName}"`,
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
