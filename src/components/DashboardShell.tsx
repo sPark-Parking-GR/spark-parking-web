@@ -10,7 +10,7 @@ import { ToastProvider } from '@/components/portal/Toast'
 import { TopBar } from '@/components/TopBar'
 import { tabItemsFor, type NavItem } from '@/lib/nav'
 import { initialsOf } from '@/lib/shell-account'
-import { roleLabelFor } from '@/lib/shell-account-server'
+import { currentDisplayName, roleLabelFor } from '@/lib/shell-account-server'
 import { SIDEBAR_COOKIE, SIDEBAR_RAIL } from '@/lib/shell-prefs'
 import { isPlatformRole } from '@spark/types'
 import type { AuthUser } from '@spark/types'
@@ -23,15 +23,20 @@ interface DashboardShellProps {
 }
 
 export async function DashboardShell({ items, user, extras, children }: DashboardShellProps) {
-  const name = user.displayName ?? user.email
+  const [displayName, roleLabel, cookieStore] = await Promise.all([
+    currentDisplayName(user),
+    roleLabelFor(user.role),
+    cookies(),
+  ])
+  const name = displayName ?? user.email
   const account = {
     name,
     email: user.email,
-    roleLabel: await roleLabelFor(user.role),
+    roleLabel,
     initials: initialsOf(name),
   }
   const isPlatform = isPlatformRole(user.role)
-  const collapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === SIDEBAR_RAIL
+  const collapsed = cookieStore.get(SIDEBAR_COOKIE)?.value === SIDEBAR_RAIL
 
   return (
     <DashboardLoadingProvider>
