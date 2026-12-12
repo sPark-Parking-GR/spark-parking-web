@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Montserrat_Alternates } from 'next/font/google'
 import { cookies, headers } from 'next/headers'
 import { NextIntlClientProvider } from 'next-intl'
 import { tokenCss } from '@spark/ui'
@@ -7,23 +6,13 @@ import { AppThemeProvider } from '../components/AppThemeProvider'
 import { DocumentTitle } from '../components/DocumentTitle'
 import { PageTransitionOverlayProvider } from '../components/PageTransitionOverlay'
 import { resolveLocale } from '../i18n/locales'
+import '@fontsource-variable/inter/wght.css'
+import '@fontsource/montserrat-alternates/500.css'
+import '@fontsource/montserrat-alternates/600.css'
+import '@fontsource/montserrat-alternates/700.css'
 import './globals.css'
 import './dashboard-shell.css'
 import './portal/index.css'
-
-const inter = Inter({
-  subsets: ['latin', 'greek'],
-  weight: ['400', '500', '600'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-
-const montserratAlternates = Montserrat_Alternates({
-  subsets: ['latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'sPark Portal',
@@ -57,11 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = (await import(`../../messages/${locale}.json`)).default
 
   return (
-    <html
-      lang={locale}
-      className={`${inter.variable} ${montserratAlternates.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} suppressHydrationWarning>
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeStyle }} />
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />

@@ -166,6 +166,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/inter':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/montserrat-alternates':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@spark/types':
         specifier: workspace:*
         version: link:vendor/types
@@ -350,6 +356,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource-variable/inter@5.3.1':
+    resolution: {integrity: sha512-McJ04rv2/XRd98ijTMKdCTKTDn3DLEiKQ3ZwZ2/DZ+SZPLDVyBkmECYEOV322SwIljiiUzis+IZ6NxZ7+bUPQQ==}
+
+  '@fontsource/montserrat-alternates@5.3.1':
+    resolution: {integrity: sha512-hPJcNM9wAdCMjvESPpbVVGma8pizFET9tb7btvbzxrdPjoSgE7f8PJccuezosY5JUf3XXQB9KcVAccX3Z0IqgQ==}
 
   '@formatjs/fast-memoize@3.1.7':
     resolution: {integrity: sha512-zXfhLpvA6T7+efdt9JLbBwZ00tT7NsBMDVnDu8rpHeNNv8KfRZAMo2gkG0k9lK/Nzc//3kJ9pImsfuJxk3KhUA==}
@@ -2841,6 +2853,10 @@ snapshots:
   '@eslint/js@8.57.1': {}
 
   '@exodus/bytes@1.16.0': {}
+
+  '@fontsource-variable/inter@5.3.1': {}
+
+  '@fontsource/montserrat-alternates@5.3.1': {}
 
   '@formatjs/fast-memoize@3.1.7': {}
 
