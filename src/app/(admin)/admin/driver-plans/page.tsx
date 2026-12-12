@@ -5,6 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { DriverPlanTable } from '@/components/DriverPlanTable'
 import { listDriverPlans } from '@/lib/driver-plan-api'
 import { ApiError, AuthRequiredError } from '@/lib/api'
@@ -34,29 +35,33 @@ export default async function AdminDriverPlansPage() {
   }
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader
         title={t('list.title')}
         description={t('list.description')}
         actions={
-          <Link href={`${DRIVER_PLANS_PATH}/new`} className="btn btn--primary">
+          <Link href={`${DRIVER_PLANS_PATH}/new`} className="pt-btn pt-btn--pri">
             <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
             {t('list.newPlan')}
           </Link>
         }
       />
 
-      <div className="table-toolbar table-toolbar--count">
-        <span className="text-secondary table-toolbar__count">
-          {t('list.count', { count: items.length })}
-        </span>
-      </div>
+      <Toolbar count={t('list.count', { count: items.length })} />
 
       {items.length === 0 ? (
-        <EmptyState title={t('list.empty.title')} message={t('list.empty.default')} />
+        <EmptyState
+          title={t('list.empty.title')}
+          message={t('list.empty.default')}
+          action={
+            <Link href={`${DRIVER_PLANS_PATH}/new`} className="pt-btn pt-btn--pri pt-btn--sm">
+              {t('list.newPlan')}
+            </Link>
+          }
+        />
       ) : (
         <DriverPlanTable items={items} basePath={DRIVER_PLANS_PATH} />
       )}
-    </>
+    </div>
   )
 }

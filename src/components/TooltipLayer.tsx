@@ -18,12 +18,15 @@ const HIDDEN: TipState = { text: '', pos: 'top', x: -9999, y: -9999, show: false
 export function TooltipLayer() {
   const ref = useRef<HTMLDivElement>(null)
   const anchor = useRef<HTMLElement | null>(null)
+  // A pressed control keeps the pointer over it while its state (and tooltip) changes, so it
+  // stays quiet until the pointer leaves rather than lingering with stale text.
+  const pressed = useRef<HTMLElement | null>(null)
   const [tip, setTip] = useState<TipState>(HIDDEN)
 
   useEffect(() => {
     function enter(e: Event) {
       const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tooltip]')
-      if (!el || el === anchor.current) return
+      if (!el || el === anchor.current || el === pressed.current) return
       const text = el.getAttribute('data-tooltip')
       if (!text) return
       anchor.current = el
@@ -38,9 +41,11 @@ export function TooltipLayer() {
 
     function leave(e: Event) {
       const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tooltip]')
-      if (!el || el !== anchor.current) return
+      if (!el) return
       const related = (e as MouseEvent | FocusEvent).relatedTarget as Node | null
       if (related && el.contains(related)) return
+      if (el === pressed.current) pressed.current = null
+      if (el !== anchor.current) return
       anchor.current = null
       setTip((p) => ({ ...p, show: false }))
     }
@@ -51,7 +56,15 @@ export function TooltipLayer() {
       setTip((p) => ({ ...p, show: false }))
     }
 
+    function press(e: Event) {
+      const el = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-tooltip]')
+      if (!el) return
+      pressed.current = el
+      dismiss()
+    }
+
     document.addEventListener('mouseover', enter)
+    document.addEventListener('click', press, true)
     document.addEventListener('mouseout', leave)
     document.addEventListener('focusin', enter)
     document.addEventListener('focusout', leave)
@@ -59,6 +72,7 @@ export function TooltipLayer() {
     window.addEventListener('resize', dismiss)
     return () => {
       document.removeEventListener('mouseover', enter)
+      document.removeEventListener('click', press, true)
       document.removeEventListener('mouseout', leave)
       document.removeEventListener('focusin', enter)
       document.removeEventListener('focusout', leave)

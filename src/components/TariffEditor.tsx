@@ -1,26 +1,30 @@
 'use client'
 
 import { useActionState, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { useFormStatus } from 'react-dom'
-import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, AlertTriangle } from 'lucide-react'
+import { Building2 } from 'lucide-react'
 import { saveTariffPlanAction } from '@/lib/tariff-actions'
 import { simulateTariffAction } from '@/lib/tariff-actions'
 import { tariffDraftSchema, buildRateGrid } from '@/lib/tariff-schema'
 import { PlanMetaFields } from './PlanMetaFields'
+import { UpgradeLink } from './PlanGate'
 import { WindowsEditor } from './WindowsEditor'
 import { TiersEditor } from './TiersEditor'
 import { RateGrid } from './RateGrid'
 import { CapsEditor } from './CapsEditor'
 import { QuoteSimulator } from './QuoteSimulator'
 import { DefaultReplacementModal } from './DefaultReplacementModal'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
+import { SaveFooter } from '@/components/portal/SaveFooter'
+import { useUnsavedChangesGuard } from '@/components/portal/useUnsavedChangesGuard'
 import type { TariffActionResult, SimulateActionResult } from '@/lib/tariff-actions'
 import type {
   TariffCap,
   TariffDraft,
   TariffPlanListItem,
-  TariffRate,
   TariffTier,
   TariffWindow,
 } from '@/lib/tariff-api'
@@ -32,6 +36,8 @@ interface Props {
   plan?: TariffDraft
   plans?: TariffPlanListItem[]
   isPlatformAdmin?: boolean
+  /** Where a successful create goes instead of the tariff list (the setup wizard). */
+  returnTo?: string
 }
 
 const INITIAL_STATE: TariffActionResult = { ok: true }
@@ -44,6 +50,7 @@ type Action =
   | { type: 'rate'; tierKey: string; windowKey: string; priceCents: number }
   | { type: 'currency'; currency: string }
   | { type: 'caps'; caps: TariffCap[] }
+  | { type: 'reset'; draft: TariffDraft }
 
 function planCurrency(draft: TariffDraft): string {
   return draft.rates[0]?.currency ?? 'EUR'
@@ -86,6 +93,8 @@ function reducer(draft: TariffDraft, action: Action): TariffDraft {
       return { ...draft, rates: draft.rates.map((r) => ({ ...r, currency: action.currency })) }
     case 'caps':
       return { ...draft, caps: action.caps }
+    case 'reset':
+      return action.draft
     default:
       return draft
   }
@@ -101,51 +110,19 @@ function defaultSimWindow(): { startsAt: string; endsAt: string } {
   return { startsAt: fmt(start), endsAt: fmt(end) }
 }
 
-function SubmitButton({ mode }: { mode: 'create' | 'edit' }) {
-  const { pending } = useFormStatus()
+export function TariffEditor({
+  mode,
+  planId,
+  plan,
+  plans,
+  isPlatformAdmin = false,
+  returnTo,
+}: Props) {
   const t = useTranslations('tariffs')
-  return (
-    <button type="submit" className="btn btn--primary" disabled={pending}>
-      {pending
-        ? t('editor.saving')
-        : mode === 'create'
-          ? t('editor.createPlan')
-          : t('editor.saveChanges')}
-    </button>
-  )
-}
-
-interface ReplacementModalStatusProps {
-  open: boolean
-  candidates: { id: string; name: string }[]
-  error: string | null
-  onClose: () => void
-  onConfirm: (candidateId: string) => void
-}
-
-function ReplacementModalStatus({
-  open,
-  candidates,
-  error,
-  onClose,
-  onConfirm,
-}: ReplacementModalStatusProps) {
-  const { pending } = useFormStatus()
-  return (
-    <DefaultReplacementModal
-      open={open}
-      onClose={onClose}
-      candidates={candidates}
-      pending={pending}
-      error={error}
-      onConfirm={onConfirm}
-    />
-  )
-}
-
-export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = false }: Props) {
-  const t = useTranslations('tariffs')
+  const router = useRouter()
   const [draft, dispatch] = useReducer(reducer, plan as TariffDraft)
+  const [baseline] = useState(() => JSON.stringify(plan))
+  const [resetCount, setResetCount] = useState(0)
   const [newDefaultPlanId, setNewDefaultPlanId] = useState<string | undefined>(undefined)
   const formRef = useRef<HTMLFormElement>(null)
 
@@ -153,7 +130,13 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
     () => saveTariffPlanAction.bind(null, planId ?? null, newDefaultPlanId),
     [planId, newDefaultPlanId],
   )
-  const [state, formAction] = useActionState(boundSave, INITIAL_STATE)
+  const [state, formAction, pending] = useActionState(boundSave, INITIAL_STATE)
+
+  const trialExpired = !state.ok && state.errorKey === 'errors.trialExpired'
+  useEffect(() => {
+    // The create page swaps the editor for the plan picker once the trial is over.
+    if (trialExpired && mode === 'create') router.refresh()
+  }, [trialExpired, mode, router])
 
   const replacementCandidates = useMemo(
     () =>
@@ -226,49 +209,83 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
     }
   }
 
+  function handleDiscard() {
+    dispatch({ type: 'reset', draft: JSON.parse(baseline) as TariffDraft })
+    setResetCount((n) => n + 1)
+  }
+
   const showReplacementModal = !state.ok && Boolean(state.requiresDefaultReplacement)
+  const edited = draftKey !== baseline
+  const dirty = mode === 'create' || edited
+  const guard = useUnsavedChangesGuard(edited && !pending)
+  const showVisibility = mode === 'create' && isPlatformAdmin
 
-  return (
-    <form ref={formRef} action={formAction} onSubmit={handleSubmit} className="tariff-editor">
-      <input type="hidden" name="draft" value={draftKey} />
-
-      <div className="tariff-editor__left">
-        {state && !state.ok && !state.requiresDefaultReplacement ? (
-          <p className="form-banner form-banner--error" role="alert">
-            <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-            {state.errorKey === 'errors.limitExceeded' && !isPlatformAdmin ? (
-              <span className="form-banner__body">
+  const saveBar = (
+    <>
+      {state && !state.ok && !state.requiresDefaultReplacement ? (
+        <div className="pt-cbody">
+          <Notice tone="bad" role="alert">
+            {(state.errorKey === 'errors.limitExceeded' ||
+              state.errorKey === 'errors.trialExpired') &&
+            !isPlatformAdmin ? (
+              <span className="pt-cluster">
                 <span>{state.detail ?? t(state.errorKey)}</span>
-                <Link href="/dashboard/billing" className="btn btn--sm btn--secondary">
-                  {t('upgradeCta')}
-                </Link>
+                <UpgradeLink label={t('upgradeCta')} />
               </span>
             ) : (
               (state.detail ?? t(state.errorKey))
             )}
-          </p>
-        ) : null}
+          </Notice>
+        </div>
+      ) : null}
+      <SaveFooter
+        dirty={dirty}
+        pending={pending}
+        disabled={!clientValidation.ok}
+        onDiscard={handleDiscard}
+        saveLabel={mode === 'create' ? t('editor.createPlan') : t('editor.saveChanges')}
+      />
+    </>
+  )
 
+  return (
+    <form
+      ref={formRef}
+      action={formAction}
+      onSubmit={handleSubmit}
+      className="pt-split pt-split--end"
+    >
+      <input type="hidden" name="draft" value={draftKey} />
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo} /> : null}
+      {guard}
+
+      <div className="pt-col">
         {!clientValidation.ok ? (
-          <div className="form-banner form-banner--warning" role="status">
-            <AlertTriangle size={18} strokeWidth={2} aria-hidden="true" />
-            <div className="form-banner__body">
-              <strong>{t('editor.fixBeforeSaving')}</strong>
-              <ul>
-                {Array.from(new Set(clientValidation.issues)).map((msg) => (
-                  <li key={msg}>{msg}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <Notice tone="warn" role="status">
+            <b>{t('editor.fixBeforeSaving')}</b>
+            <ul>
+              {Array.from(new Set(clientValidation.issues)).map((msg) => (
+                <li key={msg}>{msg}</li>
+              ))}
+            </ul>
+          </Notice>
         ) : null}
 
-        <PlanMetaFields draft={draft} onChange={(patch) => dispatch({ type: 'meta', patch })} />
+        <PlanMetaFields
+          draft={draft}
+          onChange={(patch) => dispatch({ type: 'meta', patch })}
+          index={1}
+        />
         <WindowsEditor
           windows={draft.windows}
           onChange={(windows) => dispatch({ type: 'windows', windows })}
+          index={2}
         />
-        <TiersEditor tiers={draft.tiers} onChange={(tiers) => dispatch({ type: 'tiers', tiers })} />
+        <TiersEditor
+          tiers={draft.tiers}
+          onChange={(tiers) => dispatch({ type: 'tiers', tiers })}
+          index={3}
+        />
         <RateGrid
           tiers={draft.tiers}
           windows={draft.windows}
@@ -278,34 +295,45 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
             dispatch({ type: 'rate', tierKey, windowKey, priceCents })
           }
           onChangeCurrency={(currency) => dispatch({ type: 'currency', currency })}
+          index={4}
         />
-        <CapsEditor caps={draft.caps} onChange={(caps) => dispatch({ type: 'caps', caps })} />
+        <CapsEditor
+          key={resetCount}
+          caps={draft.caps}
+          onChange={(caps) => dispatch({ type: 'caps', caps })}
+          index={5}
+        >
+          {showVisibility ? null : saveBar}
+        </CapsEditor>
 
-        {mode === 'create' && isPlatformAdmin ? (
-          <section className="editor-section card">
-            <div className="editor-section__head">
-              <h3 className="h-heading">{t('visibility.heading')}</h3>
+        {showVisibility ? (
+          <Card index={6} labelledBy="tariff-visibility-title">
+            <CardHead
+              titleId="tariff-visibility-title"
+              icon={<Building2 size={20} strokeWidth={1.8} />}
+              tone="blue"
+              title={t('visibility.heading')}
+              sub={t('visibility.sub')}
+            />
+            <div className="pt-cbody pt-form">
+              <Field id="tariff-operator-id" label={t('visibility.operatorIdLabel')}>
+                <input
+                  id="tariff-operator-id"
+                  className="pt-input"
+                  type="text"
+                  value={draft.operatorId ?? ''}
+                  onChange={(e) =>
+                    dispatch({ type: 'meta', patch: { operatorId: e.target.value || undefined } })
+                  }
+                />
+              </Field>
             </div>
-            <label className="field">
-              <span className="field__label">{t('visibility.operatorIdLabel')}</span>
-              <input
-                className="input"
-                type="text"
-                value={draft.operatorId ?? ''}
-                onChange={(e) =>
-                  dispatch({ type: 'meta', patch: { operatorId: e.target.value || undefined } })
-                }
-              />
-            </label>
-          </section>
+            {saveBar}
+          </Card>
         ) : null}
-
-        <div className="form-actions">
-          <SubmitButton mode={mode} />
-        </div>
       </div>
 
-      <div className="tariff-editor__right">
+      <div className="pt-sticky pt-sticky--fit">
         <QuoteSimulator
           startsAt={startsAt}
           endsAt={endsAt}
@@ -321,9 +349,10 @@ export function TariffEditor({ mode, planId, plan, plans, isPlatformAdmin = fals
         />
       </div>
 
-      <ReplacementModalStatus
+      <DefaultReplacementModal
         open={showReplacementModal}
         candidates={replacementCandidates}
+        pending={pending}
         error={!state.ok && newDefaultPlanId ? (state.detail ?? t(state.errorKey)) : null}
         onClose={() => setNewDefaultPlanId(undefined)}
         onConfirm={handleReplacementConfirm}

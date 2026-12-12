@@ -11,12 +11,12 @@ export function FieldInfo({ text, pos = 'top' }: Props) {
   return (
     <button
       type="button"
-      className="field-info"
+      className="pt-finfo"
       data-tooltip={text}
       data-tooltip-pos={pos}
       aria-label={text}
     >
-      <Info size={12} strokeWidth={2.5} aria-hidden="true" />
+      <Info size={14} strokeWidth={2} aria-hidden="true" />
     </button>
   )
 }

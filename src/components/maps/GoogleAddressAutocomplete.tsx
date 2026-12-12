@@ -13,6 +13,9 @@ export interface AddressAutocompleteProps {
   required?: boolean
   disabled?: boolean
   className?: string
+  id?: string
+  invalid?: boolean
+  describedBy?: string
 }
 
 const DEBOUNCE_MS = 350
@@ -25,6 +28,9 @@ function AutocompleteInput({
   required,
   disabled,
   className,
+  id,
+  invalid,
+  describedBy,
 }: AddressAutocompleteProps) {
   const placesLib = useMapsLibrary('places')
   const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null)
@@ -105,14 +111,17 @@ function AutocompleteInput({
 
   return (
     <div
-      className="address-autocomplete"
+      className="pt-combo"
       ref={containerRef}
       onBlur={(e) => {
         if (!containerRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false)
       }}
     >
       <input
+        id={id}
         className={className}
+        aria-invalid={invalid ? true : undefined}
+        aria-describedby={describedBy}
         type="text"
         name={name}
         value={value}
@@ -128,27 +137,21 @@ function AutocompleteInput({
         aria-controls={`${name}-suggestions`}
       />
       {open ? (
-        <ul id={`${name}-suggestions`} className="address-autocomplete__list" role="listbox">
+        <ul id={`${name}-suggestions`} className="pt-combo__list" role="listbox">
           {suggestions.map((prediction, i) => (
             <li
               key={prediction.placeId}
               role="option"
               aria-selected={i === highlighted}
-              className={`address-autocomplete__option${i === highlighted ? ' is-highlighted' : ''}`}
+              className="pt-combo__opt"
               onMouseDown={(e) => {
                 e.preventDefault()
                 void select(prediction)
               }}
               onMouseEnter={() => setHighlighted(i)}
             >
-              <span className="address-autocomplete__main">
-                {prediction.mainText?.text ?? prediction.text.text}
-              </span>
-              {prediction.secondaryText ? (
-                <span className="address-autocomplete__secondary">
-                  {prediction.secondaryText.text}
-                </span>
-              ) : null}
+              {prediction.mainText?.text ?? prediction.text.text}
+              {prediction.secondaryText ? <small>{prediction.secondaryText.text}</small> : null}
             </li>
           ))}
         </ul>
@@ -164,10 +167,16 @@ function PlainAddressInput({
   required,
   disabled,
   className,
+  id,
+  invalid,
+  describedBy,
 }: AddressAutocompleteProps) {
   return (
     <input
+      id={id}
       className={className}
+      aria-invalid={invalid ? true : undefined}
+      aria-describedby={describedBy}
       type="text"
       name={name}
       value={value}

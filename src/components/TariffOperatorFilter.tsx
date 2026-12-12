@@ -31,10 +31,11 @@ export function TariffOperatorFilter({ operators }: Props) {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.operatorAria')}
+        aria-busy={isPending ? true : undefined}
         value={searchParams.get('operatorId') ?? ''}
         onChange={(e) => setOperator(e.target.value)}
       >
@@ -45,7 +46,7 @@ export function TariffOperatorFilter({ operators }: Props) {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

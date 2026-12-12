@@ -19,14 +19,14 @@ Because step 3 is a separate route, the stepper in the profile card drives steps
 ### What changed
 
 - **Header link**: `ProfileLink` (client) wraps the user block; `aria-current="page"` on `/dashboard/profile` and a 2px brand ring on the avatar. Header title on the phone now reads "Profile" there.
-- **Layout**: `profile.css`. Two columns at 980px content width and above (300px sticky identity card), single column with a compact strip below. Container queries on the shell's `content` container.
+- **Layout**: the shared portal primitives in `portal.css` (`pt-split`, `pt-idc`, `pt-sticky`; see `docs/portal-ui.md`). Two columns at 980px content width and above (300px sticky identity card), single column with a compact strip below. Container queries on the shell's `content` container.
 - **Identity card**: cover glows, 88/72/60px avatar, live name and initials, avatar bump, "Add your name" hint, scroll-spy nav with `aria-current="location"`.
 - **Details**: `FloatingInput` (login component) restyled for the dashboard; read-only email with lock and tooltip; dirty/discard/save, 1.6s "Saved", toast, inline error with Try again, 120-character limit with live counter (the real rule, not the mockup's 80), sticky floating bar under 640px.
-- **Password**: `Stepper` (shared with the reset page), steps 1 and 2 with directional slide and heading focus, Caps Lock warning (existing `PasswordField`), wrong password clears and refocuses, 30s resend countdown, "Start over".
+- **Password**: `StepIndicator` (shared with the reset page), steps 1 and 2 with directional slide and heading focus, Caps Lock warning (existing `PasswordField`), wrong password clears and refocuses, 30s resend countdown, "Start over".
 - **Reset-link panel**: idle / sent (with cooldown) / failed.
 - **Reset page**: stepper (steps 1-2 done), four-segment length meter (`PasswordLengthMeter segmented`), live "At least 8 characters" rule, field error retired on typing.
 - **States**: `loading.tsx` skeleton mirroring the layout, with `aria-busy` and the header progress line; `error.tsx` card with Try again.
-- **Toast**: new small `useToast` (the app had none).
+- **Toast**: `useToast` from `components/portal/Toast`.
 - **i18n**: en/el parity (2050 keys); superseded copy keys removed.
 - Removed `ProfileForm`, `ChangePasswordForm`, `ProfileForgotPasswordSection` (replaced). `DashboardShell` role labels moved to `lib/shell-account-server.ts` so the page reuses them.
 

@@ -1,0 +1,30 @@
+/* ===== editable grid table (inputs in cells, sticky row header) ===== */
+.pt-tbl--grid th[scope='row'] {
+  position: sticky;
+  left: 0;
+  z-index: var(--z-raised);
+  background: var(--card);
+  color: var(--fg);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.pt-tbl--grid td {
+  padding: 8px 6px;
+}
+
+.pt-tbl--grid tbody tr:hover {
+  background: none;
+}
+
+.pt-tbl--grid .pt-affix {
+  min-width: 112px;
+}
+
+.pt-tbl--grid .pt-input {
+  height: 38px;
+  font-variant-numeric: tabular-nums;
+}

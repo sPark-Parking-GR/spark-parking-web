@@ -33,6 +33,22 @@ export interface PlaceSearchOptions {
   types?: string[]
 }
 
+export interface AutocompleteOptions {
+  lat?: number
+  lng?: number
+  language?: string
+  country?: string
+  limit?: number
+}
+
+export interface PlaceSuggestion {
+  id: string
+  title: string
+  subtitle: string
+  lat: number
+  lng: number
+}
+
 export interface PlaceOpeningPeriodPoint {
   day: number
   hour: number
@@ -77,6 +93,24 @@ export interface Route {
 export interface DistanceResult {
   originIndex: number
   destinationIndex: number
+  distanceMeters: number
+  durationSeconds: number
+}
+
+export type RoutingMode = 'driving' | 'walking'
+
+export interface RoutingOptions {
+  mode?: RoutingMode
+}
+
+export interface RoutePath {
+  distanceMeters: number
+  durationSeconds: number
+  /** [lng, lat] pairs, GeoJSON order, ready to draw as a map line. */
+  coordinates: Array<[number, number]>
+}
+
+export interface MatrixCell {
   distanceMeters: number
   durationSeconds: number
 }

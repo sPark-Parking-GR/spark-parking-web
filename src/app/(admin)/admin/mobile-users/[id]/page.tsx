@@ -1,19 +1,49 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { ChevronLeft, AlertCircle, Smartphone } from 'lucide-react'
+import {
+  Activity,
+  Check,
+  CreditCard,
+  KeyRound,
+  LifeBuoy,
+  Smartphone,
+  TriangleAlert,
+  X,
+} from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
 import { hasPlatformPermission } from '@spark/types'
-import { Badge } from '@spark/ui'
 import { PageHeader } from '@/components/PageHeader'
 import { MobileUserActions } from '@/components/MobileUserActions'
+import { Card, CardHead } from '@/components/portal/Card'
+import { DataTable } from '@/components/portal/DataTable'
+import { KeyValueGrid } from '@/components/portal/KeyValueGrid'
+import { Notice } from '@/components/portal/Notice'
+import { StateBlock } from '@/components/portal/StateBlock'
+import { StatusPill } from '@/components/portal/StatusPill'
+import type { Tone } from '@/components/portal/tone'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
 import { getMobileUser } from '@/lib/mobile-user-api'
-import { MOBILE_STATUS_BADGE_VARIANT, formatMobileDate } from '@/lib/mobile-user-format'
-import type { MobileUserDetail } from '@/lib/mobile-user-schema'
+import { formatMobileDate } from '@/lib/mobile-user-format'
+import type { MobileUserDetail, MobileUserStatus } from '@/lib/mobile-user-schema'
+import { initialsOf } from '@/lib/shell-account'
 
 interface PageProps {
   params: Promise<{ id: string }>
+}
+
+const STATUS_TONE: Record<MobileUserStatus, Tone> = {
+  ACTIVE: 'good',
+  DEACTIVATED: 'neutral',
+  SUSPENDED: 'bad',
+  DELETED: 'bad',
+}
+
+const STATUS_ICON: Record<MobileUserStatus, typeof Check> = {
+  ACTIVE: Check,
+  DEACTIVATED: X,
+  SUSPENDED: X,
+  DELETED: X,
 }
 
 export default async function AdminMobileUserDetailPage({ params }: PageProps) {
@@ -24,9 +54,10 @@ export default async function AdminMobileUserDetailPage({ params }: PageProps) {
   const canManage = hasPlatformPermission(session.user.role, 'identity:mobile.manage')
 
   const { id } = await params
-  const [t, tList] = await Promise.all([
+  const [t, tList, format] = await Promise.all([
     getTranslations('adminMobileUsers.detail'),
     getTranslations('adminMobileUsers'),
+    getDashboardFormatters(),
   ])
 
   let user: MobileUserDetail | null = null
@@ -40,221 +71,234 @@ export default async function AdminMobileUserDetailPage({ params }: PageProps) {
   }
 
   const none = t('none')
+  const crumbs = (current: string) =>
+    [{ label: t('crumb'), href: '/admin/mobile-users' }, { label: current }] as const
+
+  if (!user) {
+    return (
+      <div className="pt-page">
+        <PageHeader title={t('title')} crumbs={crumbs(t('title'))} />
+        <StateBlock
+          tone="error"
+          variant="card"
+          icon={<TriangleAlert size={26} strokeWidth={1.8} />}
+          title={notFound ? t('notFound') : t('loadError')}
+        />
+      </div>
+    )
+  }
+
+  const name = user.displayName ?? user.email
+  const StatusIcon = STATUS_ICON[user.status]
+  const statusLabel = tList(`status.${user.status}`)
 
   return (
-    <>
-      <Link href="/admin/mobile-users" className="facility-overview__back">
-        <ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-        {t('back')}
-      </Link>
+    <div className="pt-page">
+      <PageHeader
+        crumbs={crumbs(name)}
+        title={name}
+        titleAccessory={
+          <StatusPill
+            tone={STATUS_TONE[user.status]}
+            icon={<StatusIcon size={13} strokeWidth={2.4} />}
+          >
+            {statusLabel}
+          </StatusPill>
+        }
+      />
 
-      {!user ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {notFound ? t('notFound') : t('loadError')}
-        </p>
-      ) : (
-        <>
-          <div className="operator-overview__header">
-            <span className="operator-overview__icon" aria-hidden="true">
-              <Smartphone size={24} strokeWidth={2} />
-            </span>
-            <PageHeader title={user.displayName ?? user.email} />
-          </div>
-
-          <div className="operator-status-row">
-            <span className="operator-status-row__item">
-              <span className="text-secondary">{t('status')}</span>
-              <Badge variant={MOBILE_STATUS_BADGE_VARIANT[user.status]}>
-                {tList(`status.${user.status}`)}
-              </Badge>
-            </span>
-          </div>
-
-          {canManage ? (
-            <div className="panel-card panel-card--wide">
-              <div className="panel-card__header">
-                <h3 className="panel-card__title">{t('actions.title')}</h3>
+      <div className="pt-split">
+        <div className="pt-sticky">
+          <aside className="pt-card pt-idc pt-rise" aria-label={t('account.title')}>
+            <div className="pt-idc__cover" aria-hidden="true" />
+            <div className="pt-idc__in">
+              <span className="pt-avatar" aria-hidden="true">
+                {initialsOf(name)}
+              </span>
+              <div className="pt-idc__text">
+                <b>{name}</b>
+                {user.displayName ? <small>{user.email}</small> : null}
               </div>
-              <div className="panel-card__body panel-card__body--stack">
+            </div>
+            <dl className="pt-kv">
+              <div className="pt-kv__item">
+                <dt>{t('status')}</dt>
+                <dd>
+                  <StatusPill tone={STATUS_TONE[user.status]} size="sm">
+                    {statusLabel}
+                  </StatusPill>
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('account.created')}</dt>
+                <dd>{formatMobileDate(user.createdAt, format)}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('account.lastActive')}</dt>
+                <dd>{user.lastActiveAt ? formatMobileDate(user.lastActiveAt, format) : none}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('account.hasPassword')}</dt>
+                <dd>{user.hasPassword ? t('yes') : t('no')}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('account.id')}</dt>
+                <dd className="pt-mono">{user.id}</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+
+        <div className="pt-col">
+          {canManage ? (
+            <Card labelledBy="mobile-user-actions">
+              <CardHead
+                titleId="mobile-user-actions"
+                icon={<LifeBuoy size={20} strokeWidth={1.8} />}
+                tone="amber"
+                title={t('actions.title')}
+              />
+              <div className="pt-cbody">
                 {user.status === 'DELETED' ? (
-                  <p className="text-secondary">{t('actions.deletedNote')}</p>
+                  <Notice tone="info">{t('actions.deletedNote')}</Notice>
                 ) : (
                   <MobileUserActions id={user.id} email={user.email} status={user.status} />
                 )}
               </div>
-            </div>
+            </Card>
           ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('account.title')}</h3>
+          <DataTable
+            id="mobile-user-methods"
+            title={t('methods.title')}
+            icon={<KeyRound size={20} strokeWidth={1.8} />}
+            tone="blue"
+            rows={user.methods}
+            rowKey={(method) => method.provider}
+            empty={{
+              icon: <KeyRound size={26} strokeWidth={1.8} />,
+              title: t('methods.empty'),
+            }}
+            columns={[
+              {
+                id: 'provider',
+                header: t('methods.table.provider'),
+                kind: 'primary',
+                cell: (method) => (
+                  <StatusPill tone="neutral" size="sm">
+                    {tList(`provider.${method.provider}`)}
+                  </StatusPill>
+                ),
+              },
+              {
+                id: 'email',
+                header: t('methods.table.email'),
+                className: 'pt-muted',
+                cell: (method) => method.email ?? none,
+              },
+              {
+                id: 'added',
+                header: t('methods.table.added'),
+                className: 'pt-muted',
+                cell: (method) => formatMobileDate(method.createdAt, format),
+              },
+              {
+                id: 'lastUsed',
+                header: t('methods.table.lastUsed'),
+                className: 'pt-muted',
+                cell: (method) =>
+                  method.lastUsedAt ? formatMobileDate(method.lastUsedAt, format) : none,
+              },
+            ]}
+          />
+
+          <Card labelledBy="mobile-user-profile">
+            <CardHead
+              titleId="mobile-user-profile"
+              icon={<Smartphone size={20} strokeWidth={1.8} />}
+              tone="violet"
+              title={t('profile.title')}
+            />
+            <div className="pt-cbody">
+              <KeyValueGrid
+                columns={3}
+                items={[
+                  { label: t('profile.appVersion'), value: user.profile?.appVersion ?? none },
+                  { label: t('profile.locale'), value: user.profile?.locale ?? none },
+                  {
+                    label: t('profile.lastActive'),
+                    value: user.profile?.lastActiveAt
+                      ? formatMobileDate(user.profile.lastActiveAt, format)
+                      : none,
+                  },
+                ]}
+              />
             </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.id')}</span>
-                  <span className="operator-detail-grid__value mono">{user.id}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.email')}</span>
-                  <span className="operator-detail-grid__value">{user.email}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.displayName')}</span>
-                  <span className="operator-detail-grid__value">{user.displayName ?? none}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.created')}</span>
-                  <span className="operator-detail-grid__value">
-                    {formatMobileDate(user.createdAt)}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.lastActive')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.lastActiveAt ? formatMobileDate(user.lastActiveAt) : none}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('account.hasPassword')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.hasPassword ? t('yes') : t('no')}
-                  </span>
-                </div>
+          </Card>
+
+          <Card labelledBy="mobile-user-counts">
+            <CardHead
+              titleId="mobile-user-counts"
+              icon={<Activity size={20} strokeWidth={1.8} />}
+              tone="green"
+              title={t('counts.title')}
+            />
+            <div className="pt-cbody">
+              <KeyValueGrid
+                items={[
+                  {
+                    label: t('counts.bookings'),
+                    value: <span className="pt-num">{user.counts.bookings}</span>,
+                  },
+                  {
+                    label: t('counts.vehicles'),
+                    value: <span className="pt-num">{user.counts.vehicles}</span>,
+                  },
+                  {
+                    label: t('counts.savedFacilities'),
+                    value: <span className="pt-num">{user.counts.savedFacilities}</span>,
+                  },
+                  {
+                    label: t('counts.reviews'),
+                    value: <span className="pt-num">{user.counts.reviews}</span>,
+                  },
+                ]}
+              />
+            </div>
+          </Card>
+
+          <Card labelledBy="mobile-user-subscription">
+            <CardHead
+              titleId="mobile-user-subscription"
+              icon={<CreditCard size={20} strokeWidth={1.8} />}
+              tone="amber"
+              title={t('subscription.title')}
+            />
+            {user.subscription ? (
+              <div className="pt-cbody">
+                <KeyValueGrid
+                  columns={3}
+                  items={[
+                    { label: t('subscription.plan'), value: user.subscription.planName ?? none },
+                    { label: t('subscription.status'), value: user.subscription.status },
+                    {
+                      label: t('subscription.periodEnd'),
+                      value: user.subscription.currentPeriodEnd
+                        ? formatMobileDate(user.subscription.currentPeriodEnd, format)
+                        : none,
+                    },
+                  ]}
+                />
               </div>
-            </div>
-          </div>
-
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('methods.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {user.methods.length === 0 ? (
-                <p className="text-secondary">{t('methods.empty')}</p>
-              ) : (
-                <div className="table-wrapper">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>{t('methods.table.provider')}</th>
-                        <th>{t('methods.table.email')}</th>
-                        <th>{t('methods.table.added')}</th>
-                        <th>{t('methods.table.lastUsed')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {user.methods.map((method) => (
-                        <tr key={method.provider}>
-                          <td>
-                            <Badge variant="neutral">{tList(`provider.${method.provider}`)}</Badge>
-                          </td>
-                          <td className="text-secondary">{method.email ?? none}</td>
-                          <td className="text-secondary">{formatMobileDate(method.createdAt)}</td>
-                          <td className="text-secondary">
-                            {method.lastUsedAt ? formatMobileDate(method.lastUsedAt) : none}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('profile.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('profile.appVersion')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.profile?.appVersion ?? none}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('profile.locale')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.profile?.locale ?? none}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('profile.lastActive')}</span>
-                  <span className="operator-detail-grid__value">
-                    {user.profile?.lastActiveAt
-                      ? formatMobileDate(user.profile.lastActiveAt)
-                      : none}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('counts.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('counts.bookings')}</span>
-                  <span className="operator-detail-grid__value">{user.counts.bookings}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('counts.vehicles')}</span>
-                  <span className="operator-detail-grid__value">{user.counts.vehicles}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('counts.savedFacilities')}</span>
-                  <span className="operator-detail-grid__value">{user.counts.savedFacilities}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('counts.reviews')}</span>
-                  <span className="operator-detail-grid__value">{user.counts.reviews}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('subscription.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {user.subscription ? (
-                <div className="operator-detail-grid">
-                  <div className="operator-detail-grid__item">
-                    <span className="operator-detail-grid__label">{t('subscription.plan')}</span>
-                    <span className="operator-detail-grid__value">
-                      {user.subscription.planName ?? none}
-                    </span>
-                  </div>
-                  <div className="operator-detail-grid__item">
-                    <span className="operator-detail-grid__label">{t('subscription.status')}</span>
-                    <span className="operator-detail-grid__value">{user.subscription.status}</span>
-                  </div>
-                  <div className="operator-detail-grid__item">
-                    <span className="operator-detail-grid__label">
-                      {t('subscription.periodEnd')}
-                    </span>
-                    <span className="operator-detail-grid__value">
-                      {user.subscription.currentPeriodEnd
-                        ? formatMobileDate(user.subscription.currentPeriodEnd)
-                        : none}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-secondary">{t('subscription.none')}</p>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+            ) : (
+              <StateBlock
+                icon={<CreditCard size={26} strokeWidth={1.8} />}
+                title={t('subscription.none')}
+              />
+            )}
+          </Card>
+        </div>
+      </div>
+    </div>
   )
 }

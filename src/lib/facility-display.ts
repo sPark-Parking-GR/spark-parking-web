@@ -1,10 +1,10 @@
 import type { FacilityKind, FacilitySource } from './api'
 
-export const KIND_META: Record<FacilityKind, { labelKey: string; badge: string }> = {
-  BUSINESS: { labelKey: 'kind.business', badge: 'badge--info' },
-  FREE_PUBLIC: { labelKey: 'kind.freePublic', badge: 'badge--success' },
-  RESTRICTED: { labelKey: 'kind.restricted', badge: 'badge--warning' },
-  UNKNOWN: { labelKey: 'kind.unknown', badge: 'badge--neutral' },
+export const KIND_META: Record<FacilityKind, { labelKey: string }> = {
+  BUSINESS: { labelKey: 'kind.business' },
+  FREE_PUBLIC: { labelKey: 'kind.freePublic' },
+  RESTRICTED: { labelKey: 'kind.restricted' },
+  UNKNOWN: { labelKey: 'kind.unknown' },
 }
 
 export const KIND_OPTIONS: { value: FacilityKind; labelKey: string }[] = (

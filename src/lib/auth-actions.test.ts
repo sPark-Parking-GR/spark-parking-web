@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const establishSessions = vi.hoisted(() => vi.fn())
+const savePendingMfa = vi.hoisted(() => vi.fn())
 
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
+vi.mock('@/lib/mfa-pending', () => ({ savePendingMfa, TWO_STEP_SETUP_PATH: '/login/two-step' }))
 vi.mock('./session', () => ({
   clearAllSessions: vi.fn(),
   establishSessions,
@@ -37,6 +39,7 @@ function respond(status: number, body?: unknown, headers?: Record<string, string
 describe('signInAction', () => {
   beforeEach(() => {
     establishSessions.mockReset()
+    savePendingMfa.mockReset().mockResolvedValue(undefined)
   })
 
   afterEach(() => {
@@ -190,5 +193,58 @@ describe('signInAction', () => {
 
     expect(result).toEqual({ ok: false, errorKey: 'credentialsInvalid' })
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+})
+
+describe('signInAction when a second factor is due', () => {
+  const challenge = (purpose: 'sign_in' | 'enrollment') => ({
+    mfa: { purpose, challengeToken: 'challenge-token', expiresAt: '2026-12-02T10:05:00.000Z' },
+  })
+
+  beforeEach(() => {
+    establishSessions.mockReset()
+    savePendingMfa.mockReset().mockResolvedValue(undefined)
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps the challenge server-side and moves the card to the code step, unsigned-in', async () => {
+    vi.stubGlobal('fetch', respond(200, challenge('sign_in')))
+
+    const result = await signInAction(CREDENTIALS, '/dashboard/billing', { remember: true })
+
+    expect(result).toEqual({ ok: true, mfa: 'code' })
+    expect(JSON.stringify(result)).not.toContain('challenge-token')
+    expect(savePendingMfa).toHaveBeenCalledWith({
+      challengeToken: 'challenge-token',
+      purpose: 'sign_in',
+      expiresAt: Date.parse('2026-12-02T10:05:00.000Z'),
+      remember: true,
+      from: '/dashboard/billing',
+    })
+    expect(establishSessions).not.toHaveBeenCalled()
+  })
+
+  it('sends an account that must enrol to the setup page', async () => {
+    vi.stubGlobal('fetch', respond(200, challenge('enrollment')))
+
+    await expect(signInAction(CREDENTIALS)).resolves.toEqual({
+      ok: true,
+      mfa: 'enroll',
+      redirectTo: '/login/two-step',
+    })
+    expect(savePendingMfa).toHaveBeenCalledWith(
+      expect.objectContaining({ purpose: 'enrollment', from: '/dashboard' }),
+    )
+  })
+
+  it('never stores an open-redirect target with the pending sign-in', async () => {
+    vi.stubGlobal('fetch', respond(200, challenge('sign_in')))
+
+    await signInAction(CREDENTIALS, '//evil.example')
+
+    expect(savePendingMfa).toHaveBeenCalledWith(expect.objectContaining({ from: '/dashboard' }))
   })
 })

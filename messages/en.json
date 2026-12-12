@@ -45,12 +45,22 @@
       "billing": "Your subscription plan, usage and upgrade requests",
       "mobileUsers": "Rider accounts from the mobile app, with suspend, session and erasure controls",
       "settings": "Switch platform-wide features such as bookings and billing on or off",
-      "ingestion": "Run, pause and monitor the OpenStreetMap parking import"
+      "ingestion": "Run, pause and monitor the OpenStreetMap parking import",
+      "facilityReports": "Rider-reported problems with facilities, to review or dismiss",
+      "ratings": "What riders say about your car parks",
+      "insights": "How riders find and choose your car parks",
+      "teamActivity": "How your team's work breaks down, and a log of every change",
+      "myActivity": "Your own actions and activity log"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
     "settings": "System settings",
-    "ingestion": "Ingestion"
+    "ingestion": "Ingestion",
+    "facilityReports": "Facility reports",
+    "ratings": "Ratings",
+    "insights": "Insights",
+    "teamActivity": "Team activity",
+    "myActivity": "My activity"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -62,9 +72,7 @@
     }
   },
   "dashboardStates": {
-    "errorTitle": "Couldn’t load this data",
     "errorMessage": "Check your connection and try again. Other parts of the dashboard still work.",
-    "retry": "Try again",
     "updating": "Updating…",
     "updated": "Updated just now",
     "refresh": "Refresh",
@@ -90,7 +98,6 @@
     "signOutTooltip": "End your session",
     "switchToLightMode": "Switch to light mode",
     "switchToDarkMode": "Switch to dark mode",
-    "searchComingSoon": "Search — coming soon",
     "brandTagOperator": "Operator",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
@@ -100,9 +107,9 @@
     "theme": "Theme",
     "signOut": "Sign out",
     "collapseSidebar": "Collapse",
+    "collapseSidebarHint": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "searchLabel": "Search",
-    "soon": "Soon",
     "tabHome": "Home",
     "tabMenu": "Menu",
     "quickNav": "Quick navigation"
@@ -114,7 +121,9 @@
     "resetPassword": "Reset password",
     "acceptTerms": "Accept terms",
     "acceptInvite": "Accept invite",
-    "acceptAdminInvite": "Accept admin invite"
+    "acceptAdminInvite": "Accept admin invite",
+    "twoStepSetup": "Set up two-step verification",
+    "setup": "Set up your business"
   },
   "login": {
     "tagline": "Make Parking Smart",
@@ -122,7 +131,7 @@
     "forbiddenMessage": "This account does not have access to the admin dashboard.",
     "forbiddenMessageHint": "Sign in with an operator or platform administrator account.",
     "restrictedMessage": "Your account no longer has access to the dashboard.",
-    "restrictedMessageHint": "Contact sPark support if you believe this is a mistake.",
+    "restrictedMessageHint": "Contact <support>sPark support</support> if you believe this is a mistake.",
     "emailLabel": "Work email",
     "passwordLabel": "Password",
     "signIn": "Sign in",
@@ -160,7 +169,26 @@
     "heroSubtitle": "Occupancy, bookings and revenue for every lot you operate, updated as it happens.",
     "rememberMe": "Keep me signed in for 7 days",
     "recentTitle": "Recent sign-ins on this device",
-    "recentRemove": "Remove {email} from recent sign-ins"
+    "recentRemove": "Remove {email} from recent sign-ins",
+    "twoStep": {
+      "heading": "Two-step verification",
+      "codeHint": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "Authentication code",
+      "recoveryHint": "Enter one of the recovery codes you saved when you set up two-step verification. Each one works once.",
+      "recoveryLabel": "Recovery code",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use your authenticator app instead",
+      "verify": "Verify",
+      "verifying": "Verifying…",
+      "startOver": "Sign in with a different account",
+      "codeInvalidHint": "Codes change every 30 seconds. Use the one showing now.",
+      "challengeExpiredHint": "Enter your password again to continue.",
+      "tooManyAttemptsHint": "Two-step verification is locked for now. Try again when the timer ends.",
+      "refusedHint": "Contact <support>sPark support</support> if you believe this is a mistake.",
+      "failedHint": "Check your connection or try again in a moment.",
+      "setupExpiredHint": "Sign in again to continue."
+    },
+    "challengeExpired": "This sign-in has expired."
   },
   "forgotPassword": {
     "tagline": "Make Parking Smart",
@@ -281,6 +309,9 @@
   "onboarding": {
     "title": "Onboard Operators",
     "description": "Invite new parking-facility businesses onto sPark.",
+    "list": {
+      "title": "Invites"
+    },
     "form": {
       "heading": "Send an invite",
       "emailLabel": "Email",
@@ -305,7 +336,8 @@
     },
     "empty": {
       "title": "No invites yet",
-      "message": "Send your first operator invite to get started."
+      "message": "Send your first operator invite to get started.",
+      "action": "Invite your first operator"
     },
     "actions": {
       "cancel": "Cancel"
@@ -315,7 +347,8 @@
       "confirm": "Revoke invite",
       "revoking": "Revoking…",
       "modalTitle": "Revoke invite",
-      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately."
+      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately.",
+      "done": "Invite revoked"
     },
     "operators": {
       "title": "Operators",
@@ -367,7 +400,7 @@
       "modalText": "This restores access for every admin and staff account under this business."
     },
     "detail": {
-      "back": "Back to operators",
+      "title": "Operator",
       "loadError": "Could not load this operator. The platform API request failed — try reloading the page.",
       "status": {
         "business": "Business status",
@@ -418,7 +451,8 @@
           "confirm": "Remove member",
           "confirming": "Removing…"
         }
-      }
+      },
+      "crumb": "Operators"
     },
     "errors": {
       "sendInviteForbidden": "You are not allowed to send invites.",
@@ -430,6 +464,7 @@
       "invalidOperator": "Invalid operator.",
       "suspendForbidden": "You are not allowed to suspend operators.",
       "reactivateForbidden": "You are not allowed to reactivate operators.",
+      "taxIdAlreadyVerified": "Another verified business already uses this tax ID. Resolve the duplicate before reactivating this one.",
       "operatorNotFound": "Operator not found.",
       "invalidInput": "Invalid input."
     },
@@ -438,13 +473,20 @@
     },
     "resend": {
       "trigger": "Resend",
+      "confirm": "Resend invite",
       "sending": "Sending…",
-      "notDelivered": "Still could not send. The previous link no longer works."
+      "modalTitle": "Resend invite",
+      "modalText": "This emails a new invite link. The current link stops working straight away.",
+      "notDelivered": "Still could not send. The previous link no longer works.",
+      "done": "Invite resent"
     }
   },
   "adminInvites": {
     "title": "Admins",
     "description": "Invite new platform administrators to sPark.",
+    "list": {
+      "title": "Invites"
+    },
     "explainer": "Inviting someone here grants them full platform administration — every tenant capability, including facilities, tariffs and billing across every operator. It does not let you view, search or manage existing accounts; only a super admin can do that.",
     "form": {
       "heading": "Invite a platform admin",
@@ -472,7 +514,8 @@
     },
     "empty": {
       "title": "No admin invites yet",
-      "message": "Invite a platform administrator to get started."
+      "message": "Invite a platform administrator to get started.",
+      "action": "Invite an administrator"
     },
     "actions": {
       "cancel": "Cancel"
@@ -483,14 +526,16 @@
       "resending": "Resending…",
       "modalTitle": "Resend invite",
       "modalText": "This sends a new invite email with the same invite, extending its expiry.",
-      "notDelivered": "The invite was resent, but the email still failed to send. Try again shortly."
+      "notDelivered": "The invite was resent, but the email still failed to send. Try again shortly.",
+      "done": "Invite resent"
     },
     "revoke": {
       "trigger": "Revoke",
       "confirm": "Revoke invite",
       "revoking": "Revoking…",
       "modalTitle": "Revoke invite",
-      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately."
+      "modalText": "This withdraws the invite before it's accepted. The recipient's link will stop working immediately.",
+      "done": "Invite revoked"
     },
     "errors": {
       "forbidden": "You do not have permission to do this.",
@@ -626,7 +671,8 @@
       "emptyTitle": "No facilities found",
       "emptyFiltered": "No facilities match your search or filters.",
       "emptyDefault": "Create your first facility to get started.",
-      "facilityLimitReached": "You have used every facility your plan includes. Upgrade your plan to add another."
+      "facilityLimitReached": "You have used every facility your plan includes. Upgrade your plan to add another.",
+      "trialExpired": "Your free trial has ended. Choose a plan to add a facility."
     },
     "actions": {
       "newFacility": "New facility",
@@ -706,7 +752,9 @@
       "tariffPlanNotFound": "Tariff plan not found.",
       "facilityOrTariffNotFound": "Facility or tariff plan not found.",
       "mapLoadFailed": "Could not load map data.",
-      "limitExceeded": "Your plan does not allow any more facilities."
+      "limitExceeded": "Your plan does not allow any more facilities.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue.",
+      "notVerified": "Publishing unlocks once your business is verified."
     },
     "filters": {
       "statusAria": "Filter by status",
@@ -728,6 +776,11 @@
       "policyAmenities": "Policy & amenities",
       "openingHours": "Opening hours",
       "visibility": "Visibility",
+      "basicsSub": "The name and address people see in the app.",
+      "capacityVehiclesSub": "How many spots there are and which vehicles they take.",
+      "policyAmenitiesSub": "What is on offer and how cancellations work.",
+      "openingHoursSub": "When the facility accepts bookings.",
+      "visibilitySub": "Who can find this facility and how it is classified.",
       "nameLabel": "Name",
       "addressLabel": "Address",
       "latitudeLabel": "Latitude",
@@ -736,7 +789,8 @@
       "onlineQuotaLabel": "Online quota",
       "vehicleTypesLabel": "Vehicle types",
       "heightRestrictionLabel": "Height restriction (cm, optional)",
-      "amenitiesLabel": "Amenities (comma-separated, optional)",
+      "amenitiesLabel": "Amenities (optional)",
+      "amenitiesHint": "Pick everything this facility offers. Anything previously saved that is not in this list is dropped when you save.",
       "cancellationPolicyLabel": "Cancellation policy (optional)",
       "opens": "Opens",
       "closes": "Closes",
@@ -751,12 +805,18 @@
       "operatorIdHint": "The operator this facility belongs to. Leave blank to create it with no operator assigned.",
       "operatorFacilityCount": "{count, plural, one {# facility} other {# facilities}}",
       "operatorNoMatches": "No operators match.",
-      "mapHint": "Click the map or drag the pin to set the location. The coordinates update automatically.",
-      "loadingAria": "Loading facility"
+      "mapHint": "Click the map or drag the pin to set the location. The coordinates update automatically."
     },
     "map": {
       "unsupportedProvider": "Unsupported map provider:",
-      "unavailable": "Map unavailable — set <code>NEXT_PUBLIC_GOOGLE_MAPS_KEY</code>.",
+      "unavailableTitle": "Map unavailable",
+      "unavailableHint": "Set <code>NEXT_PUBLIC_GOOGLE_MAPS_KEY</code> to enable the map.",
+      "viewLabel": "Facilities map",
+      "locate": "Use my current location",
+      "locateDenied": "Location access denied. Allow location access for this site in your browser settings and try again.",
+      "locateTimeout": "Could not get your location in time. Try again.",
+      "locateFailed": "Could not determine your location.",
+      "locateUnsupported": "Your browser does not support location.",
       "loading": "Loading…",
       "zoomToAct": "{count, plural, one {# facility — zoom in to act} other {# facilities — zoom in to act}}",
       "shown": "{count} shown",
@@ -766,12 +826,13 @@
     "detail": {
       "overviewTab": "Overview",
       "manageTab": "Details",
-      "managersTab": "Managers"
+      "managersTab": "Managers",
+      "tabsLabel": "Facility sections",
+      "ratingsTab": "Ratings",
+      "reviewsTab": "Reviews"
     },
     "overview": {
-      "backToFacilities": "Facilities",
       "open24h": "Open 24 hours",
-      "hoursNotSet": "Hours not set",
       "closed": "Closed",
       "onlineAvailability": "Online occupancy",
       "activeHours": "Active hours",
@@ -794,14 +855,20 @@
       "modalTitle": "Delete facility",
       "modalText": "This permanently removes the facility and its configuration. This action cannot be undone. The record is retained and can only be restored by a platform administrator.",
       "deleting": "Deleting…",
-      "confirm": "Delete facility"
+      "confirm": "Delete facility",
+      "done": "Facility deleted",
+      "failed": "The facility could not be deleted. Try again."
     },
     "publishToggle": {
       "live": "Live — bookable in the mobile app",
-      "notLive": "Not live — hidden from the mobile app"
+      "notLive": "Not live — hidden from the mobile app",
+      "liveShort": "Live",
+      "notLiveShort": "Not live",
+      "pendingVerification": "Publishing unlocks after your business is verified"
     },
     "tariff": {
       "heading": "Tariff plans",
+      "sub": "The plan customers are billed under for each vehicle type.",
       "default": "Default",
       "noPlan": "No tariff plan",
       "changePlans": "Change tariff plans",
@@ -811,6 +878,7 @@
     "managers": {
       "heading": "Managers",
       "description": "Only the operator members listed here can see and edit this facility from their dashboard. This is layered on top of their operator role, not a replacement for it.",
+      "emptyTitle": "No managers assigned",
       "emptyState": "No one is assigned to manage this facility yet. That's normal for facilities added automatically or created before the operator had any members.",
       "columnMember": "Member",
       "columnRole": "Role",
@@ -867,6 +935,15 @@
       "heightRestrictionInvalidType": "Height restriction must be a number.",
       "openTimeInvalid": "Enter a valid open time (HH:MM).",
       "closeTimeInvalid": "Enter a valid close time (HH:MM)."
+    },
+    "toast": {
+      "deploy": "{count, plural, one {# facility deployed} other {# facilities deployed}}",
+      "enable": "{count, plural, one {# facility enabled} other {# facilities enabled}}",
+      "disable": "{count, plural, one {# facility disabled} other {# facilities disabled}}",
+      "publish": "{count, plural, one {# facility published} other {# facilities published}}",
+      "unpublish": "{count, plural, one {# facility unpublished} other {# facilities unpublished}}",
+      "delete": "{count, plural, one {# facility deleted} other {# facilities deleted}}",
+      "assignTariff": "Tariff assigned"
     }
   },
   "tariffs": {
@@ -881,7 +958,9 @@
         "title": "No tariff plans found",
         "default": "Create your first pricing plan to get started.",
         "filtered": "No plans match your search."
-      }
+      },
+      "tariffLimitReached": "You have used every tariff plan your plan includes. Upgrade to add another.",
+      "trialExpired": "Your free trial has ended. Choose a plan to add a tariff plan."
     },
     "table": {
       "name": "Name",
@@ -895,6 +974,7 @@
       "default": "Default",
       "active": "Active",
       "inactive": "Inactive",
+      "allVehicles": "All vehicles",
       "validityAlways": "Always",
       "validityFrom": "From {date}",
       "validityUntil": "Until {date}",
@@ -914,7 +994,6 @@
       "descriptionDefault": "{count, plural, one {Used by # facility} other {Used by # facilities}} directly, plus {implicitCount} more as the operator default."
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
       "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving",
@@ -922,8 +1001,11 @@
     },
     "meta": {
       "heading": "Plan details",
+      "sub": "Name, billing rules, validity and eligible vehicles.",
       "planName": "Plan name",
       "timezone": "Timezone (IANA)",
+      "timezoneSearch": "Search time zones",
+      "timezoneNoResults": "No time zone matches",
       "graceMinutes": "Grace minutes",
       "incrementMinutes": "Increment minutes",
       "validFrom": "Valid from",
@@ -932,21 +1014,22 @@
       "vehicleTypesLabel": "Vehicle types",
       "active": "Active",
       "defaultPlan": "Default plan for this operator",
-      "defaultHint": "Leave vehicle types empty to make this plan eligible to be the default.",
+      "defaultHint": "Turning this on clears the vehicle types: a default plan applies to every vehicle.",
       "info": {
         "planName": "Internal name shown in plan lists and to staff — not shown to end customers.",
-        "timezone": "IANA zone (e.g. Europe/Athens) used to convert window times and weekdays to local wall-clock time.",
+        "timezone": "Time zone used to turn window times and weekdays into local wall-clock time. Athens unless the facilities are elsewhere.",
         "graceMinutes": "Subtracted from the stay's duration before billing. Stays shorter than this are free; longer stays are billed for duration minus grace.",
         "incrementMinutes": "After grace is subtracted, billable duration rounds up to the next multiple of this value — e.g. a 61-minute stay with a 15-minute increment bills as 75 minutes.",
         "validFrom": "Plan becomes eligible for quoting and booking from this date onward. Leave empty for no start limit.",
         "validTo": "Plan stops being eligible for quoting and booking after this date. Leave empty for no end limit.",
         "vehicleTypesLabel": "Limits this plan to the selected vehicle types. Leave empty to price every vehicle type — required for the plan to be eligible as default.",
         "active": "Inactive plans stay saved but can't be assigned to facilities or used for quotes.",
-        "defaultPlan": "Applied automatically to any facility with no plan explicitly assigned. Only available when vehicle types is empty."
+        "defaultPlan": "Applied automatically to any facility with no plan explicitly assigned. A default plan covers every vehicle type, so turning it on clears them and choosing one turns it off."
       }
     },
     "visibility": {
       "heading": "Visibility",
+      "sub": "The operator that owns this plan.",
       "operatorIdLabel": "Operator ID"
     },
     "vehicleTypes": {
@@ -959,6 +1042,7 @@
       "heading": "Rate grid",
       "hint": "Every tier × window needs a price. Empty cells are flagged and rejected on save.",
       "currency": "Currency",
+      "cellAria": "Price for {tier}, {window}",
       "tierWindowHeader": "Tier \\ Window",
       "tierLabel": "T{index} · {from}–{to}m",
       "info": {
@@ -968,12 +1052,13 @@
     },
     "caps": {
       "heading": "Caps (optional)",
+      "empty": "No caps set. Totals are not clamped.",
       "hint": "Clamp totals. Stay = whole stay; rolling = per window bucket (1440 = daily).",
       "windowMinutes": "Window (min)",
       "cap": "Cap (€)",
       "scope": "Scope",
       "removeCap": "Remove cap",
-      "addCap": "+ Add cap",
+      "addCap": "Add cap",
       "scopeOptions": {
         "stay": "Whole stay",
         "rolling": "Rolling window"
@@ -993,7 +1078,7 @@
       "unit": "Unit",
       "blockMinutes": "Block (min)",
       "removeTier": "Remove tier",
-      "addTier": "+ Add tier",
+      "addTier": "Add tier",
       "unitOptions": {
         "perMinute": "Per minute",
         "perBlock": "Per block",
@@ -1016,7 +1101,7 @@
       "startAria": "Window start",
       "endAria": "Window end",
       "removeWindow": "Remove window",
-      "addWindow": "+ Add window",
+      "addWindow": "Add window",
       "uncoveredWarning": "These days are not cleanly tiled across 24h (gap or overlap): {days}. Windows must run end-to-end from 00:00 to 24:00 with no gap or overlap. Pricing will be rejected until fixed.",
       "weekday": {
         "mon": "Mon",
@@ -1036,6 +1121,7 @@
     },
     "simulator": {
       "heading": "Live quote",
+      "sub": "Try a stay against the plan as you edit it.",
       "updating": "Updating…",
       "startsAt": "Starts at",
       "endsAt": "Ends at",
@@ -1051,6 +1137,8 @@
       "duration": "Duration",
       "billable": "Billable",
       "total": "Total",
+      "breakdown": "Breakdown",
+      "breakdownLabel": "How the total is built: duration, billable time and each charge.",
       "info": {
         "startsAt": "Test check-in time for this preview only — does not affect the saved plan.",
         "endsAt": "Test check-out time for this preview only — does not affect the saved plan.",
@@ -1065,7 +1153,8 @@
       "affectedFacilities": "{count, plural, one {This will unassign the plan from # facility.} other {This will unassign the plan from # facilities.}}",
       "cancel": "Cancel",
       "confirm": "Delete plan",
-      "deleting": "Deleting…"
+      "deleting": "Deleting…",
+      "done": "Tariff plan deleted"
     },
     "defaultReplacement": {
       "title": "Choose a new default plan",
@@ -1079,6 +1168,7 @@
     "managers": {
       "heading": "Managers",
       "description": "Only the operator members listed here can see and edit this tariff plan from their dashboard. This is layered on top of their operator role, not a replacement for it.",
+      "emptyTitle": "No managers assigned",
       "emptyState": "No one is assigned to manage this tariff plan yet. That's normal for plans created before the operator had any members.",
       "columnMember": "Member",
       "columnRole": "Role",
@@ -1117,7 +1207,8 @@
       "invalidWindow": "Enter a valid start and end time.",
       "endBeforeStart": "End time must be after start time.",
       "quoteFailed": "Could not compute a quote.",
-      "limitExceeded": "Your plan does not allow any more tariff plans."
+      "limitExceeded": "Your plan does not allow any more tariff plans.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue."
     },
     "validation": {
       "dateInvalid": "Enter a valid date.",
@@ -1183,9 +1274,7 @@
       "description": "{count, plural, =0 {No operator is on this plan.} one {# operator is on this plan.} other {# operators are on this plan.}}"
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
-      "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving"
     },
     "meta": {
@@ -1223,15 +1312,19 @@
       "features": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       },
       "info": {
         "maxFacilities": "How many facilities the operator may have at once. Creating one past the limit is refused until they upgrade or remove one.",
         "maxTariffPlans": "How many tariff plans the operator may keep at once, counted across all their facilities.",
-        "maxStaffSeats": "How many team members the operator may have, counting pending invites.",
+        "maxStaffSeats": "How many team members besides the account owner the operator may have, counting pending invites.",
         "commissionBps": "The platform's take on each booking, as a percentage of the stay total. Stored as basis points; enter it as a percentage, e.g. 2.50.",
-        "features": "Capabilities the plan unlocks. Each one gates a real surface — an unticked feature is refused, not merely hidden."
-      }
+        "features": "Capabilities the plan unlocks. Each one gates a real surface — an unticked feature is refused, not merely hidden.",
+        "trialDays": "How long a new operator on this plan can use it for free. Required for the trial plan; leave empty on any other plan."
+      },
+      "trialDays": "Trial length (days)"
     },
     "visibility": {
       "heading": "Visibility",
@@ -1253,7 +1346,8 @@
       "reasonTooShort": "Give at least 3 characters, or leave the reason empty.",
       "cancel": "Cancel",
       "confirm": "Archive plan",
-      "archiving": "Archiving…"
+      "archiving": "Archiving…",
+      "done": "Plan archived"
     },
     "subscription": {
       "heading": "Subscription",
@@ -1277,7 +1371,8 @@
         "exempt": "Exempt — no limits apply",
         "subscription": "The assigned plan",
         "subscriptionOverride": "The assigned plan, with a negotiated override",
-        "default": "The platform default plan"
+        "default": "The platform default plan",
+        "trialExpired": "Trial ended — nothing new can be created until a plan is chosen"
       },
       "info": {
         "source": "Where the limits in force come from: an exemption, the assigned plan, that plan adjusted by a negotiated override, or the platform's default plan when there is no subscription."
@@ -1334,7 +1429,29 @@
       "sortOrderMin": "Sort order must be 0 or greater.",
       "sortOrderMax": "Sort order is too large.",
       "planRequired": "Choose a plan.",
-      "statusInvalid": "Choose a subscription status."
+      "statusInvalid": "Choose a subscription status.",
+      "trialDaysInvalid": "Trial length must be a whole number of days.",
+      "trialDaysMin": "Trial length cannot be negative.",
+      "trialDaysMax": "Trial length cannot exceed 365 days.",
+      "trialDaysRequired": "The trial plan needs a trial length.",
+      "analyticsInvalid": "Pick analytics sections from the list."
+    },
+    "analytics": {
+      "heading": "Analytics",
+      "hint": "Which analytics sections operators on this plan can see. Unticked sections are hidden from them.",
+      "audiences": {
+        "owner": "Owners",
+        "staff": "Staff"
+      },
+      "sections": {
+        "facilityInsights": "Facility insights",
+        "portfolio": "Portfolio (all facilities together)",
+        "ratings": "Ratings",
+        "revenue": "Revenue and occupancy",
+        "teamPerformance": "Team performance",
+        "teamAudit": "Team activity log",
+        "myActivity": "My activity"
+      }
     }
   },
   "driverPlans": {
@@ -1386,9 +1503,7 @@
       "archivedNotice": "This plan is archived. It stays readable for history, but no new rider can be assigned to it."
     },
     "editor": {
-      "saving": "Saving…",
       "createPlan": "Create plan",
-      "saveChanges": "Save changes",
       "fixBeforeSaving": "Fix before saving"
     },
     "meta": {
@@ -1446,7 +1561,8 @@
       "reasonTooShort": "Give at least 3 characters, or leave the reason empty.",
       "cancel": "Cancel",
       "confirm": "Archive plan",
-      "archiving": "Archiving…"
+      "archiving": "Archiving…",
+      "done": "Plan archived"
     },
     "subscription": {
       "title": "Subscription",
@@ -1531,7 +1647,8 @@
     "empty": {
       "title": "No bookings",
       "filtered": "No bookings match these filters.",
-      "default": "Bookings will appear here as they come in."
+      "default": "Bookings will appear here as they come in.",
+      "clear": "Clear filters"
     },
     "table": {
       "accessCode": "Access code",
@@ -1559,7 +1676,6 @@
       "cancel": "Cancel"
     },
     "detail": {
-      "back": "Back to bookings",
       "sections": {
         "overview": "Overview",
         "payment": "Payment & refund",
@@ -1597,7 +1713,9 @@
         "modalText": "This cancels the booking immediately. If it was paid, a refund is requested from the payment provider. This cannot be undone.",
         "confirm": "Cancel booking",
         "cancelling": "Cancelling…"
-      }
+      },
+      "crumb": "Bookings",
+      "current": "Booking"
     },
     "errors": {
       "forbidden": "You are not allowed to manage this booking.",
@@ -1685,7 +1803,6 @@
       "revenuePanel": {
         "title": "Revenue",
         "subtitle": "Revenue trend for the selected period",
-        "chartLabel": "Revenue by period",
         "emptyTitle": "No revenue data yet",
         "emptyMessage": "The revenue chart will populate once analytics reporting is available."
       },
@@ -1808,7 +1925,92 @@
         "lifecyclePurgeApproved": "approved a permanent deletion",
         "lifecyclePurgeRejected": "rejected a permanent deletion",
         "lifecyclePurged": "completed a permanent deletion",
-        "ingestionBacklogUpdated": "turned the parking import on or off"
+        "ingestionBacklogUpdated": "turned the parking import on or off",
+        "authSignedIn": "signed in",
+        "authSignInFailed": "failed to sign in",
+        "authSignedOut": "signed out",
+        "authMfaEnrolled": "set up two-factor authentication",
+        "authMfaDisabled": "turned off two-factor authentication",
+        "authMfaChallengeFailed": "failed a two-factor check",
+        "bookingPaymentFailed": "recorded a failed booking payment",
+        "bookingRetentionPurged": "deleted an expired booking record",
+        "paymentSucceededAfterFinalState": "recorded a payment for an already closed booking",
+        "paymentSucceededAfterExpiry": "recorded a payment for an expired booking",
+        "paymentRefundedExternally": "recorded a refund made outside sPark",
+        "walletEntryRetentionPurged": "deleted an expired wallet record",
+        "facilityReportStatusChanged": "changed a facility report's status",
+        "operatorSelfRegistered": "registered as an operator",
+        "operatorVerified": "verified an operator",
+        "operatorSubscriptionBillingEventProcessed": "processed an operator billing event",
+        "operatorSubscriptionProviderSubscriptionCancelled": "cancelled a replaced operator subscription with the provider",
+        "operatorSubscriptionProviderCancelFailed": "could not cancel an operator subscription with the provider",
+        "driverSubscriptionProviderSubscriptionCancelled": "cancelled a replaced driver plan with the provider",
+        "driverSubscriptionProviderCancelFailed": "could not cancel a driver plan with the provider",
+        "driverSubscriptionRetentionPurged": "deleted an expired driver plan record",
+        "userSessionsRevoked": "signed a user out everywhere",
+        "inviteSuperseded": "replaced an invite",
+        "adminInviteSuperseded": "replaced a platform admin invite",
+        "mobileAuthSignedUp": "signed up in the app",
+        "mobileAuthReactivated": "reactivated their app account",
+        "mobileAuthIdentityLinked": "linked a sign-in method",
+        "mobileAuthCredentialsSuperseded": "replaced an unverified app sign-in",
+        "mobileAuthEmailVerified": "verified their app email",
+        "mobileAuthDeactivated": "deactivated their app account",
+        "mobileAuthAccountDeleted": "deleted their app account",
+        "mobileAuthUnverifiedAccountExpired": "removed an unverified app account",
+        "mobilePasswordResetRequested": "asked for an app password reset",
+        "mobilePasswordResetCompleted": "reset their app password",
+        "mobilePasswordChangeRequested": "confirmed their app password to change it",
+        "mobilePasswordChanged": "changed their app password",
+        "mobileUserSuspended": "suspended a rider",
+        "mobileUserReactivated": "reactivated a rider",
+        "mobileUserSessionsRevoked": "signed a rider out everywhere",
+        "mobileUserErased": "erased a rider's account",
+        "mobileUserRetentionPurged": "deleted an expired rider account",
+        "systemFlagUpdated": "changed a system switch",
+        "auditExported": "exported the audit log",
+        "auditPayloadViewed": "viewed an audit entry's details",
+        "auditOperatorExported": "exported the team activity log",
+        "authMfaChallengeIssued": "was asked for a two-factor code",
+        "authMfaRecoveryUsed": "used a two-factor recovery code",
+        "authMfaRecoveryRegenerated": "generated new two-factor recovery codes",
+        "authMfaReset": "reset two-factor authentication",
+        "operatorProfileUpdated": "updated their business details",
+        "operatorTaxIdClaimed": "added a tax ID to their verified business",
+        "operatorOnboardingCompleted": "finished business setup",
+        "operatorSubscriptionTrialStarted": "started a free trial",
+        "operatorSubscriptionTrialReminderSent": "was sent a trial reminder",
+        "reviewHidden": "hid a review",
+        "reviewRestored": "restored a hidden review",
+        "reviewReplied": "replied to a review",
+        "reviewReplyDeleted": "deleted a reply to a review",
+        "reviewBurstDetected": "unusual review activity was detected"
+      },
+      "detail": {
+        "open": "Details",
+        "title": "Audit entry",
+        "close": "Close",
+        "when": "When",
+        "actor": "Actor",
+        "role": "Role",
+        "action": "Action",
+        "subject": "Subject",
+        "ip": "IP address",
+        "requestId": "Request ID",
+        "none": "—",
+        "changes": "Changes",
+        "field": "Field",
+        "before": "Before",
+        "after": "After",
+        "details": "Details",
+        "noPayload": "No details were recorded for this entry.",
+        "redacted": "Withheld",
+        "notFound": "This entry could not be found."
+      },
+      "export": {
+        "csv": "Export CSV",
+        "json": "Export JSON",
+        "hint": "Downloads up to 10,000 entries matching the current filters. The export is itself recorded in the audit log."
       }
     }
   },
@@ -1989,7 +2191,7 @@
       "genericError": "Something went wrong. Try again."
     },
     "detail": {
-      "back": "Back to users",
+      "title": "User account",
       "loadError": "Could not load this user. The platform API request failed — try reloading the page.",
       "notFound": "This user account no longer exists.",
       "identity": {
@@ -2001,7 +2203,8 @@
           "emailVerified": "Email verified",
           "created": "Created",
           "updated": "Last updated",
-          "sessionsValidFrom": "Sessions valid from"
+          "sessionsValidFrom": "Sessions valid from",
+          "mfa": "Two-step verification"
         },
         "verified": "Verified",
         "unverified": "Not verified",
@@ -2038,6 +2241,16 @@
         "reasonLabel": "Reason",
         "confirm": "Save role",
         "confirming": "Saving…"
+      },
+      "sessions": {
+        "title": "Sessions",
+        "explain": "Signs this account out of every browser and device it is signed in on. Nothing else changes: they can sign straight back in with their password.",
+        "trigger": "Revoke sessions",
+        "modalTitle": "Revoke all sessions",
+        "modalText": "Every signed-in session of {email} ends now, on every device.",
+        "confirm": "Revoke sessions",
+        "confirming": "Revoking…",
+        "done": "Sessions revoked"
       },
       "suspend": {
         "trigger": "Suspend",
@@ -2090,12 +2303,30 @@
       "activity": {
         "title": "Recent activity",
         "empty": "No recorded activity for this account yet."
+      },
+      "crumb": "Users",
+      "mfa": {
+        "on": "On since {date}",
+        "off": "Off",
+        "resetPending": "Reset: must be set up again",
+        "title": "Two-step verification",
+        "explain": "For someone who lost their phone and their recovery codes. Their two-step verification is removed, they are signed out everywhere, and they must set it up again at their next sign-in.",
+        "trigger": "Reset two-step verification",
+        "modalTitle": "Reset two-step verification",
+        "modalText": "{email} loses their authenticator and recovery codes, is signed out on every device, and must set up two-step verification again at the next sign-in.",
+        "confirm": "Reset",
+        "confirming": "Resetting…",
+        "done": "Two-step verification reset",
+        "selfNote": "You cannot reset your own. Ask another super admin, or sign in with a recovery code."
       }
     }
   },
   "team": {
     "title": "Team",
     "description": "Manage who has access to your operator account and what they can do.",
+    "members": {
+      "title": "Members"
+    },
     "explainer": "Invite people to help run your business on sPark. Staff members start with day-to-day access — bookings, the scanner and reporting — and you can fine-tune exactly what each one can do. Admins have full access to everything, including the team itself.",
     "cancel": "Cancel",
     "upgradeCta": "Upgrade your plan",
@@ -2107,7 +2338,7 @@
       "sending": "Sending…",
       "sent": "Invite sent.",
       "sentNotDelivered": "The invite was created, but the email failed to send. The recipient cannot use this invite until you send a new one.",
-      "seatLimitMessage": "You've used all the staff seats on your plan. Upgrade your plan to invite more team members, or remove someone first."
+      "seatLimitMessage": "You've used all the team member seats on your plan (people besides you). Upgrade your plan to invite more team members, or remove someone first."
     },
     "roleOptions": {
       "ADMIN": "Admin",
@@ -2132,14 +2363,16 @@
       "modalTitle": "Change role for {email}",
       "roleLabel": "Role",
       "confirm": "Save",
-      "confirming": "Saving…"
+      "confirming": "Saving…",
+      "done": "Role updated"
     },
     "remove": {
       "trigger": "Remove",
       "modalTitle": "Remove member",
       "body": "This removes {email} from your team. They lose all access immediately.",
       "confirm": "Remove member",
-      "confirming": "Removing…"
+      "confirming": "Removing…",
+      "done": "Member removed"
     },
     "scopesEditor": {
       "trigger": "Manage access",
@@ -2189,7 +2422,8 @@
           "label": "View billing",
           "description": "See the plan, seat usage and invoices."
         }
-      }
+      },
+      "done": "Access updated"
     },
     "invites": {
       "title": "Invites",
@@ -2206,7 +2440,8 @@
         "accepted": "Accepted",
         "expired": "Expired",
         "revoked": "Revoked"
-      }
+      },
+      "emptyAction": "Invite a team member"
     },
     "empty": {
       "title": "No team members yet",
@@ -2214,19 +2449,24 @@
     },
     "operatorMissing": {
       "title": "Could not load your team",
-      "message": "We could not determine your operator account. Try again shortly, or contact support if the problem continues."
+      "message": "We could not determine your operator account. Try again shortly, or <support>contact support</support> if the problem continues."
     },
     "errors": {
       "forbidden": "You do not have permission to do this.",
       "notFound": "This member no longer exists.",
       "conflict": "This action can no longer be applied — try refreshing the page.",
-      "seatLimitReached": "You've used all the staff seats on your plan.",
+      "seatLimitReached": "You've used all the team member seats on your plan (people besides you).",
       "featureRequired": "Your plan does not include custom access for staff members.",
       "invalidData": "Enter a valid email address.",
-      "genericError": "Something went wrong. Try again."
+      "genericError": "Something went wrong. Try again.",
+      "trialExpired": "Your free trial has ended. Choose a plan to invite team members."
     },
     "validation": {
       "emailInvalid": "Enter a valid email address."
+    },
+    "featureMissing": {
+      "title": "Team management is not in your plan",
+      "message": "Upgrade to a plan with team management to invite staff members."
     }
   },
   "billing": {
@@ -2245,6 +2485,8 @@
       "commission": "Commission",
       "commissionValue": "{percent}%",
       "trialEnds": "Your trial ends on {date}.",
+      "trialEnded": "Your trial ended on {date}.",
+      "choosePlan": "Choose a plan below to keep adding and changing things.",
       "cancelling": "Your plan ends on {date} and will not renew.",
       "exempt": "Your account is exempt from plan limits — nothing below is capped.",
       "statusOptions": {
@@ -2260,12 +2502,13 @@
       "value": "{current} / {limit}",
       "maxFacilities": "Facilities",
       "maxTariffPlans": "Tariff plans",
-      "maxStaffSeats": "Staff seats",
+      "maxStaffSeats": "Team members besides you",
       "unlimitedShort": "∞",
       "nearLimit": "You are close to your plan limit for: {resources}. Nothing is blocked yet.",
       "atLimit": "You have reached your plan limit for: {resources}. Further additions will be refused.",
       "nearLimitBadge": "Near limit",
-      "atLimitBadge": "At limit"
+      "atLimitBadge": "At limit",
+      "heading": "Usage"
     },
     "features": {
       "heading": "Included features",
@@ -2273,15 +2516,15 @@
       "names": {
         "analyticsAdvanced": "Advanced analytics",
         "supportPriority": "Priority support",
-        "teamManagement": "Team management"
+        "teamManagement": "Team management",
+        "ratingsInsights": "Ratings insights",
+        "insightsAdvanced": "Advanced insights"
       }
     },
     "plans": {
       "heading": "Available plans",
       "subtitle": "Move onto another plan yourself at checkout, or message a platform admin first if you would rather talk it through.",
       "currentBadge": "Your current plan",
-      "quota": "{resource}: {limit}",
-      "commission": "Commission: {percent}%",
       "upgradeNow": "Upgrade now",
       "startingCheckout": "Opening checkout…",
       "messageInstead": "Have questions? Message us instead",
@@ -2361,7 +2604,6 @@
     "nameHint": "Shown wherever you are listed — your team, facility managers and the audit log. Leave empty to be shown as {email}.",
     "emailLabel": "Email",
     "save": "Save changes",
-    "saving": "Saving…",
     "errors": {
       "nameTooLong": "Name must be at most 120 characters.",
       "genericError": "Something went wrong. Please try again."
@@ -2377,6 +2619,19 @@
       "stepsLabel": "Password change steps",
       "stepDone": "Done:",
       "stepOf": "Step {current} of {total}"
+    },
+    "sessions": {
+      "heading": "Signed-in devices",
+      "description": "Lost a device, or signed in somewhere you shouldn't have stayed signed in? End every session at once.",
+      "trigger": "Sign out everywhere",
+      "modalTitle": "Sign out everywhere",
+      "modalText": "This ends every session of your account, on every device — including this one. You will need to sign in again.",
+      "confirm": "Sign out everywhere",
+      "confirming": "Signing out…",
+      "errors": {
+        "genericError": "Could not sign you out everywhere. Try again.",
+        "rateLimited": "Too many attempts. Wait a minute and try again."
+      }
     },
     "changePassword": {
       "heading": "Change password",
@@ -2412,13 +2667,8 @@
       "resendIn": "Resend in {time}",
       "retry": "Try again"
     },
-    "loading": "Loading your profile",
     "detailsSubtitle": "Your name and the email you sign in with.",
     "emailLocked": "Your sign-in email can't be changed here",
-    "unsaved": "Unsaved changes",
-    "allSaved": "All changes saved",
-    "discard": "Discard",
-    "savedShort": "Saved",
     "saveFailed": "Couldn't save your changes.",
     "retry": "Try again",
     "toastSaved": "Profile updated",
@@ -2430,9 +2680,7 @@
       "addNameLink": "Add your name"
     },
     "loadError": {
-      "title": "Couldn't load your profile",
-      "message": "Check your connection and try again.",
-      "retry": "Try again"
+      "title": "Couldn't load your profile"
     }
   },
   "adminMobileUsers": {
@@ -2485,7 +2733,7 @@
       "genericError": "Something went wrong. Please try again."
     },
     "detail": {
-      "back": "Back to mobile users",
+      "title": "Mobile user",
       "notFound": "This mobile user could not be found.",
       "loadError": "Could not load this mobile user. Try reloading the page.",
       "status": "Status",
@@ -2495,8 +2743,6 @@
       "account": {
         "title": "Account",
         "id": "ID",
-        "email": "Email",
-        "displayName": "Name",
         "created": "Created",
         "lastActive": "Last active",
         "hasPassword": "Has a password"
@@ -2561,7 +2807,8 @@
           "confirmEmailLabel": "Type {email} to confirm",
           "confirm": "Erase permanently"
         }
-      }
+      },
+      "crumb": "Mobile users"
     }
   },
   "mobileResetPassword": {
@@ -2592,9 +2839,56 @@
       "on": "On: operators and mobile riders can use bookings, payments and subscriptions.",
       "off": "Off: bookings, payments and subscriptions are hidden from operators and mobile riders."
     },
+    "updated": "Setting updated.",
     "errors": {
       "forbidden": "You do not have permission to change system settings.",
       "genericError": "Could not update the setting. Try again."
+    }
+  },
+  "adminReports": {
+    "title": "Facility reports",
+    "description": "Problems riders reported about a facility. Review each report or dismiss it.",
+    "loadError": "Could not load facility reports. The platform API request failed — try reloading the page.",
+    "showOpen": "Show open reports",
+    "filters": {
+      "statusAria": "Filter by status",
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed",
+      "ALL": "All statuses"
+    },
+    "status": {
+      "OPEN": "Open",
+      "REVIEWED": "Reviewed",
+      "DISMISSED": "Dismissed"
+    },
+    "reason": {
+      "closed": "Facility is closed",
+      "paid": "Facility is paid",
+      "wrongPin": "Pin is in the wrong place",
+      "other": "Other"
+    },
+    "table": {
+      "facility": "Facility",
+      "reason": "Reason",
+      "status": "Status",
+      "created": "Reported",
+      "actions": "Actions"
+    },
+    "actions": {
+      "REVIEWED": "Mark reviewed",
+      "DISMISSED": "Dismiss"
+    },
+    "empty": {
+      "title": "No reports",
+      "open": "There are no open facility reports.",
+      "filtered": "No reports match this filter."
+    },
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "notFound": "This report no longer exists.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "genericError": "Something went wrong. Try again."
     }
   },
   "ingestion": {
@@ -2732,5 +3026,1146 @@
   },
   "authShell": {
     "logoAlt": "sPark"
+  },
+  "portal": {
+    "loading": "Loading…",
+    "loadingData": "Loading data",
+    "pagination": {
+      "label": "Pagination",
+      "previous": "Previous",
+      "next": "Next",
+      "range": "{from}–{to} of {total}"
+    },
+    "search": {
+      "placeholder": "Search…"
+    },
+    "view": {
+      "label": "View",
+      "table": "Table",
+      "map": "Map"
+    },
+    "palette": {
+      "title": "Search",
+      "open": "Search pages, actions and records",
+      "inputLabel": "Search pages, actions and records",
+      "placeholder": "Type a page, an action or a name…",
+      "shortcutApple": "⌘ K",
+      "shortcutOther": "Ctrl K",
+      "sections": {
+        "pages": "Pages",
+        "actions": "Actions"
+      },
+      "kinds": {
+        "facility": "Facilities",
+        "operator": "Operators",
+        "user": "Accounts"
+      },
+      "actions": {
+        "newFacility": "New facility",
+        "newTariff": "New tariff plan",
+        "newOperatorPlan": "New operator plan",
+        "newDriverPlan": "New driver plan",
+        "inviteOperator": "Invite an operator",
+        "inviteAdmin": "Invite an administrator",
+        "inviteTeam": "Invite a team member"
+      },
+      "searching": "Searching records…",
+      "noRecords": "No matching records",
+      "recordsFailed": "Records could not be searched. Keep typing to try again.",
+      "noResults": "Nothing matches “{query}”",
+      "minChars": "Type at least 2 characters to search records",
+      "hints": {
+        "move": "to move",
+        "open": "to open",
+        "close": "to close"
+      },
+      "keys": {
+        "esc": "Esc"
+      }
+    },
+    "modal": {
+      "close": "Close"
+    },
+    "routeError": {
+      "title": "Couldn’t load this page",
+      "message": "Check your connection and try again."
+    },
+    "save": {
+      "unsaved": "Unsaved changes",
+      "allSaved": "All changes saved",
+      "discard": "Discard",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved"
+    },
+    "retry": "Try again",
+    "stepper": {
+      "decrease": "Decrease {label}",
+      "increase": "Increase {label}"
+    },
+    "picker": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "time": "Time",
+      "done": "Done",
+      "select": "Select…",
+      "hour": "Hour",
+      "minute": "Minute"
+    },
+    "clearFilters": "Clear filters",
+    "sectionError": {
+      "title": "Couldn’t load this data",
+      "message": "Check your connection and try again. The rest of the page still works."
+    },
+    "unsaved": {
+      "title": "Leave without saving?",
+      "text": "You have unsaved changes. If you leave now, they will be lost.",
+      "stay": "Stay",
+      "leave": "Leave"
+    },
+    "sort": {
+      "by": "Sort by",
+      "default": "Default order",
+      "ascending": "{column}, ascending",
+      "descending": "{column}, descending"
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumb",
+      "unavailable": "Unavailable"
+    }
+  },
+  "twoStep": {
+    "errors": {
+      "codeInvalid": "That code didn't work.",
+      "challengeExpired": "This sign-in has expired.",
+      "setupExpired": "The setup expired. Start again for a new code.",
+      "tooManyAttempts": "Too many incorrect codes. Try again later.",
+      "refused": "We couldn't sign you in.",
+      "failed": "Something went wrong. Try again.",
+      "requiredForRole": "Your role requires two-step verification, so it can't be turned off."
+    },
+    "setup": {
+      "loading": "Preparing your setup…",
+      "retry": "Try again",
+      "scanTitle": "Scan this code with your authenticator app",
+      "scanHint": "Google Authenticator, Microsoft Authenticator, 1Password or any app with time-based codes will do.",
+      "qrLabel": "QR code to add sPark to your authenticator app",
+      "manualToggle": "Can't scan it? Enter the key by hand",
+      "manualLabel": "Setup key",
+      "copyKey": "Copy key",
+      "keyCopied": "Key copied",
+      "codeLabel": "6-digit code from the app",
+      "confirm": "Turn on",
+      "confirming": "Turning on…"
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "hint": "If you lose your phone, each code signs you in once. They are shown only now: keep them somewhere safe, such as a password manager.",
+      "listLabel": "Recovery codes",
+      "copy": "Copy codes",
+      "copied": "Copied",
+      "download": "Download .txt",
+      "downloaded": "Downloaded",
+      "fileHeading": "sPark recovery codes",
+      "fileNote": "Each code works once. Keep this file somewhere safe.",
+      "saved": "I have saved my recovery codes",
+      "continue": "Continue"
+    },
+    "page": {
+      "title": "Set up two-step verification",
+      "context": "Your role requires a second step at sign-in. It takes about a minute.",
+      "heroTitle": "One more step keeps it yours.",
+      "heroSubtitle": "A code from your phone at every sign-in means a stolen password is not enough to get in.",
+      "expired": "This sign-in has expired.",
+      "expiredHint": "Sign in again to set up two-step verification.",
+      "backToSignIn": "Back to sign in"
+    },
+    "card": {
+      "heading": "Two-step verification",
+      "description": "A code from your phone at every sign-in, so a stolen password is not enough.",
+      "statusOn": "On",
+      "statusOff": "Off",
+      "since": "On since {date}",
+      "required": "Required for your role",
+      "recoveryLeft": "{count, plural, one {# recovery code left} other {# recovery codes left}}",
+      "setUp": "Set up",
+      "regenerate": "New recovery codes",
+      "regenerateTitle": "Generate new recovery codes",
+      "regenerateText": "Your current recovery codes stop working. Enter a code from your authenticator app to continue.",
+      "regenerateConfirm": "Generate",
+      "regenerating": "Generating…",
+      "newCodesTitle": "Your new recovery codes",
+      "done": "Done",
+      "disable": "Turn off",
+      "disableTitle": "Turn off two-step verification",
+      "disableText": "Your account will be protected by your password alone. Enter a code from your authenticator app, or a recovery code.",
+      "disableConfirm": "Turn off",
+      "disabling": "Turning off…",
+      "disabled": "Two-step verification is off",
+      "codeLabel": "Code from the app",
+      "useRecovery": "Use a recovery code instead",
+      "useCode": "Use a code from the app instead",
+      "recoveryLabel": "Recovery code",
+      "signInAgain": "Two-step verification is on. Sign in again with your password and a code from the app.",
+      "signInAgainButton": "Sign in again",
+      "loadError": "Could not load your two-step verification settings. Refresh the page to try again."
+    }
+  },
+  "planGate": {
+    "upgrade": "Upgrade your plan",
+    "contactUs": "<support>Contact sPark</support> to change your plan."
+  },
+  "trial": {
+    "choosePlan": "Choose a plan",
+    "active": {
+      "message": "{count, plural, one {# day} other {# days}} left in your free trial."
+    },
+    "expired": {
+      "title": "Your free trial has ended",
+      "message": "Everything you created is still here, but you need a plan to add or change anything.",
+      "messageStaff": "The free trial has ended. Ask the account owner to choose a plan to keep adding things."
+    },
+    "gate": {
+      "title": "Choose a plan to continue",
+      "sub": "Your free trial has ended. Pick a plan to add facilities, tariffs and team members again.",
+      "noPlans": "No plans are available to pick right now. <support>Contact sPark</support> to continue."
+    }
+  },
+  "setup": {
+    "title": "Set up your business",
+    "description": "A few details and your first car park, so riders can find you once you are verified.",
+    "stepsLabel": "Setup steps",
+    "stepDone": "Completed:",
+    "stepOf": "Step {current} of {total}",
+    "steps": {
+      "business": "Business details",
+      "facility": "Car park",
+      "tariff": "Pricing",
+      "done": "Finish"
+    },
+    "skip": "Skip for now",
+    "continue": "Continue",
+    "business": {
+      "title": "Business details",
+      "sub": "These appear on invoices and help us verify your business.",
+      "saving": "Saving…",
+      "continue": "Save and continue",
+      "lockedHint": "Verified businesses cannot change this here. <support>Contact support</support> to change it.",
+      "fields": {
+        "legalName": "Legal name",
+        "taxId": "Tax ID (VAT number)",
+        "phone": "Business phone",
+        "website": "Website",
+        "billingAddress": "Billing address"
+      },
+      "help": {
+        "legalName": "The registered name of your company.",
+        "taxId": "Letters and digits, for example EL123456789.",
+        "phone": "A number we can reach you on, with country code if abroad.",
+        "website": "Optional. Must start with https://",
+        "billingAddress": "Optional. Used on invoices."
+      },
+      "errors": {
+        "legalNameRequired": "Enter the legal name (at least 2 characters).",
+        "legalNameTooLong": "The legal name is too long.",
+        "taxIdInvalid": "Enter a valid tax ID: 2 to 32 letters, digits, spaces or . / -",
+        "phoneInvalid": "Enter a valid phone number.",
+        "websiteInvalid": "Enter a web address starting with http:// or https://",
+        "billingAddressTooLong": "The address is too long.",
+        "identityLocked": "This field can no longer be changed here. <support>Contact support</support>.",
+        "invalidData": "Some details are not valid.",
+        "forbidden": "Only the account owner can edit business details.",
+        "genericError": "Something went wrong. Try again."
+      }
+    },
+    "facility": {
+      "doneTitle": "Your car park is set up",
+      "doneSub": "You can change it any time from Facilities.",
+      "name": "Name",
+      "address": "Address",
+      "edit": "Edit car park"
+    },
+    "tariff": {
+      "defaultName": "Standard",
+      "doneTitle": "Your pricing is set up",
+      "doneSub": "Riders are charged with this plan.",
+      "name": "Plan",
+      "manage": "Manage pricing"
+    },
+    "done": {
+      "title": "Almost there",
+      "sub": "Here is what you have set up.",
+      "complete": "Done",
+      "missing": "Not set up yet",
+      "pendingNote": "Our team reviews every new business. Your car park goes public after verification; you can finish setting up in the meantime.",
+      "failed": "We could not finish the setup. Try again.",
+      "business": "Business",
+      "taxId": "Tax ID",
+      "facility": "Car park",
+      "tariff": "Pricing",
+      "trial": "Free trial",
+      "trialDays": "{count, plural, one {# day left} other {# days left}}",
+      "cta": "Go to dashboard"
+    }
+  },
+  "businessCard": {
+    "title": "Your business",
+    "status": {
+      "suspended": "Suspended",
+      "pending_verification": "Pending verification",
+      "unpublished": "Not published",
+      "live": "Live"
+    },
+    "pendingNotice": "You can set everything up now. Publishing your car park unlocks once we have verified your business.",
+    "facility": {
+      "label": "Car park",
+      "none": "Not added yet",
+      "address": "Address"
+    },
+    "plan": {
+      "label": "Plan",
+      "none": "No plan",
+      "trialDays": "{count, plural, one {# trial day left} other {# trial days left}}",
+      "trialEnded": "Trial ended"
+    },
+    "next": {
+      "business": "Add your business details to finish setting up.",
+      "facility": "Add your car park to get started.",
+      "tariff": "Set your pricing so riders can book.",
+      "cta": "Continue setup"
+    },
+    "quick": {
+      "facilities": "Facilities",
+      "tariffs": "Pricing",
+      "team": "Team"
+    },
+    "rating": {
+      "label": "Rating",
+      "summary": "{average} · {count, plural, one {# review} other {# reviews}}"
+    },
+    "insights": {
+      "region": "Visibility in the last 7 days",
+      "impressions": "Seen in search",
+      "detailViews": "Spot page views",
+      "routeRequests": "Directions requested",
+      "caption": "Last 7 days, against the 7 before."
+    }
+  },
+  "amenities": {
+    "categories": {
+      "access": "Access",
+      "security": "Security",
+      "vehicles": "Vehicles",
+      "accessibility": "Accessibility",
+      "payment": "Payment",
+      "convenience": "Convenience"
+    },
+    "items": {
+      "24h_access": "24-hour access",
+      "covered": "Covered",
+      "underground": "Underground",
+      "gated_entry": "Gated entry",
+      "reservable": "Reservable",
+      "cctv": "CCTV",
+      "security_staff": "Security staff",
+      "well_lit": "Well lit",
+      "ev_charging": "EV charging",
+      "motorcycle_parking": "Motorcycle parking",
+      "bike_parking": "Bike parking",
+      "oversized_vehicles": "Oversized vehicles",
+      "car_wash": "Car wash",
+      "valet": "Valet",
+      "disabled_spaces": "Disabled spaces",
+      "step_free_access": "Step-free access",
+      "elevator": "Elevator",
+      "family_spaces": "Family spaces",
+      "card_payment": "Card payment",
+      "contactless": "Contactless",
+      "cash_payment": "Cash payment",
+      "plate_recognition": "Plate recognition",
+      "restrooms": "Restrooms",
+      "shuttle": "Shuttle",
+      "park_ride": "Park & ride"
+    }
+  },
+  "ratings": {
+    "title": "Ratings",
+    "description": "What riders say about your car parks",
+    "facility": "Car park",
+    "kpiRegion": "Rating summary",
+    "noFacility": {
+      "title": "No car park to rate yet",
+      "message": "Riders can review bookable car parks. Add yours and ratings will appear here."
+    },
+    "stars": {
+      "label": "{value} out of 5 stars",
+      "none": "No rating yet"
+    },
+    "average": {
+      "label": "Average rating",
+      "hint": "The mean of every published review, out of 5.",
+      "none": "No reviews yet"
+    },
+    "count": {
+      "label": "Reviews",
+      "hint": "Published reviews riders have left for this car park."
+    },
+    "locked": {
+      "breakdown": {
+        "title": "Rating breakdown and trends",
+        "pitch": "See how every star level splits, which amenities riders love, how your rating moves month by month and how you compare with car parks nearby."
+      },
+      "history": {
+        "title": "Every review, with replies",
+        "pitch": "Browse the full review history, filter by stars or comments and answer riders publicly as your business."
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "subtitle": "Newest first. Replies are public and shown under the review.",
+      "latest": "Latest reviews",
+      "latestSubtitle": "Your five most recent reviews.",
+      "emptyTitle": "No reviews yet",
+      "emptyMessage": "Reviews appear here once riders rate this car park.",
+      "noMatchTitle": "No reviews match",
+      "noMatchMessage": "Try another rating or clear the comment filter.",
+      "pagerLabel": "Review pages",
+      "newest": "Back to newest",
+      "older": "Older reviews"
+    },
+    "review": {
+      "verifiedVisit": "Verified visit",
+      "amenityRatings": "Ratings by amenity",
+      "ownerReply": "Reply from the business",
+      "replyStale": "Replied to an earlier version"
+    },
+    "distribution": {
+      "title": "Star distribution",
+      "subtitle": "How many reviews gave each rating.",
+      "stars": "{count} ★"
+    },
+    "amenities": {
+      "title": "By amenity",
+      "subtitle": "Average rating riders gave each amenity.",
+      "empty": "No amenity ratings yet.",
+      "reviews": "{count, plural, one {# rating} other {# ratings}}"
+    },
+    "trend": {
+      "title": "Last 12 months",
+      "subtitle": "Average rating per month.",
+      "empty": "No reviews in the last 12 months.",
+      "chartLabel": "Average rating by month for the last 12 months",
+      "noReviews": "No reviews",
+      "reviews": "{count, plural, one {# review} other {# reviews}}",
+      "month": "Month",
+      "average": "Average",
+      "count": "Reviews"
+    },
+    "benchmark": {
+      "title": "Nearby car parks",
+      "subtitle": "Average of bookable car parks within {radius} km.",
+      "unknown": "Not enough nearby car parks have reviews yet to compare.",
+      "above": "Your {own} is above the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km.",
+      "below": "Your {own} is below the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km.",
+      "level": "Your {own} matches the {area} average of {count, plural, one {# car park} other {# car parks}} within {radius} km."
+    },
+    "filters": {
+      "rating": "Filter by rating",
+      "allRatings": "All ratings",
+      "stars": "{count, plural, one {# star} other {# stars}}",
+      "withComment": "With a comment only"
+    },
+    "reply": {
+      "write": "Reply",
+      "edit": "Edit reply",
+      "writeTitle": "Reply to this review",
+      "editTitle": "Edit your reply",
+      "publicNote": "Your reply is public: {author} and every rider reading this car park will see it.",
+      "label": "Your reply",
+      "required": "Write a reply before saving.",
+      "save": "Post reply",
+      "saving": "Posting…",
+      "cancel": "Cancel",
+      "saved": "Reply saved",
+      "delete": "Delete reply",
+      "deleteTitle": "Delete your reply?",
+      "deleteText": "The reply is removed from the review for everyone. You can write a new one later.",
+      "deleteConfirm": "Delete reply",
+      "deleting": "Deleting…",
+      "deleted": "Reply deleted",
+      "staleNudge": "The rider edited this review after your reply. Check whether your reply still fits and update it."
+    },
+    "moderation": {
+      "hide": "Hide",
+      "unhide": "Restore",
+      "hideTitle": "Hide this review?",
+      "hideText": "It disappears from the car park and from its rating. The rider sees the reason below, and the review can be restored.",
+      "unhideTitle": "Restore this review?",
+      "unhideText": "It becomes public again and counts towards the rating.",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "hidden": "Review hidden",
+      "restored": "Review restored",
+      "hiddenBadge": "Hidden",
+      "authorSuspended": "Author suspended",
+      "authorSuspendedHelp": "Excluded from public lists and ratings while the account is suspended.",
+      "reasonLabel": "Reason for hiding (shown to the author)",
+      "reasonInvalid": "Enter a reason of 3 to 500 characters.",
+      "reasonRejected": "The reason was not accepted. Check its length and try again.",
+      "reasonShown": "Reason shown to the author: {reason}"
+    },
+    "admin": {
+      "title": "Reviews",
+      "subtitle": "Every review of this car park, newest first",
+      "hiddenNote": "Hidden reviews stay on this page with a Hidden label and a Restore button.",
+      "emptyMessage": "Nothing published for this car park."
+    },
+    "errors": {
+      "forbidden": "You do not have permission to do that.",
+      "notFound": "That review no longer exists.",
+      "rateLimited": "Too many requests. Wait a moment and try again.",
+      "invalidData": "That could not be saved. Check the text and try again.",
+      "invalidReason": "The reason was not accepted. Enter 3 to 500 characters.",
+      "featureRequired": "Replying to reviews is not part of your plan.",
+      "trialExpired": "Your free trial has ended. Choose a plan to continue.",
+      "genericError": "Something went wrong. Try again."
+    }
+  },
+  "businessInsights": {
+    "title": "Insights",
+    "description": "How riders find your car parks, and what they do next",
+    "facility": "Car park",
+    "noFacility": {
+      "title": "No car park to measure yet",
+      "message": "Insights cover bookable car parks. Add yours and the numbers will appear here."
+    },
+    "delta": {
+      "new": "New",
+      "flat": "No change",
+      "up": "Up",
+      "down": "Down"
+    },
+    "metrics": {
+      "impressions": {
+        "label": "Seen in search",
+        "hint": "Times your car park appeared in a rider’s search results."
+      },
+      "detailViews": {
+        "label": "Spot page views",
+        "hint": "Times a rider opened your car park’s page."
+      },
+      "routeRequests": {
+        "label": "Directions requested",
+        "hint": "Times a rider asked for directions to you."
+      },
+      "saves": {
+        "label": "Saved by riders",
+        "hint": "Times a rider saved your car park to come back to."
+      },
+      "bookings": {
+        "label": "Bookings",
+        "hint": "Bookings riders started at your car park."
+      }
+    },
+    "tiles": {
+      "region": "Today so far",
+      "vsYesterday": "vs {count, number} yesterday",
+      "last7": "Last 7 days: {count, number}"
+    },
+    "summary": {
+      "title": "What sPark did for you this week",
+      "active": "In the last 7 days your car park appeared in {impressions, plural, one {# search} other {# searches}}, {views, plural, one {# rider opened its page} other {# riders opened its page}}, {routes, plural, one {# asked for directions} other {# asked for directions}} and {bookings, plural, =0 {no booking was started} one {# booking was started} other {# bookings were started}}.{trend, select, up { That is {percent, number}% more searches than the week before.} down { That is {percent, number}% fewer searches than the week before.} new { Last week it did not appear at all, so this is a fresh start.} other {}}",
+      "quiet": "Your car park has not shown up in searches in the last 7 days. Check that it is published, has a tariff and a complete profile, and riders will start to find it."
+    },
+    "live": {
+      "label": "Live",
+      "updated": "Updated {time}"
+    },
+    "range": {
+      "label": "Range",
+      "days": "{count, plural, one {# day} other {# days}}",
+      "lockedHint": "Longer ranges come with the Insights plan feature"
+    },
+    "rating": {
+      "title": "Rating",
+      "subtitle": "What riders think of this car park",
+      "none": "No reviews yet. Riders can review after a visit.",
+      "summary": "{count, plural, one {# review} other {# reviews}}, {recent, number} in the last 30 days."
+    },
+    "occupancy": {
+      "title": "Occupancy now",
+      "subtitle": "Online spaces in use right now",
+      "detail": "{active, number} of {capacity, number} online spaces booked"
+    },
+    "chart": {
+      "title": "Visibility over time",
+      "subtitle": "Searches, page views and directions requests per day",
+      "viewAs": "Show as",
+      "asChart": "Chart",
+      "asTable": "Table",
+      "chartLabel": "Line chart of daily searches, page views and directions requests",
+      "date": "Date",
+      "emptyTitle": "Nothing to chart yet",
+      "emptyMessage": "Once riders start seeing your car park, the days will fill in here."
+    },
+    "funnel": {
+      "title": "From search to booking",
+      "subtitle": "How many riders move on at each step",
+      "steps": {
+        "impressions": "Seen in search",
+        "detailViews": "Opened the page",
+        "routeRequests": "Asked for directions",
+        "bookings": "Started a booking"
+      },
+      "overall": "{percent} of searches ended in a booking. Percentages show the share of the step above.",
+      "noTraffic": "No searches in this period yet."
+    },
+    "benchmark": {
+      "title": "Compared with your area",
+      "subtitle": "Daily average against {count, plural, one {# bookable car park} other {# bookable car parks}} within {radius} km",
+      "subtitleNone": "Bookable car parks within {radius} km",
+      "unknown": "No other bookable car parks within {radius} km yet, so there is nothing to compare with.",
+      "you": "You",
+      "area": "Area",
+      "perDay": "{value} a day",
+      "direction": {
+        "above": "ahead of the area",
+        "below": "behind the area",
+        "level": "in line with the area"
+      },
+      "directionBy": {
+        "above": "{percent} above the area average",
+        "below": "{percent} below the area average"
+      }
+    },
+    "locked": {
+      "series": {
+        "title": "See which days riders find you",
+        "pitch": "Daily charts of searches, page views and directions for up to 90 days, so you can tell what a price change or a busy weekend really did."
+      },
+      "funnel": {
+        "title": "See how many riders turn into bookings",
+        "pitch": "Follow riders from search to page to directions to booking, and find the step where you lose them."
+      },
+      "benchmark": {
+        "title": "See how you compare nearby",
+        "pitch": "Set your daily visibility against the other bookable car parks within 3 km."
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "unread": "{count, plural, one {# unread alert} other {# unread alerts}}",
+      "allRead": "Nothing new",
+      "markAll": "Mark all read",
+      "markRead": "Mark as read",
+      "new": "New",
+      "emptyTitle": "No alerts",
+      "emptyMessage": "We will tell you here when something about your business needs a look.",
+      "viewAll": "See all {count} unread alerts",
+      "fallbackFacility": "Your car park",
+      "unknownValue": "—",
+      "reminder": "Reminder {number} of {max}",
+      "kinds": {
+        "LOW_REVIEW": "{facility} received a {rating}-star review.",
+        "RATING_DROP": "The rating of {facility} dropped from {from} to {to}.",
+        "VIEWS_DROP": "Page views for {facility} are down {percent}% on last week.",
+        "VIEWS_UP": "Page views for {facility} are up {percent}% on last week.",
+        "MILESTONE": "{metric, select, reviews {{total, plural, one {{facility} received its first review} other {{facility} reached # reviews}}} other {{facility} reached {total, number} {metric, select, impressions {searches} detailViews {page views} routeRequests {directions requests} saves {saves} bookings {bookings} other {views}}}}.",
+        "TRIAL_ENDING": "Your free trial ends {days, plural, =0 {today} one {in # day} other {in # days}}.",
+        "TRIAL_EXPIRED": "Your free trial has ended. Choose a plan to keep your car parks bookable.",
+        "QUOTA_REACHED": "You have reached the limit of your plan for {resource, select, facilities {car parks} tariffPlans {tariff plans} staffSeats {team members} other {this resource}}: {limit}.",
+        "PENDING_VERIFICATION": "{facility} is waiting for sPark to verify your business. It is not visible to riders yet.",
+        "FACILITY_UNPUBLISHED": "{facility} is not published, so riders cannot see it.",
+        "NO_TARIFF": "{facility} has no tariff, so riders cannot book it.",
+        "REVIEW_EDITED_AFTER_REPLY": "A rider edited the {rating}-star review you replied to. Check whether your reply still fits."
+      },
+      "actions": {
+        "LOW_REVIEW": "Read it",
+        "RATING_DROP": "See ratings",
+        "VIEWS_DROP": "See insights",
+        "VIEWS_UP": "See insights",
+        "MILESTONE": "See insights",
+        "TRIAL_ENDING": "Choose a plan",
+        "TRIAL_EXPIRED": "Choose a plan",
+        "QUOTA_REACHED": "See plans",
+        "PENDING_VERIFICATION": "Open car park",
+        "FACILITY_UNPUBLISHED": "Open car park",
+        "NO_TARIFF": "Set a tariff",
+        "REVIEW_EDITED_AFTER_REPLY": "See ratings"
+      },
+      "errors": {
+        "forbidden": "You do not have permission to do that.",
+        "notFound": "That alert no longer exists.",
+        "rateLimited": "Too many requests. Wait a moment and try again.",
+        "genericError": "Something went wrong. Try again."
+      }
+    },
+    "bell": {
+      "label": "Alerts",
+      "labelUnread": "Alerts, {count} unread"
+    }
+  },
+  "adminAnalytics": {
+    "tabs": {
+      "label": "Analytics sections",
+      "overview": "Overview",
+      "users": "Users",
+      "facilities": "Facilities",
+      "engagement": "Engagement",
+      "subscriptions": "Subscriptions",
+      "search": "Search & routing",
+      "revenue": "Revenue"
+    },
+    "common": {
+      "loadError": "Couldn't load these figures right now. Try again shortly.",
+      "noData": "Nothing to show yet",
+      "noDataMessage": "Figures appear here once there is activity in the selected period.",
+      "previous": "vs {count} before"
+    },
+    "chart": {
+      "viewAs": "Show as",
+      "asChart": "Chart",
+      "asTable": "Table",
+      "date": "Date",
+      "chartLabel": "Line chart: {title}",
+      "emptyTitle": "Nothing to chart yet",
+      "emptyMessage": "The days fill in here as soon as there is activity."
+    },
+    "labels": {
+      "riderStatus": {
+        "ACTIVE": "Active",
+        "DEACTIVATED": "Deactivated",
+        "SUSPENDED": "Suspended",
+        "DELETED": "Erased"
+      },
+      "role": {
+        "guest": "Guest",
+        "user": "Rider",
+        "operator_staff": "Operator staff",
+        "operator_admin": "Operator owner",
+        "platform_admin": "Platform admin",
+        "super_admin": "Super admin"
+      },
+      "operatorStatus": {
+        "PENDING": "Pending",
+        "VERIFIED": "Verified",
+        "SUSPENDED": "Suspended"
+      },
+      "facilityKind": {
+        "BUSINESS": "Business",
+        "FREE_PUBLIC": "Free public",
+        "RESTRICTED": "Restricted",
+        "UNKNOWN": "Unknown"
+      },
+      "parkingOutcome": {
+        "PARKED": "Parked",
+        "FULL": "Found full",
+        "ABANDONED": "Abandoned"
+      },
+      "publication": {
+        "published": "Published",
+        "unpublished": "Unpublished"
+      },
+      "claim": {
+        "claimed": "Claimed by an operator",
+        "unclaimed": "Unclaimed"
+      },
+      "vote": {
+        "up": "Up-votes",
+        "down": "Down-votes"
+      },
+      "subscriptionStatus": {
+        "TRIALING": "Trialing",
+        "ACTIVE": "Active",
+        "PAST_DUE": "Past due",
+        "CANCELLED": "Cancelled"
+      }
+    },
+    "overview": {
+      "region": "Platform headlines",
+      "unavailable": "Couldn't load",
+      "kpi": {
+        "riders": {
+          "label": "Riders",
+          "hint": "Rider accounts on the platform."
+        },
+        "newRiders": {
+          "label": "New riders",
+          "hint": "Riders who signed up in the selected period."
+        },
+        "monthlyActive": {
+          "label": "Monthly active riders",
+          "hint": "Distinct riders active in the last 30 days."
+        },
+        "published": {
+          "label": "Published facilities",
+          "hint": "Facilities currently visible to riders.",
+          "ofTotal": "of {total} facilities"
+        },
+        "impressions": {
+          "label": "Impressions",
+          "hint": "Times a facility appeared in rider search results in the selected period."
+        },
+        "routeRequests": {
+          "label": "Route requests",
+          "hint": "Directions requested in the selected period."
+        },
+        "operatorSubscriptions": {
+          "label": "Active operator plans",
+          "hint": "Operators on an active paid subscription.",
+          "recurring": "{amount} per month"
+        },
+        "navStarts": {
+          "label": "Navigation this month",
+          "hint": "Navigation SDK uses this month against the monthly cap.",
+          "value": "{used} / {cap}"
+        }
+      }
+    },
+    "users": {
+      "kpi": {
+        "riders": {
+          "label": "Riders",
+          "hint": "Rider accounts on the platform."
+        },
+        "newRiders": {
+          "label": "New riders",
+          "hint": "Riders who signed up in the selected period."
+        },
+        "daily": {
+          "label": "Active today",
+          "hint": "Distinct riders active in the last day."
+        },
+        "weekly": {
+          "label": "Active this week",
+          "hint": "Distinct riders active in the last 7 days."
+        },
+        "monthly": {
+          "label": "Active this month",
+          "hint": "Distinct riders active in the last 30 days."
+        },
+        "verified": {
+          "label": "Email verified",
+          "hint": "Riders who confirmed their email address.",
+          "share": "{percent} of riders"
+        }
+      },
+      "signUps": {
+        "title": "Sign-ups",
+        "subtitle": "New riders per day",
+        "series": "New riders"
+      },
+      "active": {
+        "title": "Daily active riders",
+        "subtitle": "Distinct riders active each day",
+        "series": "Active riders"
+      },
+      "status": {
+        "title": "Riders by status",
+        "subtitle": "Account state of every rider"
+      },
+      "roles": {
+        "title": "Portal accounts by role",
+        "subtitle": "Excludes archived and purged accounts"
+      },
+      "operators": {
+        "title": "Operators by status",
+        "subtitle": "{total} operators, {added} new in this period"
+      }
+    },
+    "facilities": {
+      "kpi": {
+        "total": {
+          "label": "Facilities",
+          "hint": "Every facility in the catalogue."
+        },
+        "published": {
+          "label": "Published",
+          "hint": "Facilities visible to riders.",
+          "hidden": "{count} unpublished"
+        },
+        "claimed": {
+          "label": "Claimed",
+          "hint": "Business facilities owned by a real operator.",
+          "unclaimed": "{count} unclaimed"
+        },
+        "reports": {
+          "label": "Open reports",
+          "hint": "Rider reports awaiting review.",
+          "created": "{count} filed in this period"
+        },
+        "votes": {
+          "label": "Votes cast",
+          "hint": "Up- and down-votes cast in the selected period."
+        },
+        "sessions": {
+          "label": "Parking sessions",
+          "hint": "Parking check-ins in the selected period."
+        }
+      },
+      "kind": {
+        "title": "By kind",
+        "subtitle": "How the catalogue splits"
+      },
+      "publication": {
+        "title": "Published and unpublished",
+        "subtitle": "Visibility to riders"
+      },
+      "claim": {
+        "title": "Claimed and unclaimed",
+        "subtitle": "Business facilities by ownership"
+      },
+      "votes": {
+        "title": "Votes",
+        "subtitle": "All votes cast on facilities"
+      },
+      "outcomes": {
+        "title": "Parking outcomes",
+        "subtitle": "What riders reported in the selected period"
+      }
+    },
+    "engagement": {
+      "kindFilter": "Facility kind",
+      "allKinds": "All kinds",
+      "tilesRegion": "Engagement totals",
+      "hints": {
+        "impressions": "Times a facility appeared in rider search results.",
+        "detailViews": "Times a rider opened a facility page.",
+        "routeRequests": "Times a rider asked for directions.",
+        "saves": "Times a rider saved a facility.",
+        "bookings": "Bookings riders started."
+      },
+      "series": {
+        "title": "Engagement over time",
+        "subtitle": "Searches, page views and directions requests per day"
+      },
+      "byKind": {
+        "title": "By facility kind",
+        "subtitle": "Totals for the selected period",
+        "emptyTitle": "No engagement yet",
+        "emptyMessage": "Kinds appear here once riders interact with facilities."
+      },
+      "top": {
+        "title": "Top facilities",
+        "subtitle": "The 20 most seen in the selected period",
+        "emptyTitle": "No facilities ranked yet",
+        "emptyMessage": "Facilities appear here once they are seen in search."
+      },
+      "cols": {
+        "kind": "Kind",
+        "facility": "Facility"
+      }
+    },
+    "subscriptions": {
+      "operator": {
+        "title": "Operators",
+        "subtitle": "Business plans"
+      },
+      "driver": {
+        "title": "Drivers",
+        "subtitle": "Rider plans"
+      },
+      "recurring": "Monthly recurring",
+      "new": "New",
+      "cancelled": "Cancelled",
+      "trialConversions": "Trial conversions",
+      "byStatus": {
+        "title": "By status"
+      },
+      "byPlan": {
+        "title": "By plan",
+        "emptyTitle": "No plans in use",
+        "emptyMessage": "Plans appear here once someone subscribes.",
+        "plan": "Plan",
+        "active": "Active",
+        "trialing": "Trialing"
+      }
+    },
+    "search": {
+      "metrics": {
+        "searches": {
+          "label": "Searches",
+          "hint": "Searches run by riders."
+        },
+        "searchesZeroResults": {
+          "label": "Searches with no results",
+          "hint": "Searches that found nothing."
+        },
+        "autocompleteQueries": {
+          "label": "Autocomplete queries",
+          "hint": "Place suggestions requested while typing."
+        },
+        "routeRequests": {
+          "label": "Route requests",
+          "hint": "Routes requested."
+        },
+        "etaBatchRequests": {
+          "label": "Travel time lookups",
+          "hint": "Batches of travel-time estimates requested."
+        },
+        "navStarts": {
+          "label": "Navigation starts",
+          "hint": "Turn-by-turn navigation sessions started."
+        },
+        "mobileSignUps": {
+          "label": "Sign-ups",
+          "hint": "Rider accounts created in the app."
+        }
+      },
+      "series": {
+        "title": "Searches and routing",
+        "subtitle": "Searches, route requests and navigation starts per day"
+      },
+      "navSdk": {
+        "title": "Navigation SDK usage",
+        "subtitle": "Uses this month against the monthly cap",
+        "used": "Used",
+        "warnTitle": "Close to the monthly cap",
+        "warnMessage": "{percent} of the cap is used. Starting more routes may exhaust it before the month ends."
+      },
+      "heatmap": {
+        "title": "Search demand hotspots",
+        "subtitle": "The {count} busiest map cells (about 1.2 × 0.6 km each)",
+        "emptyTitle": "No search demand yet",
+        "emptyMessage": "Busy areas appear here once riders search.",
+        "cols": {
+          "rank": "#",
+          "cell": "Cell",
+          "centre": "Centre",
+          "searches": "Searches",
+          "zero": "No results",
+          "zeroRate": "No-result rate"
+        }
+      }
+    },
+    "revenue": {
+      "billingOffTitle": "Bookings are disabled in production",
+      "billingOffMessage": "Billing is switched off, so riders cannot book yet. Any figures below come from existing data."
+    }
+  },
+  "operatorAnalytics": {
+    "title": "Team activity",
+    "description": "What your team did on your car parks, and a log of every change.",
+    "myTitle": "My activity",
+    "myDescription": "What you did on your car parks, and a log of your own actions.",
+    "tabs": {
+      "label": "Team activity sections",
+      "performance": "Performance",
+      "log": "Activity log"
+    },
+    "kpi": {
+      "region": "Totals for the period",
+      "checkIns": {
+        "label": "Check-ins",
+        "hint": "Vehicles checked in at the barrier or by scan."
+      },
+      "checkOuts": {
+        "label": "Check-outs",
+        "hint": "Vehicles checked out."
+      },
+      "cancellations": {
+        "label": "Cancellations",
+        "hint": "Bookings cancelled on a rider's behalf."
+      },
+      "refunds": {
+        "label": "Refunds",
+        "hint": "Refunds issued."
+      },
+      "reviewReplies": {
+        "label": "Review replies",
+        "hint": "Replies written to rider reviews."
+      },
+      "facilityEdits": {
+        "label": "Car park edits",
+        "hint": "Changes to car park details and settings."
+      },
+      "tariffEdits": {
+        "label": "Tariff edits",
+        "hint": "Changes to tariffs and their assignments."
+      }
+    },
+    "groups": {
+      "desk": "Desk work",
+      "exceptions": "Cancellations and refunds",
+      "management": "Replies and edits"
+    },
+    "series": {
+      "title": "Actions per day",
+      "subtitle": "Counted by day over the selected period."
+    },
+    "members": {
+      "title": "Team members",
+      "subtitle": "Actions each member took in the period.",
+      "cols": {
+        "member": "Member",
+        "role": "Role",
+        "total": "Total",
+        "lastActive": "Last active"
+      },
+      "roles": {
+        "ADMIN": "Admin",
+        "STAFF": "Staff"
+      },
+      "unnamed": "Unnamed member",
+      "never": "No activity yet",
+      "emptyTitle": "No team members yet",
+      "emptyMessage": "Members appear here once they join your team."
+    },
+    "mine": {
+      "total": "Your actions",
+      "lastActive": "Last active {when}",
+      "neverActive": "No activity yet"
+    },
+    "log": {
+      "filters": {
+        "region": "Filter the activity log",
+        "member": "Filter by member",
+        "anyMember": "Any member",
+        "action": "Filter by action",
+        "anyAction": "Any action",
+        "facility": "Filter by car park",
+        "anyFacility": "Any car park",
+        "from": "From date",
+        "to": "To date"
+      },
+      "export": "Export CSV",
+      "exportHint": "Download the log with the filters applied.",
+      "loadMore": "Load more",
+      "loadingMore": "Loading…",
+      "loadError": "Couldn't load more entries. Try again.",
+      "forbidden": "Your plan doesn't include this section.",
+      "emptyTitle": "No activity yet",
+      "emptyMessage": "Actions appear here as they happen.",
+      "emptyFiltered": "No entries match these filters.",
+      "feedLabel": "Activity log entries"
+    },
+    "portfolio": {
+      "allFacilities": "All facilities",
+      "tilesRegion": "Totals across all your car parks",
+      "series": {
+        "title": "Daily engagement",
+        "subtitle": "All your car parks added together."
+      },
+      "ranking": {
+        "title": "Car parks ranked",
+        "subtitle": "Ordered by how often each was seen in search.",
+        "cols": {
+          "rank": "#",
+          "facility": "Car park",
+          "rating": "Rating"
+        },
+        "noRating": "No ratings",
+        "ratingCount": "{count, plural, one {# review} other {# reviews}}",
+        "emptyTitle": "No car parks yet",
+        "emptyMessage": "Car parks appear here once you add one."
+      },
+      "locked": {
+        "title": "Portfolio insights",
+        "pitch": "See every car park side by side, with totals, trends against the period before and a ranking. Available on plans with advanced insights."
+      }
+    },
+    "errors": {
+      "loadFailed": "Couldn't load these figures right now. Try again shortly."
+    }
   }
 }

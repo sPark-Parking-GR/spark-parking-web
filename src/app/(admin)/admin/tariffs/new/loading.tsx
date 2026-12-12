@@ -1,11 +1,16 @@
-import { PageHeader } from '@/components/PageHeader'
+import { getTranslations } from 'next-intl/server'
+import { PageLoading } from '@/components/portal/PageLoading'
 import { TariffEditorSkeleton } from '@/components/TariffEditorSkeleton'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('tariffs')
+
   return (
-    <>
-      <PageHeader title="New tariff plan" />
+    <PageLoading
+      title={t('new.pageTitle')}
+      crumbs={[{ label: t('list.title'), href: '/admin/tariffs' }, { label: t('new.pageTitle') }]}
+    >
       <TariffEditorSkeleton />
-    </>
+    </PageLoading>
   )
 }

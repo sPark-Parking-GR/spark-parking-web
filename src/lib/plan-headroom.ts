@@ -1,39 +1,52 @@
-import { ApiError, AuthRequiredError } from './api'
-import { getMyOperatorSubscription } from './operator-subscription-api'
-import type { Entitlements, OperatorUsage } from '@spark/types'
+import type { OperatorPlanUsage, OperatorUsage, SubscriptionFeature } from '@spark/types'
+import { loadPlanUsage } from './plan-usage-api'
 
-type Quota = keyof OperatorUsage
+export type Quota = keyof OperatorUsage
 
-const LIMIT_FOR: Record<
-  Quota,
-  keyof Pick<Entitlements, 'maxFacilities' | 'maxTariffPlans' | 'maxStaffSeats'>
-> = {
+export type QuotaGate =
+  | { state: 'open' }
+  | { state: 'limit'; limit: number; used: number }
+  | { state: 'trial_expired' }
+  | { state: 'feature_missing'; feature: SubscriptionFeature }
+  | { state: 'unknown' }
+
+const LIMIT_FOR = {
   facilities: 'maxFacilities',
   tariffPlans: 'maxTariffPlans',
   staffSeats: 'maxStaffSeats',
+} as const
+
+// Staff seats are sold as a feature AND a count; the API refuses an invite for either, and the
+// two need opposite remedies, so the page has to be able to tell them apart.
+const FEATURE_FOR: Partial<Record<Quota, SubscriptionFeature>> = {
+  staffSeats: 'team.management',
+}
+
+export function evaluateQuota(usage: OperatorPlanUsage | null, quota: Quota): QuotaGate {
+  if (!usage) return { state: 'unknown' }
+  if (usage.source === 'trial_expired') return { state: 'trial_expired' }
+
+  const feature = FEATURE_FOR[quota]
+  if (feature && !usage.entitlements.features.includes(feature)) {
+    return { state: 'feature_missing', feature }
+  }
+
+  const limit = usage.entitlements[LIMIT_FOR[quota]]
+  if (limit === null) return { state: 'open' }
+  const used = usage.usage[quota]
+  return used < limit ? { state: 'open' } : { state: 'limit', limit, used }
+}
+
+export async function loadQuotaGate(quota: Quota): Promise<QuotaGate> {
+  return evaluateQuota(await loadPlanUsage(), quota)
 }
 
 /**
- * Whether the operator can still add one of a quota'd resource, for the pages that disable
- * their own create button rather than letting the API refuse at submit.
- *
- * Reads the plan's real limit and the operator's real usage. The facilities page used to
- * infer this from `total === 0` — correct only while every plan allowed exactly one
- * facility, and wrong the moment anyone bought Growth, which allows five: their second
- * facility would have been refused by a disabled button the API would have happily accepted.
- *
- * Fails OPEN on purpose. This is a courtesy that saves a wasted form; the entitlement check
- * inside the write transaction is the actual limit. A billing-service blip should cost a
- * refusal at submit, not a create button nobody can press.
+ * Whether to offer the create action for a quota'd resource. An unreachable plan-usage answer
+ * leaves the action enabled with no banner: the entitlement check inside the write is the
+ * actual limit, and a blip should cost a refusal at submit rather than a button nobody can press.
  */
 export async function hasHeadroomFor(quota: Quota): Promise<boolean> {
-  try {
-    const subscription = await getMyOperatorSubscription()
-    const limit = subscription.entitlements[LIMIT_FOR[quota]]
-    if (limit === null) return true
-    return subscription.usage[quota] < limit
-  } catch (err) {
-    if (err instanceof AuthRequiredError || err instanceof ApiError) return true
-    return true
-  }
+  const gate = await loadQuotaGate(quota)
+  return gate.state === 'open' || gate.state === 'unknown'
 }

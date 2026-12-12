@@ -1,0 +1,53 @@
+/* ===== half-circle gauge ===== */
+.pt-gauge {
+  position: relative;
+  width: min(260px, 100%);
+  aspect-ratio: 2 / 1.12;
+}
+
+.pt-gauge svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pt-gauge__trk {
+  fill: none;
+  stroke: var(--card-2);
+  stroke-width: 16;
+  stroke-linecap: round;
+}
+
+.pt-gauge__trk--idle {
+  stroke: var(--skel);
+}
+
+.pt-gauge__val {
+  fill: none;
+  stroke-width: 16;
+  stroke-linecap: round;
+  transition: stroke-dashoffset var(--dur-xlong) var(--ease-spring);
+}
+
+.pt-gauge__num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  text-align: center;
+}
+
+.pt-gauge__num b {
+  display: block;
+  font-family: var(--font-display, 'Montserrat Alternates', system-ui, sans-serif);
+  font-size: var(--fs-3xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-gauge__num small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}

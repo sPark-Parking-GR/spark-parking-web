@@ -1,0 +1,99 @@
+/* ===== tabs ===== */
+.pt-tabs {
+  display: inline-flex;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pt-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.pt-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--dur-base),
+    background var(--dur-base);
+}
+
+.pt-tab:hover {
+  color: var(--fg);
+}
+
+.pt-tab:is([aria-current='page'], [aria-selected='true']) {
+  color: var(--c-white);
+  background: linear-gradient(180deg, var(--pri-2), var(--pri));
+  box-shadow: var(--glow);
+}
+
+.pt-tab:is([aria-current='page'], [aria-selected='true']) .pt-badge {
+  color: var(--c-white);
+  background: var(--c-white-20);
+}
+
+/* Underlined tabs for sections of one record (detail pages). */
+.pt-tabs--line {
+  display: flex;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+}
+
+.pt-tabs--line .pt-tab {
+  position: relative;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px 8px 0 0;
+}
+
+.pt-tabs--line .pt-tab:is([aria-current='page'], [aria-selected='true']) {
+  color: var(--fg);
+  background: none;
+  box-shadow: none;
+}
+
+.pt-tabs--line .pt-tab::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--pri), var(--pri-2));
+  transform: scaleX(0);
+  transition: transform var(--dur-slow) var(--ease-spring);
+}
+
+.pt-tabs--line .pt-tab:is([aria-current='page'], [aria-selected='true'])::after {
+  transform: none;
+}
+
+.pt-tabs--line .pt-tab:is([aria-current='page'], [aria-selected='true']) .pt-badge {
+  color: var(--pri-text);
+  background: var(--pri-soft);
+}

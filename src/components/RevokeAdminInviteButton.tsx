@@ -1,12 +1,11 @@
 'use client'
 
-import { useActionState, useState } from 'react'
-import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
 import { revokeAdminInviteAction } from '@/lib/admin-invite-actions'
 import type { RevokeAdminInviteResult } from '@/lib/admin-invite-actions'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
 
 interface Props {
   id: string
@@ -14,49 +13,38 @@ interface Props {
 
 const INITIAL_STATE: RevokeAdminInviteResult = { ok: true }
 
-function ConfirmButton() {
-  const t = useTranslations('adminInvites')
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" className="btn btn--danger-solid" disabled={pending}>
-      {pending ? (
-        <>
-          <Spinner size={15} />
-          {t('revoke.revoking')}
-        </>
-      ) : (
-        t('revoke.confirm')
-      )}
-    </button>
-  )
-}
-
 export function RevokeAdminInviteButton({ id }: Props) {
   const t = useTranslations('adminInvites')
-  const [open, setOpen] = useState(false)
-  const [state, formAction] = useActionState(revokeAdminInviteAction, INITIAL_STATE)
+
+  const revoke = useConfirmAction({
+    successMessage: t('revoke.done'),
+    run: async (): Promise<ConfirmOutcome> => {
+      const formData = new FormData()
+      formData.set('id', id)
+      const result = await revokeAdminInviteAction(INITIAL_STATE, formData)
+      return result.ok ? { ok: true } : { ok: false, error: result.detail ?? t(result.errorKey) }
+    },
+  })
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="pt-btn pt-btn--sm pt-btn--danger-soft"
+        onClick={revoke.openDialog}
+      >
         {t('revoke.trigger')}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('revoke.modalTitle')}>
-        <p className="modal__text">{t('revoke.modalText')}</p>
-        {!state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {state.detail ?? t(state.errorKey)}
-          </p>
-        ) : null}
-        <form action={formAction} className="modal__footer">
-          <input type="hidden" name="id" value={id} />
-          <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
-            {t('actions.cancel')}
-          </button>
-          <ConfirmButton />
-        </form>
-      </Modal>
+      <ConfirmDialog
+        {...revoke.dialogProps}
+        title={t('revoke.modalTitle')}
+        text={t('revoke.modalText')}
+        cancelLabel={t('actions.cancel')}
+        confirmLabel={t('revoke.confirm')}
+        pendingLabel={t('revoke.revoking')}
+        tone="danger"
+      />
     </>
   )
 }

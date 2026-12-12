@@ -1,0 +1,82 @@
+/* ===== base ===== */
+.pt-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+  color: var(--fg);
+}
+
+.pt-layer {
+  color: var(--fg);
+  color-scheme: var(--scheme);
+  font-family: var(--font-sans, 'Inter', system-ui, sans-serif);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+}
+
+.pt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:where(.pt-page, .pt-layer) button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(.pt-page, .pt-layer) button:disabled {
+  cursor: default;
+}
+
+:is(.pt-page, .pt-layer) :focus-visible {
+  outline: 2px solid var(--pri-text);
+  outline-offset: 2px;
+}
+
+:is(.pt-page, .pt-layer) svg {
+  flex: none;
+}
+
+.pt-muted {
+  color: var(--muted);
+}
+
+.pt-dim {
+  color: var(--dim);
+}
+
+.pt-small {
+  font-size: var(--fs-xs);
+  color: var(--dim);
+}
+
+.pt-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.pt-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-trunc {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

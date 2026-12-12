@@ -29,22 +29,22 @@ function LegalViewer({
   return createPortal(
     <dialog
       ref={dialogRef}
-      className="legal-viewer"
+      className="pt-layer pt-viewer"
       aria-label={name}
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="legal-viewer__head">
-        <h2 className="legal-viewer__title">{name}</h2>
-        <a className="legal-viewer__external" href={url} target="_blank" rel="noopener noreferrer">
+      <div className="pt-viewer__head">
+        <h2 className="pt-viewer__title">{name}</h2>
+        <a className="pt-viewer__open" href={url} target="_blank" rel="noopener noreferrer">
           <ExternalLink size={14} aria-hidden="true" />
           {t('openInNewTab')}
         </a>
         <button
           type="button"
-          className="legal-viewer__close"
+          className="pt-ibtn pt-ibtn--sm"
           onClick={onClose}
           aria-label={t('close')}
         >
@@ -52,7 +52,7 @@ function LegalViewer({
         </button>
       </div>
       <iframe
-        className="legal-viewer__frame"
+        className="pt-viewer__frame"
         src={url}
         title={name}
         referrerPolicy="no-referrer"

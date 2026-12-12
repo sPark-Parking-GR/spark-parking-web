@@ -1,9 +1,10 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { AlertCircle, ShieldCheck } from 'lucide-react'
+import { ShieldCheck } from 'lucide-react'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
+import { ErrorState } from '@/components/portal/ErrorState'
 import { ApprovalsTable } from '@/components/ApprovalsTable'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
@@ -29,19 +30,16 @@ export default async function ApprovalsPage() {
   }
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader title={t('title')} description={t('description')} />
 
       {loadFailed ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('loadError')}
-        </p>
+        <ErrorState variant="card" message={t('loadError')} />
       ) : approvals && approvals.items.length > 0 ? (
         <ApprovalsTable items={approvals.items} currentUserId={session.user.id} />
       ) : (
         <EmptyState title={t('empty.title')} message={t('empty.message')} icon={ShieldCheck} />
       )}
-    </>
+    </div>
   )
 }

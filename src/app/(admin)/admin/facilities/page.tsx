@@ -9,6 +9,7 @@ import { ViewToggle } from '@/components/ViewToggle'
 import { FacilityMapView } from '@/components/FacilityMapView'
 import { SearchInput } from '@/components/SearchInput'
 import { Pagination } from '@/components/Pagination'
+import { Toolbar } from '@/components/portal/Toolbar'
 import { listFacilities } from '@/lib/api'
 import type { FacilityKind } from '@/lib/api'
 import { listTariffPlans } from '@/lib/tariff-api'
@@ -31,6 +32,7 @@ interface PageProps {
 
 export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
   const t = await getTranslations('facilities')
+  const tPortal = await getTranslations('portal')
   const session = await requireSession()
 
   const params = await searchParams
@@ -54,16 +56,12 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
     view: params.view,
   }
 
-  const toolbar = (
-    <>
-      <div className="table-toolbar">
-        <SearchInput placeholder={t('list.searchPlaceholder')} />
-        <ViewToggle />
-      </div>
-      <div className="table-toolbar table-toolbar--filters">
-        <FacilityFilters />
-      </div>
-    </>
+  const toolbar = (count?: string) => (
+    <Toolbar count={count}>
+      <SearchInput placeholder={t('list.searchPlaceholder')} />
+      <FacilityFilters />
+      <ViewToggle />
+    </Toolbar>
   )
 
   // The one-facility-per-operator cap is an operator-scoped rule; a platform admin picks
@@ -72,8 +70,8 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
     <PageHeader
       title={t('list.title')}
       actions={
-        <Link href="/admin/facilities/new" className="btn btn--primary">
-          <Plus size={16} strokeWidth={2.25} aria-hidden="true" />
+        <Link href="/admin/facilities/new" className="pt-btn pt-btn--pri">
+          <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
           {t('actions.newFacility')}
         </Link>
       }
@@ -82,14 +80,14 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
 
   if (isMap) {
     return (
-      <>
+      <div className="pt-page">
         {header}
-        {toolbar}
+        {toolbar()}
         <FacilityMapView
           filters={{ q: q || undefined, isActive, isPublished, kind }}
           role={session.user.role}
         />
-      </>
+      </div>
     )
   }
 
@@ -113,19 +111,28 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
   const hasFilters = Boolean(q || isActive !== undefined || isPublished !== undefined || kind)
 
   return (
-    <>
+    <div className="pt-page">
       {header}
-      {toolbar}
-      <div className="table-toolbar table-toolbar--count">
-        <span className="text-secondary table-toolbar__count">
-          {t('list.count', { count: total })}
-        </span>
-      </div>
+      {toolbar(t('list.count', { count: total }))}
 
       {items.length === 0 ? (
         <EmptyState
           title={t('list.emptyTitle')}
           message={hasFilters ? t('list.emptyFiltered') : t('list.emptyDefault')}
+          action={
+            hasFilters ? (
+              <Link
+                href={buildQuery('/admin/facilities', { view: params.view })}
+                className="pt-btn"
+              >
+                {tPortal('clearFilters')}
+              </Link>
+            ) : (
+              <Link href="/admin/facilities/new" className="pt-btn pt-btn--pri pt-btn--sm">
+                {t('actions.newFacility')}
+              </Link>
+            )
+          }
         />
       ) : (
         <>
@@ -133,6 +140,6 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
           <Pagination skip={skip} take={PAGE_SIZE} total={total} buildHref={buildHref} sticky />
         </>
       )}
-    </>
+    </div>
   )
 }

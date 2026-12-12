@@ -10,6 +10,8 @@ import {
   RevenueSection,
 } from '@/components/dashboard-overview/Sections'
 import type { KpiConfig, KpiResult } from '@/components/dashboard-overview/Sections'
+import { BusinessCard } from '@/components/dashboard-overview/BusinessCard'
+import { PageHeader } from '@/components/PageHeader'
 import { listFacilities } from '@/lib/api'
 import { listBookings } from '@/lib/booking-api'
 import { listTariffPlans } from '@/lib/tariff-api'
@@ -17,6 +19,7 @@ import { getMyOperatorSubscription } from '@/lib/operator-subscription-api'
 import type { MyOperatorSubscription } from '@/lib/operator-subscription-api'
 import { loadAnalytics, settle, unwrap } from '@/lib/dashboard-overview-data'
 import { buildQuery, loadPage, requireSession } from '@/lib/dal'
+import { loadAccessOrNull, pickOperatorAccess } from '@/lib/operator-analytics-access'
 import { canAccessBilling } from '@/lib/system-flags-api'
 import { RANGE_PRESETS, parseRangePreset, resolveRange } from '@/lib/date-range'
 import type { RangePreset } from '@/lib/date-range'
@@ -39,6 +42,13 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
   const bookingsHref = platform ? '/admin/bookings' : '/dashboard/bookings'
 
   const params = await searchParams
+  // Platform roles are not plan-limited. An operator whose access cannot be read keeps the cards:
+  // the API still refuses what the plan does not serve.
+  const revenueVisible = platform
+    ? true
+    : (pickOperatorAccess((await loadAccessOrNull()) ?? { operators: [] })?.visible.includes(
+        'revenue',
+      ) ?? true)
   const preset = parseRangePreset(params.range)
   const range = resolveRange(preset)
 
@@ -55,7 +65,7 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
     () => null,
   )
 
-  const analytics = billingVisible ? settle(() => loadAnalytics(range)) : null
+  const analytics = billingVisible && revenueVisible ? settle(() => loadAnalytics(range)) : null
   const facilities = settle(() => loadPage(() => listFacilities({ take: STATUS_FACILITY_COUNT })))
   const activeBookings = billingVisible
     ? settle(() => loadPage(() => listBookings({ status: 'CHECKED_IN', take: 1 })))
@@ -105,58 +115,60 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
     })
   }
 
-  if (billingVisible && analytics && activeBookings) {
-    cards.push(
-      {
-        config: {
-          label: t('stats.activeBookings.label'),
-          hint: t('stats.activeBookings.hint'),
-          icon: <CalendarCheck {...iconProps} />,
-          tone: 'green',
-          errorLabel,
-        },
-        result: settle(async () => ({
-          data: { kind: 'number' as const, value: unwrap(await activeBookings).total ?? 0 },
-        })),
+  if (billingVisible && activeBookings) {
+    cards.push({
+      config: {
+        label: t('stats.activeBookings.label'),
+        hint: t('stats.activeBookings.hint'),
+        icon: <CalendarCheck {...iconProps} />,
+        tone: 'green',
+        errorLabel,
       },
-      {
-        config: {
-          label: t('stats.revenue.label'),
-          hint: t('stats.revenue.hint'),
-          icon: <Wallet {...iconProps} />,
-          tone: 'amber',
-          errorLabel,
+      result: settle(async () => ({
+        data: { kind: 'number' as const, value: unwrap(await activeBookings).total ?? 0 },
+      })),
+    })
+    if (analytics) {
+      cards.push(
+        {
+          config: {
+            label: t('stats.revenue.label'),
+            hint: t('stats.revenue.hint'),
+            icon: <Wallet {...iconProps} />,
+            tone: 'amber',
+            errorLabel,
+          },
+          result: settle(async () => {
+            const result = unwrap(await analytics)
+            return result.kind === 'ok'
+              ? {
+                  data: {
+                    kind: 'currency' as const,
+                    cents: result.summary.netRevenueCents,
+                    currency: result.summary.currency,
+                  },
+                }
+              : {}
+          }),
         },
-        result: settle(async () => {
-          const result = unwrap(await analytics)
-          return result.kind === 'ok'
-            ? {
-                data: {
-                  kind: 'currency' as const,
-                  cents: result.summary.netRevenueCents,
-                  currency: result.summary.currency,
-                },
-              }
-            : {}
-        }),
-      },
-      {
-        config: {
-          label: t('stats.avgOccupancy.label'),
-          hint: t('stats.avgOccupancy.hint'),
-          icon: <Gauge {...iconProps} />,
-          tone: 'cyan',
-          showBar: true,
-          errorLabel,
+        {
+          config: {
+            label: t('stats.avgOccupancy.label'),
+            hint: t('stats.avgOccupancy.hint'),
+            icon: <Gauge {...iconProps} />,
+            tone: 'cyan',
+            showBar: true,
+            errorLabel,
+          },
+          result: settle(async () => {
+            const result = unwrap(await analytics)
+            return result.kind === 'ok'
+              ? { data: { kind: 'percent' as const, ratio: result.summary.occupancy.ratio } }
+              : {}
+          }),
         },
-        result: settle(async () => {
-          const result = unwrap(await analytics)
-          return result.kind === 'ok'
-            ? { data: { kind: 'percent' as const, ratio: result.summary.occupancy.ratio } }
-            : {}
-        }),
-      },
-    )
+      )
+    }
     if (subscription) {
       cards.push({
         config: {
@@ -185,16 +197,22 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
   }
 
   return (
-    <div className="ov">
-      <header className="ov-phead">
-        <div>
-          <h1>{t('title')}</h1>
-          <p>{t('description')}</p>
-        </div>
-        <PeriodControl active={preset} hrefs={hrefs} showPeriods={billingVisible} />
-      </header>
+    <div className="pt-page">
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={
+          <PeriodControl
+            active={preset}
+            hrefs={hrefs}
+            showPeriods={billingVisible && revenueVisible}
+          />
+        }
+      />
 
-      <section className="ov-kpis" aria-label={t('kpiRegion')} data-count={cards.length}>
+      {session.user.role === 'operator_admin' ? <BusinessCard /> : null}
+
+      <section className="pt-kpis" aria-label={t('kpiRegion')} data-count={cards.length}>
         {cards.map((card, index) => (
           <KpiSection
             key={card.config.label}
@@ -204,23 +222,23 @@ export default async function DashboardOverviewPage({ searchParams }: PageProps)
         ))}
       </section>
 
-      {billingVisible && analytics && recentBookings ? (
-        <>
-          <div className="ov-row2">
-            <RevenueSection analytics={analytics} />
-            <OccupancySection analytics={analytics} />
-          </div>
-          <BookingsSection
-            bookings={recentBookings}
-            basePath={bookingsHref}
-            viewAll={
-              <Link href={bookingsHref} className="ov-link">
-                {t('recentBookings.viewAll')}
-                <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
-              </Link>
-            }
-          />
-        </>
+      {analytics ? (
+        <div className="pt-row2">
+          <RevenueSection analytics={analytics} />
+          <OccupancySection analytics={analytics} />
+        </div>
+      ) : null}
+      {billingVisible && recentBookings ? (
+        <BookingsSection
+          bookings={recentBookings}
+          basePath={bookingsHref}
+          viewAll={
+            <Link href={bookingsHref} className="pt-link">
+              {t('recentBookings.viewAll')}
+              <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+            </Link>
+          }
+        />
       ) : null}
     </div>
   )

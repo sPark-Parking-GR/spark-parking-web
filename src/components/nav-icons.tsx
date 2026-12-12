@@ -10,6 +10,7 @@ import {
   ScrollText,
   Trash2,
   ShieldCheck,
+  Flag,
   ShieldPlus,
   Store,
   Users,
@@ -19,6 +20,10 @@ import {
   Smartphone,
   Settings,
   DatabaseZap,
+  Star,
+  TrendingUp,
+  Activity,
+  ListChecks,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { NavIcon } from '@/lib/nav'
@@ -44,4 +49,9 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   admins: ShieldPlus,
   settings: Settings,
   ingestion: DatabaseZap,
+  facilityReports: Flag,
+  ratings: Star,
+  insights: TrendingUp,
+  teamActivity: Activity,
+  myActivity: ListChecks,
 }

@@ -1,26 +1,44 @@
-import Link from 'next/link'
-import { getTranslations } from 'next-intl/server'
-import { RANGE_PRESETS, type RangePreset } from '@/lib/date-range'
+'use client'
+
+import { useOptimistic, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { LoadingFlag } from '@/components/portal/LoadingFlag'
+import { Segmented } from '@/components/portal/Segmented'
+import { RANGE_PRESETS } from '@/lib/date-range'
+import type { RangePreset } from '@/lib/date-range'
 
 interface Props {
   active: RangePreset
-  buildHref: (preset: RangePreset) => string
+  hrefs: Record<RangePreset, string>
 }
 
-export async function DateRangeControl({ active, buildHref }: Props) {
-  const t = await getTranslations('dateRange')
+export function DateRangeControl({ active, hrefs }: Props) {
+  const t = useTranslations('dateRange')
+  const tPortal = useTranslations('portal')
+  const router = useRouter()
+  const [pending, startTransition] = useTransition()
+  const [optimistic, setOptimistic] = useOptimistic(active)
+
+  const options = RANGE_PRESETS.map((preset) => ({ value: preset, label: t(`presets.${preset}`) }))
 
   return (
-    <div className="tabs" role="group" aria-label={t('ariaLabel')}>
-      {RANGE_PRESETS.map((preset) => (
-        <Link
-          key={preset}
-          href={buildHref(preset)}
-          className={`tab ${preset === active ? 'tab--active' : ''}`}
-        >
-          {t(`presets.${preset}`)}
-        </Link>
-      ))}
-    </div>
+    <>
+      <Segmented
+        label={t('ariaLabel')}
+        options={options}
+        value={optimistic}
+        onChange={(preset) =>
+          startTransition(() => {
+            setOptimistic(preset)
+            router.push(hrefs[preset])
+          })
+        }
+      />
+      {pending ? <LoadingFlag /> : null}
+      <span className="pt-sr" role="status">
+        {pending ? tPortal('loading') : ''}
+      </span>
+    </>
   )
 }

@@ -72,8 +72,8 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
   })
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
-      <div className="field">
+    <form action={formAction} className="pt-auth__form" noValidate>
+      <div className="pt-fwrap">
         <FloatingInput
           ref={emailRef}
           id="forgot-email"
@@ -107,7 +107,7 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
       <button
         ref={submitRef}
         type="submit"
-        className="btn btn--primary btn--block auth-submit"
+        className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block"
         disabled={isPending}
         aria-busy={isPending}
       >
@@ -116,8 +116,8 @@ export function ForgotPasswordForm({ onSent }: { onSent: (email: string) => void
         {isPending ? null : <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />}
       </button>
 
-      <p className="auth-card__forgot">
-        <Link href="/login" className="auth-back">
+      <p className="pt-auth__links">
+        <Link href="/login" className="pt-auth__back">
           <ArrowLeft size={16} strokeWidth={2.25} aria-hidden="true" />
           {t('backToLogin')}
         </Link>

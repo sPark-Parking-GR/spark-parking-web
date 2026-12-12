@@ -1,4 +1,5 @@
 import 'server-only'
+import { forwardingFetch } from './forwarding-fetch'
 import type { LegalStatus, LegalVersions } from '@spark/types'
 import { apiFetch } from './api'
 
@@ -7,7 +8,7 @@ const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/ap
 /** Null when the API cannot be reached: callers decide whether that blocks the form. */
 export async function fetchLegalVersions(): Promise<LegalVersions | null> {
   try {
-    const response = await fetch(`${BASE_URL}/legal/versions`, { cache: 'no-store' })
+    const response = await forwardingFetch(`${BASE_URL}/legal/versions`, { cache: 'no-store' })
     if (!response.ok) return null
     return (await response.json()) as LegalVersions
   } catch {

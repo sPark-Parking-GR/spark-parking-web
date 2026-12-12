@@ -15,9 +15,16 @@ export default async function AdminNewDriverPlanPage() {
   const t = await getTranslations('driverPlans')
 
   return (
-    <>
-      <PageHeader title={t('new.pageTitle')} description={t('new.description')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('new.pageTitle')}
+        description={t('new.description')}
+        crumbs={[
+          { label: t('list.title'), href: '/admin/driver-plans' },
+          { label: t('new.pageTitle') },
+        ]}
+      />
       <DriverPlanEditor mode="create" plan={emptyDriverPlanDraft(t('new.defaultName'))} />
-    </>
+    </div>
   )
 }

@@ -1,12 +1,14 @@
 'use client'
 
-import { useEffect, useState, useTransition } from 'react'
+import { useEffect, useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
 import { ImpactPreviewPanel } from './ImpactPreviewPanel'
+import { Notice } from './portal/Notice'
+import { TextareaField } from './portal/TextareaField'
 import {
   archiveResourceAction,
   getImpactPreviewAction,
@@ -26,13 +28,21 @@ interface Props {
   triggerClassName?: string
   icon?: ReactNode
   iconOnly?: boolean
+  size?: 'sm' | 'md'
 }
 
 const ICON_TRIGGER_CLASS: Record<LifecycleActionKind, string> = {
-  archive: 'btn btn--icon btn--ghost',
-  restore: 'btn btn--icon btn--ghost-primary',
-  tombstone: 'btn btn--icon btn--ghost-danger',
-  purge: 'btn btn--icon btn--ghost-danger',
+  archive: 'pt-ibtn',
+  restore: 'pt-ibtn',
+  tombstone: 'pt-ibtn pt-ibtn--bad',
+  purge: 'pt-ibtn pt-ibtn--bad',
+}
+
+const TRIGGER_TONE_CLASS: Record<LifecycleActionKind, string> = {
+  archive: '',
+  restore: '',
+  tombstone: ' pt-btn--danger-soft',
+  purge: ' pt-btn--danger-soft',
 }
 
 const REASON_REQUIRED: Record<LifecycleActionKind, boolean> = {
@@ -43,10 +53,10 @@ const REASON_REQUIRED: Record<LifecycleActionKind, boolean> = {
 }
 
 const CONFIRM_CLASS: Record<LifecycleActionKind, string> = {
-  archive: 'btn btn--danger-solid',
-  restore: 'btn btn--primary',
-  tombstone: 'btn btn--danger-solid',
-  purge: 'btn btn--danger-solid',
+  archive: 'pt-btn pt-btn--danger',
+  restore: 'pt-btn pt-btn--pri',
+  tombstone: 'pt-btn pt-btn--danger',
+  purge: 'pt-btn pt-btn--danger',
 }
 
 // Restore is deliberately not gated on an impact preview — it is a reversal, not a
@@ -67,8 +77,10 @@ export function LifecycleActionButton({
   triggerClassName,
   icon,
   iconOnly,
+  size = 'sm',
 }: Props) {
   const t = useTranslations('adminLifecycle')
+  const reasonId = useId()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [preview, setPreview] = useState<LifecycleImpactPreview | null>(null)
@@ -162,9 +174,13 @@ export function LifecycleActionButton({
       ) : (
         <button
           type="button"
-          className={triggerClassName ?? 'btn btn--sm btn--secondary'}
+          className={
+            triggerClassName ??
+            `pt-btn${size === 'sm' ? ' pt-btn--sm' : ''}${TRIGGER_TONE_CLASS[action]}`
+          }
           onClick={() => setOpen(true)}
         >
+          {icon}
           {t(`action.${action}.trigger`)}
         </button>
       )}
@@ -176,53 +192,51 @@ export function LifecycleActionButton({
       >
         {pendingApproval ? (
           <>
-            <p className="form-banner form-banner--success" role="status">
+            <Notice tone="good" role="status">
               {t('action.purge.pendingApproval')}
-            </p>
-            <div className="modal__footer">
-              <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
+            </Notice>
+            <div className="pt-modal__foot">
+              <button type="button" className="pt-btn" onClick={() => setOpen(false)}>
                 {t('close')}
               </button>
             </div>
           </>
         ) : (
           <>
-            {showPreview ? (
-              <ImpactPreviewPanel
-                loading={loadingPreview}
-                error={previewError}
-                preview={preview}
-                acknowledged={acknowledged}
-                onAcknowledgeChange={setAcknowledged}
-              />
-            ) : null}
+            <div className="pt-stack">
+              {showPreview ? (
+                <ImpactPreviewPanel
+                  loading={loadingPreview}
+                  error={previewError}
+                  preview={preview}
+                  acknowledged={acknowledged}
+                  onAcknowledgeChange={setAcknowledged}
+                />
+              ) : null}
 
-            <div className="field">
-              <span className="field__label">
-                {reasonRequired ? t('reasonLabel') : t('reasonOptionalLabel')}
-              </span>
-              <textarea
-                className="input input--textarea"
+              <TextareaField
+                id={reasonId}
+                label={reasonRequired ? t('reasonLabel') : t('reasonOptionalLabel')}
+                required={reasonRequired}
                 value={reason}
-                onChange={(e) => setReason(e.target.value)}
+                onChange={setReason}
                 placeholder={t('reasonPlaceholder')}
                 disabled={pending}
+                invalid={reasonInvalid}
+                invalidMessage={t('validation.reasonRequired')}
               />
-              {reasonInvalid ? (
-                <span className="field__error">{t('validation.reasonRequired')}</span>
+
+              {error ? (
+                <Notice tone="bad" role="alert">
+                  {error}
+                </Notice>
               ) : null}
             </div>
 
-            {error ? (
-              <p className="form-banner form-banner--error" role="alert">
-                {error}
-              </p>
-            ) : null}
-
-            <div className="modal__footer">
+            <div className="pt-modal__foot">
               <button
                 type="button"
-                className="btn btn--secondary"
+                className="pt-btn"
                 onClick={() => setOpen(false)}
                 disabled={pending}
               >
@@ -232,6 +246,7 @@ export function LifecycleActionButton({
                 type="button"
                 className={CONFIRM_CLASS[action]}
                 disabled={confirmDisabled}
+                aria-busy={pending}
                 onClick={submit}
               >
                 {pending ? (

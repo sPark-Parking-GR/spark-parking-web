@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { FACILITY_AMENITIES } from '@spark/types'
 
 const VEHICLE_TYPES = ['car', 'motorcycle', 'van', 'truck'] as const
 
@@ -27,6 +28,10 @@ const onlineQuotaField = z.coerce
 
 const vehicleTypesField = z.array(z.enum(VEHICLE_TYPES))
 
+const amenitiesField = z
+  .array(z.enum(FACILITY_AMENITIES, { message: 'validation.amenityInvalid' }))
+  .transform((keys) => [...new Set(keys)])
+
 const commonFields = {
   name: z.string().trim().min(1, 'validation.nameRequired'),
   address: z.string().trim().min(1, 'validation.addressRequired'),
@@ -47,7 +52,7 @@ const commonFields = {
     .positive()
     .nullable()
     .optional(),
-  amenities: z.preprocess(nullToUndefined, z.string().optional()),
+  amenities: z.preprocess(nullToUndefined, amenitiesField.optional()),
   cancellationPolicy: z.preprocess(nullToUndefined, z.string().trim().optional()),
   is24h: z.coerce.boolean().optional(),
   openTime: z.preprocess(

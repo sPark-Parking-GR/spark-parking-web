@@ -1,10 +1,12 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
-import { Volume2, VolumeX } from 'lucide-react'
+import { Camera, Keyboard, Volume2, VolumeX } from 'lucide-react'
 import { ManualCodeForm } from './ManualCodeForm'
 import { ScanResultPanel } from './ScanResultPanel'
+import { Card, CardHead } from './portal/Card'
 import { useQrCamera } from '@/lib/use-qr-camera'
 import { useScanAudio } from '@/lib/use-scan-audio'
 import { verifyQrAction } from '@/lib/scan-actions'
@@ -67,39 +69,60 @@ export function QrScanner() {
   )
 
   return (
-    <div className="scanner">
-      <div className="panel-card">
-        <h3 className="h-heading">{t('camera.heading')}</h3>
-        <div className="scanner__viewport">
-          <video ref={videoRef} className="scanner__video" muted playsInline autoPlay />
-          {status === 'active' ? <div className="scanner__frame" aria-hidden="true" /> : null}
-          {status !== 'active' ? (
-            <div className="scanner__overlay">
-              <p>{status === 'starting' ? t('camera.starting') : t(`camera.error.${errorKey}`)}</p>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            className="scanner__mute"
-            onClick={toggleMuted}
-            aria-pressed={muted}
-            aria-label={t(muted ? 'mute.off' : 'mute.on')}
-          >
-            {muted ? (
-              <VolumeX size={22} strokeWidth={2} aria-hidden="true" />
-            ) : (
-              <Volume2 size={22} strokeWidth={2} aria-hidden="true" />
-            )}
-          </button>
+    <div className="pt-halves">
+      <Card index={0} labelledBy="scan-camera">
+        <CardHead
+          titleId="scan-camera"
+          icon={<Camera size={20} strokeWidth={1.8} />}
+          tone="blue"
+          title={t('camera.heading')}
+          actions={
+            <button
+              type="button"
+              className="pt-ibtn"
+              onClick={toggleMuted}
+              aria-pressed={muted}
+              aria-label={t(muted ? 'mute.off' : 'mute.on')}
+              data-tooltip={t(muted ? 'mute.off' : 'mute.on')}
+            >
+              {muted ? (
+                <VolumeX size={18} strokeWidth={1.8} aria-hidden="true" />
+              ) : (
+                <Volume2 size={18} strokeWidth={1.8} aria-hidden="true" />
+              )}
+            </button>
+          }
+        />
+        <div className="pt-cbody pt-stack">
+          <div className="pt-media" style={{ '--ar': '4 / 3' } as CSSProperties}>
+            <video ref={videoRef} muted playsInline autoPlay />
+            {status === 'active' ? <div className="pt-media__frame" aria-hidden="true" /> : null}
+            {status !== 'active' ? (
+              <div className="pt-media__overlay" role="status">
+                <p>
+                  {status === 'starting' ? t('camera.starting') : t(`camera.error.${errorKey}`)}
+                </p>
+              </div>
+            ) : null}
+          </div>
+          {status === 'active' ? <p className="pt-help">{t('camera.hint')}</p> : null}
         </div>
-        {status === 'active' ? <p className="text-secondary">{t('camera.hint')}</p> : null}
-      </div>
+      </Card>
 
-      <ScanResultPanel result={result} pending={pending} />
+      <div className="pt-col">
+        <ScanResultPanel result={result} pending={pending} />
 
-      <div className="panel-card">
-        <h3 className="h-heading">{t('manual.heading')}</h3>
-        <ManualCodeForm onSubmit={handleManualSubmit} pending={pending} />
+        <Card index={1} labelledBy="scan-manual">
+          <CardHead
+            titleId="scan-manual"
+            icon={<Keyboard size={20} strokeWidth={1.8} />}
+            tone="violet"
+            title={t('manual.heading')}
+          />
+          <div className="pt-cbody">
+            <ManualCodeForm onSubmit={handleManualSubmit} pending={pending} />
+          </div>
+        </Card>
       </div>
     </div>
   )

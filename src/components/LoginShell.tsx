@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { AuthNote, AuthShell } from './AuthShell'
+import { supportTags } from './support-tags'
 import { LoginForm } from './LoginForm'
 import { useAuthPageExit } from '@/lib/useAuthPageExit'
 
@@ -47,7 +48,7 @@ export function LoginShell({ from, error, reset, linked }: LoginShellProps) {
           <AuthNote
             tone={notice.tone}
             title={t(notice.messageKey)}
-            hint={t(`${notice.messageKey}Hint`)}
+            hint={t.rich(`${notice.messageKey}Hint`, supportTags())}
             leaving={noticePhase === 'leaving'}
             onGone={() => setNoticePhase('gone')}
           />

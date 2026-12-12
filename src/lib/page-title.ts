@@ -7,12 +7,14 @@ export type PageTitleKey =
 
 type AuthTitle =
   | 'login'
+  | 'twoStepSetup'
   | 'register'
   | 'forgotPassword'
   | 'resetPassword'
   | 'acceptTerms'
   | 'acceptInvite'
   | 'acceptAdminInvite'
+  | 'setup'
 
 const nav = (key: NavIcon): PageTitleKey => ({ namespace: 'nav', key })
 const doc = (key: AuthTitle): PageTitleKey => ({ namespace: 'documentTitle', key })
@@ -20,6 +22,7 @@ const doc = (key: AuthTitle): PageTitleKey => ({ namespace: 'documentTitle', key
 // Longest prefix wins, so a detail page (/admin/facilities/42) shares its menu's title and
 // the more specific entries below can override a shorter parent.
 const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
+  ['/login/two-step', doc('twoStepSetup')],
   ['/login', doc('login')],
   ['/register', doc('register')],
   ['/forgot-password', doc('forgotPassword')],
@@ -28,13 +31,18 @@ const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
   ['/invite/admin/accept', doc('acceptAdminInvite')],
   ['/invite/accept', doc('acceptInvite')],
   ['/dashboard/accept-terms', doc('acceptTerms')],
+  ['/dashboard/onboarding', doc('setup')],
   ['/dashboard/profile', { namespace: 'shell', key: 'profile' }],
   ['/dashboard/facilities', nav('facilities')],
   ['/dashboard/tariffs', nav('tariffs')],
   ['/dashboard/bookings', nav('bookings')],
   ['/dashboard/scan', nav('scan')],
   ['/dashboard/team', nav('team')],
+  ['/dashboard/team/activity', nav('teamActivity')],
+  ['/dashboard/me/activity', nav('myActivity')],
   ['/dashboard/billing', nav('billing')],
+  ['/dashboard/ratings', nav('ratings')],
+  ['/dashboard/insights', nav('insights')],
   ['/dashboard', nav('overview')],
   ['/admin/operators', nav('operatorDirectory')],
   ['/admin/facilities', nav('facilities')],
@@ -51,6 +59,7 @@ const ROUTES: ReadonlyArray<readonly [string, PageTitleKey]> = [
   ['/admin/mobile-users', nav('mobileUsers')],
   ['/admin/admins', nav('admins')],
   ['/admin/ingestion', nav('ingestion')],
+  ['/admin/reports', nav('facilityReports')],
   ['/admin/settings', nav('settings')],
   ['/admin', nav('overview')],
 ]

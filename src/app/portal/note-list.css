@@ -1,0 +1,16 @@
+/* ===== note lists ===== */
+.pt-note__body :is(ul, ol) {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.pt-note__body li + li {
+  margin-top: 2px;
+}
+
+.pt-note__body .pt-check {
+  min-height: 32px;
+  margin-top: 8px;
+  color: var(--fg);
+}

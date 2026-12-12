@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
+import { ConfirmDialog } from '@/components/portal/ConfirmDialog'
+import { Field } from '@/components/portal/Field'
+import { Notice } from '@/components/portal/Notice'
 
 export interface DefaultReplacementCandidate {
   id: string
@@ -29,26 +30,37 @@ export function DefaultReplacementModal({
 }: Props) {
   const [selected, setSelected] = useState<string>(candidates[0]?.id ?? '')
   const t = useTranslations('tariffs.defaultReplacement')
+  const selectId = useId()
 
   return (
-    <Modal open={open} onClose={onClose} title={t('title')}>
-      <p className="modal__text">{t('body')}</p>
-
-      {error ? (
-        <div className="form-banner form-banner--error" role="alert">
-          {error}
-        </div>
-      ) : null}
-
+    <ConfirmDialog
+      open={open}
+      onClose={onClose}
+      title={t('title')}
+      text={t('body')}
+      cancelLabel={t('cancel')}
+      confirmLabel={t('confirm')}
+      pendingLabel={t('saving')}
+      pending={pending}
+      confirmDisabled={candidates.length === 0 || !selected}
+      onConfirm={() => onConfirm(selected)}
+      notice={
+        error ? (
+          <Notice tone="bad" role="alert">
+            {error}
+          </Notice>
+        ) : null
+      }
+    >
       {candidates.length === 0 ? (
-        <div className="form-banner form-banner--warning" role="status">
+        <Notice tone="warn" role="status">
           {t('noCandidates')}
-        </div>
+        </Notice>
       ) : (
-        <div className="field">
-          <span className="field__label">{t('label')}</span>
+        <Field id={selectId} label={t('label')}>
           <select
-            className="input"
+            id={selectId}
+            className="pt-select"
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
             disabled={pending}
@@ -59,29 +71,8 @@ export function DefaultReplacementModal({
               </option>
             ))}
           </select>
-        </div>
+        </Field>
       )}
-
-      <div className="modal__footer">
-        <button type="button" className="btn btn--secondary" onClick={onClose} disabled={pending}>
-          {t('cancel')}
-        </button>
-        <button
-          type="button"
-          className="btn btn--primary"
-          disabled={pending || candidates.length === 0 || !selected}
-          onClick={() => onConfirm(selected)}
-        >
-          {pending ? (
-            <>
-              <Spinner size={15} />
-              {t('saving')}
-            </>
-          ) : (
-            t('confirm')
-          )}
-        </button>
-      </div>
-    </Modal>
+    </ConfirmDialog>
   )
 }

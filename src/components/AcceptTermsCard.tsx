@@ -66,10 +66,10 @@ export function AcceptTermsCard({
       heroTitle={t('heroTitle')}
       heroSubtitle={t('heroSubtitle')}
     >
-      <ul className="auth-tips auth-tips--links">
+      <ul className="pt-auth__tips pt-auth__tips--links">
         {required.map((document) => (
           <li key={document}>
-            <LegalDocLink document={document} className="auth-doc-link">
+            <LegalDocLink document={document} className="pt-auth__doc">
               <FileText size={16} aria-hidden="true" />
               <span>{document === 'terms' ? t('termsName') : t('privacyName')}</span>
               <ChevronRight size={16} aria-hidden="true" />
@@ -78,7 +78,7 @@ export function AcceptTermsCard({
         ))}
       </ul>
 
-      <form action={formAction} className="auth-form" noValidate>
+      <form action={formAction} className="pt-auth__form" noValidate>
         <LegalConsent
           versions={versions}
           disabled={isPending}
@@ -89,7 +89,7 @@ export function AcceptTermsCard({
 
         <button
           type="submit"
-          className="btn btn--primary btn--block auth-submit"
+          className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block"
           disabled={isPending}
           aria-busy={isPending}
         >
@@ -100,7 +100,7 @@ export function AcceptTermsCard({
       </form>
 
       <form action={signOutAction}>
-        <button type="submit" className="auth-link-button auth-signout">
+        <button type="submit" className="pt-tlink pt-auth__signout">
           {t('signOutInstead')}
         </button>
       </form>

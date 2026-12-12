@@ -4,14 +4,17 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Eye, EyeOff, Trash2 } from 'lucide-react'
-import { Badge } from '@spark/ui'
+import { Eye, EyeOff, ParkingSquare, Trash2 } from 'lucide-react'
 import type { UserRole } from '@spark/types'
-import { Modal } from './Modal'
+import { ActivePill, KindPill, PublishedPill } from './FacilityStatusPills'
 import { Spinner } from './Spinner'
-import { SparkMark } from './SparkMark'
+import { Card, CardHead } from './portal/Card'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { KeyValueGrid } from './portal/KeyValueGrid'
+import { Notice } from './portal/Notice'
+import { useToast } from './portal/Toast'
+import { useConfirmAction } from './portal/useConfirmAction'
 import { bulkFacilityAction } from '@/lib/facility-actions'
-import { KIND_META } from '@/lib/facility-display'
 import { usePersistentSelection } from '@/lib/use-persistent-selection'
 import type { AdminFacilityListItem, BulkFacilityAction } from '@/lib/api'
 
@@ -25,12 +28,13 @@ interface Props {
 export function FacilityCardGrid({ items, role }: Props) {
   const t = useTranslations('facilities')
   const router = useRouter()
+  const { show } = useToast()
   const canBulkAct = role === 'operator_admin'
 
   const [selected, setSelected] = usePersistentSelection(SELECTION_KEY)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
-  const [confirmDeleteIds, setConfirmDeleteIds] = useState<string[] | null>(null)
+  const [deleteIds, setDeleteIds] = useState<string[]>([])
 
   const selectedIds = Array.from(selected)
 
@@ -41,6 +45,20 @@ export function FacilityCardGrid({ items, role }: Props) {
     setSelected(next)
   }
 
+  const afterBulk = () => {
+    setSelected(new Set())
+    router.refresh()
+  }
+
+  const remove = useConfirmAction({
+    successMessage: t('toast.delete', { count: deleteIds.length }),
+    onSuccess: afterBulk,
+    run: async () => {
+      const res = await bulkFacilityAction('delete', deleteIds)
+      return res.ok ? { ok: true } : { ok: false, error: res.detail ?? t(res.errorKey) }
+    },
+  })
+
   const execute = (action: BulkFacilityAction, ids: string[]) => {
     setError(null)
     startTransition(async () => {
@@ -49,165 +67,136 @@ export function FacilityCardGrid({ items, role }: Props) {
         setError(res.detail ?? t(res.errorKey))
         return
       }
-      setSelected(new Set())
-      setConfirmDeleteIds(null)
-      router.refresh()
+      show(t(`toast.${action}`, { count: ids.length }))
+      afterBulk()
     })
   }
 
   const run = (action: BulkFacilityAction, ids: string[]) => {
     if (ids.length === 0) return
     if (action === 'delete') {
-      setConfirmDeleteIds(ids)
+      setDeleteIds(ids)
+      remove.openDialog()
       return
     }
     execute(action, ids)
   }
 
   return (
-    <div className="facilities-manager">
+    <>
       {error ? (
-        <div className="form-banner form-banner--error" role="alert">
+        <Notice tone="bad" role="alert">
           {error}
-        </div>
+        </Notice>
       ) : null}
 
       {canBulkAct && selected.size > 0 ? (
-        <div className="bulk-bar" role="toolbar" aria-label={t('table.bulkActionsLabel')}>
-          <span className="bulk-bar__count">
+        <div className="pt-bulk" role="toolbar" aria-label={t('table.bulkActionsLabel')}>
+          <span className="pt-bulk__count" role="status">
             {t('table.selectedCount', { count: selected.size })}
             {pending ? <Spinner size={14} /> : null}
           </span>
-          <div className="bulk-bar__actions">
+          <div className="pt-bulk__actions">
             <button
               type="button"
-              className="btn btn--secondary btn--sm"
+              className="pt-btn pt-btn--sm"
               disabled={pending}
               onClick={() => run('publish', selectedIds)}
             >
-              <Eye size={15} strokeWidth={2} aria-hidden="true" />
+              <Eye size={15} strokeWidth={1.8} aria-hidden="true" />
               {t('actions.publish')}
             </button>
             <button
               type="button"
-              className="btn btn--secondary btn--sm"
+              className="pt-btn pt-btn--sm"
               disabled={pending}
               onClick={() => run('unpublish', selectedIds)}
             >
-              <EyeOff size={15} strokeWidth={2} aria-hidden="true" />
+              <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" />
               {t('actions.unpublish')}
             </button>
             <button
               type="button"
-              className="btn btn--danger btn--sm"
+              className="pt-btn pt-btn--danger-soft pt-btn--sm"
               disabled={pending}
               onClick={() => run('delete', selectedIds)}
             >
-              <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
+              <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
               {t('actions.delete')}
             </button>
           </div>
-          <button type="button" className="bulk-bar__clear" onClick={() => setSelected(new Set())}>
+          <button
+            type="button"
+            className="pt-btn pt-btn--quiet pt-btn--sm pt-bulk__clear"
+            onClick={() => setSelected(new Set())}
+          >
             {t('actions.clear')}
           </button>
         </div>
       ) : null}
 
-      <div className="facility-card-grid">
-        {items.map((item) => {
-          const kind = KIND_META[item.kind]
-          const isSelected = selected.has(item.id)
-          return (
-            <div key={item.id} className={`facility-card-tile${isSelected ? ' is-selected' : ''}`}>
-              {canBulkAct ? (
-                <label
-                  className="facility-card__select checkbox-label"
-                  aria-label={t('table.selectOne', { name: item.name })}
-                >
-                  <input type="checkbox" checked={isSelected} onChange={() => toggle(item.id)} />
-                </label>
-              ) : null}
-              <Link href={`/dashboard/facilities/${item.id}`} className="facility-card">
-                <div className="facility-card__header">
-                  <span className="facility-card__icon">
-                    <SparkMark size={22} />
-                  </span>
-                  <div className="facility-card__identity">
-                    <span className="facility-card__name">{item.name}</span>
-                    <span className="facility-card__address">{item.address}</span>
-                  </div>
-                </div>
-
-                <div className="facility-card__badges">
-                  <Badge variant={item.isActive ? 'ok' : 'warn'}>
-                    {item.isActive ? t('status.active') : t('status.inactive')}
-                  </Badge>
-                  <Badge variant={item.isPublished ? 'ok' : 'warn'}>
-                    {item.isPublished ? t('status.published') : t('status.unpublished')}
-                  </Badge>
-                  <span className={`badge ${kind.badge}`}>{t(kind.labelKey)}</span>
-                </div>
-
-                <div className="facility-card__divider" />
-
-                <div className="facility-card__stats">
-                  <div className="facility-card__stat">
-                    <span className="facility-card__stat-value">{item.totalCapacity}</span>
-                    <span className="facility-card__stat-label">{t('stats.totalSpots')}</span>
-                  </div>
-                  <div className="facility-card__stat">
-                    <span className="facility-card__stat-value">{item.onlineQuota}</span>
-                    <span className="facility-card__stat-label">{t('stats.onlineQuota')}</span>
-                  </div>
-                </div>
-              </Link>
+      <div className="pt-cards">
+        {items.map((item, index) => (
+          <Card
+            key={item.id}
+            as="article"
+            index={index}
+            className="pt-card--hover pt-card--clip"
+            labelledBy={`facility-${item.id}`}
+          >
+            <CardHead
+              titleId={`facility-${item.id}`}
+              icon={<ParkingSquare size={20} strokeWidth={1.8} />}
+              tone="blue"
+              title={
+                <Link href={`/dashboard/facilities/${item.id}`} className="pt-cardlink">
+                  {item.name}
+                </Link>
+              }
+              sub={item.address}
+              level={3}
+              actions={
+                canBulkAct ? (
+                  <label
+                    className="pt-check"
+                    aria-label={t('table.selectOne', { name: item.name })}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.has(item.id)}
+                      onChange={() => toggle(item.id)}
+                    />
+                  </label>
+                ) : undefined
+              }
+            />
+            <div className="pt-cbody pt-stack">
+              <div className="pt-cluster">
+                <ActivePill active={item.isActive} size="sm" />
+                <PublishedPill published={item.isPublished} size="sm" />
+                <KindPill kind={item.kind} size="sm" />
+              </div>
+              <KeyValueGrid
+                columns={2}
+                items={[
+                  { label: t('stats.totalSpots'), value: item.totalCapacity },
+                  { label: t('stats.onlineQuota'), value: item.onlineQuota },
+                ]}
+              />
             </div>
-          )
-        })}
+          </Card>
+        ))}
       </div>
 
-      <Modal
-        open={confirmDeleteIds !== null}
-        onClose={() => setConfirmDeleteIds(null)}
+      <ConfirmDialog
+        {...remove.dialogProps}
         title={t('confirm.deleteTitle')}
-      >
-        {confirmDeleteIds ? (
-          <>
-            <p className="modal__text">
-              {t('confirm.deleteBody', { count: confirmDeleteIds.length })}
-            </p>
-            {error ? (
-              <p className="form-banner form-banner--error" role="alert">
-                {error}
-              </p>
-            ) : null}
-            <div className="modal__footer">
-              <button
-                type="button"
-                className="btn btn--secondary"
-                onClick={() => setConfirmDeleteIds(null)}
-              >
-                {t('actions.cancel')}
-              </button>
-              <button
-                type="button"
-                className="btn btn--danger-solid"
-                disabled={pending}
-                onClick={() => execute('delete', confirmDeleteIds)}
-              >
-                {pending ? (
-                  <>
-                    <Spinner size={15} />
-                    {t('confirm.working')}
-                  </>
-                ) : (
-                  t('actions.delete')
-                )}
-              </button>
-            </div>
-          </>
-        ) : null}
-      </Modal>
-    </div>
+        text={t('confirm.deleteBody', { count: deleteIds.length })}
+        cancelLabel={t('actions.cancel')}
+        confirmLabel={t('actions.delete')}
+        pendingLabel={t('confirm.working')}
+        tone="danger"
+      />
+    </>
   )
 }

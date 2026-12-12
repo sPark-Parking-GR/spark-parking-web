@@ -1,0 +1,21 @@
+/* ===== table that swaps for a list of rows (not stacked cells) under 760px ===== */
+.pt-tbl--swap + .pt-list {
+  display: none;
+}
+
+@container content (max-width: 759px) {
+  .pt-tbl--swap {
+    display: none;
+  }
+
+  .pt-tbl--swap + .pt-list {
+    display: block;
+  }
+}
+
+/* Optional column: dropped under 1024px to keep the rest readable. */
+@container content (max-width: 1023px) {
+  .pt-tbl .pt-c-opt {
+    display: none;
+  }
+}

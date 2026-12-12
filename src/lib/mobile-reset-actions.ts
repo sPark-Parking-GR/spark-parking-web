@@ -2,6 +2,7 @@
 
 import { z } from 'zod'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@spark/types'
+import { forwardingFetch } from './forwarding-fetch'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
@@ -31,7 +32,7 @@ export async function resetMobilePasswordAction(
 
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}/mobile-auth/reset-password`, {
+    response = await forwardingFetch(`${BASE_URL}/mobile-auth/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(parsed.data),

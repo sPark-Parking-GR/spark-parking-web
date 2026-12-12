@@ -6,13 +6,14 @@ import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Notice } from './portal/Notice'
 import { suspendOperatorAction } from '@/lib/operator-actions'
 import type { OperatorActionResult } from '@/lib/operator-actions'
 
 interface Props {
   id: string
   icon?: ReactNode
-  iconOnly?: boolean
+  size?: 'sm' | 'md'
 }
 
 const INITIAL_STATE: OperatorActionResult = { ok: true }
@@ -21,7 +22,7 @@ function ConfirmButton() {
   const t = useTranslations('onboarding')
   const { pending } = useFormStatus()
   return (
-    <button type="submit" className="btn btn--danger-solid" disabled={pending}>
+    <button type="submit" className="pt-btn pt-btn--danger" disabled={pending} aria-busy={pending}>
       {pending ? (
         <>
           <Spinner size={15} />
@@ -34,40 +35,32 @@ function ConfirmButton() {
   )
 }
 
-export function SuspendOperatorButton({ id, icon, iconOnly }: Props) {
+export function SuspendOperatorButton({ id, icon, size = 'sm' }: Props) {
   const t = useTranslations('onboarding')
   const [open, setOpen] = useState(false)
   const [state, formAction] = useActionState(suspendOperatorAction, INITIAL_STATE)
 
   return (
     <>
-      {iconOnly && icon ? (
-        <button
-          type="button"
-          className="btn btn--icon btn--ghost-danger"
-          onClick={() => setOpen(true)}
-          aria-label={t('suspend.trigger')}
-          data-tooltip={t('suspend.trigger')}
-          data-tooltip-pos="bottom"
-        >
-          {icon}
-        </button>
-      ) : (
-        <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
-          {t('suspend.trigger')}
-        </button>
-      )}
+      <button
+        type="button"
+        className={`pt-btn pt-btn--danger-soft${size === 'sm' ? ' pt-btn--sm' : ''}`}
+        onClick={() => setOpen(true)}
+      >
+        {icon}
+        {t('suspend.trigger')}
+      </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('suspend.modalTitle')}>
-        <p className="modal__text">{t('suspend.modalText')}</p>
+        <p className="pt-modal__text">{t('suspend.modalText')}</p>
         {!state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
+          <Notice tone="bad" role="alert">
             {state.detail ?? t(state.errorKey)}
-          </p>
+          </Notice>
         ) : null}
-        <form action={formAction} className="modal__footer">
+        <form action={formAction} className="pt-modal__foot">
           <input type="hidden" name="id" value={id} />
-          <button type="button" className="btn btn--secondary" onClick={() => setOpen(false)}>
+          <button type="button" className="pt-btn" onClick={() => setOpen(false)}>
             {t('actions.cancel')}
           </button>
           <ConfirmButton />

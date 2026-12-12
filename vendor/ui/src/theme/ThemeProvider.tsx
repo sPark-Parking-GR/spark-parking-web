@@ -3,7 +3,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
-import { colors, radii, shadows } from '../tokens'
 import type { ThemeMode } from '../tokens'
 
 export type ThemeOverride = ThemeMode | null
@@ -22,9 +21,6 @@ export interface ThemeProviderProps {
 export interface ThemeContextValue {
   mode: ThemeMode
   override: ThemeOverride
-  colors: typeof colors.light
-  radii: typeof radii
-  shadows: typeof shadows.light
   setOverride: (next: ThemeOverride) => void
   toggle: () => void
 }
@@ -64,9 +60,6 @@ export function ThemeProvider(props: ThemeProviderProps): ReactElement {
     () => ({
       mode,
       override,
-      colors: colors[mode] as typeof colors.light,
-      radii,
-      shadows: shadows[mode] as typeof shadows.light,
       setOverride,
       toggle,
     }),

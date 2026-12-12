@@ -4,11 +4,14 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Search } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { EmptyState } from './EmptyState'
 import { SuspendOperatorButton } from './SuspendOperatorButton'
 import { ReactivateOperatorButton } from './ReactivateOperatorButton'
+import { StatusPill } from './portal/StatusPill'
+import { DataTable } from './portal/DataTable'
+import { Toolbar } from './portal/Toolbar'
+import type { Tone } from './portal/tone'
 import type {
   OperatorLifecycleStatus,
   OperatorStatus,
@@ -20,13 +23,13 @@ interface Props {
   canWrite: boolean
 }
 
-const STATUS_BADGE: Record<OperatorStatus, { labelKey: string; variant: BadgeVariant }> = {
-  PENDING: { labelKey: 'operatorStatus.pending', variant: 'warn' },
-  VERIFIED: { labelKey: 'operatorStatus.verified', variant: 'ok' },
-  SUSPENDED: { labelKey: 'operatorStatus.suspended', variant: 'bad' },
+const STATUS_PILL: Record<OperatorStatus, { labelKey: string; tone: Tone }> = {
+  PENDING: { labelKey: 'operatorStatus.pending', tone: 'warn' },
+  VERIFIED: { labelKey: 'operatorStatus.verified', tone: 'good' },
+  SUSPENDED: { labelKey: 'operatorStatus.suspended', tone: 'bad' },
 }
 
-const LIFECYCLE_BADGE_VARIANT: Record<Exclude<OperatorLifecycleStatus, 'ACTIVE'>, BadgeVariant> = {
+const LIFECYCLE_TONE: Record<Exclude<OperatorLifecycleStatus, 'ACTIVE'>, Tone> = {
   ARCHIVED: 'warn',
   TOMBSTONED: 'bad',
   PURGED: 'neutral',
@@ -34,17 +37,11 @@ const LIFECYCLE_BADGE_VARIANT: Record<Exclude<OperatorLifecycleStatus, 'ACTIVE'>
 
 const STATUS_FILTERS: Array<OperatorStatus | 'ALL'> = ['ALL', 'PENDING', 'VERIFIED', 'SUSPENDED']
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-  hour: '2-digit',
-  minute: '2-digit',
-})
-
 export function OperatorsTable({ items, canWrite }: Props) {
   const t = useTranslations('onboarding')
   const tLifecycle = useTranslations('adminLifecycle')
+  const tPortal = useTranslations('portal')
+  const format = useDashboardFormatters()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<OperatorStatus | 'ALL'>('ALL')
 
@@ -57,13 +54,18 @@ export function OperatorsTable({ items, canWrite }: Props) {
     })
   }, [items, query, statusFilter])
 
+  const clearFilters = () => {
+    setQuery('')
+    setStatusFilter('ALL')
+  }
+
   return (
     <>
-      <div className="table-toolbar">
-        <div className="search-field">
-          <Search size={16} strokeWidth={2} className="search-field__icon" aria-hidden="true" />
+      <Toolbar count={t('operators.count', { count: filtered.length })}>
+        <div className="pt-search" role="search">
+          <Search size={17} strokeWidth={1.8} aria-hidden="true" />
           <input
-            className="input search-field__input"
+            className="pt-search__input"
             type="search"
             value={query}
             placeholder={t('operators.searchPlaceholder')}
@@ -71,84 +73,109 @@ export function OperatorsTable({ items, canWrite }: Props) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <div className="filter-bar">
-          <select
-            className="input filter-bar__select"
-            value={statusFilter}
-            aria-label={t('operators.filters.statusAria')}
-            onChange={(e) => setStatusFilter(e.target.value as OperatorStatus | 'ALL')}
-          >
-            {STATUS_FILTERS.map((status) => (
-              <option key={status} value={status}>
-                {status === 'ALL'
-                  ? t('operators.filters.anyStatus')
-                  : t(STATUS_BADGE[status].labelKey)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <span className="text-secondary table-toolbar__count">
-          {t('operators.count', { count: filtered.length })}
-        </span>
-      </div>
+        <select
+          className="pt-select"
+          value={statusFilter}
+          aria-label={t('operators.filters.statusAria')}
+          onChange={(e) => setStatusFilter(e.target.value as OperatorStatus | 'ALL')}
+        >
+          {STATUS_FILTERS.map((status) => (
+            <option key={status} value={status}>
+              {status === 'ALL'
+                ? t('operators.filters.anyStatus')
+                : t(STATUS_PILL[status].labelKey)}
+            </option>
+          ))}
+        </select>
+      </Toolbar>
 
       {filtered.length === 0 ? (
-        <EmptyState title={t('operators.empty.title')} message={t('operators.emptyFiltered')} />
+        <EmptyState
+          title={t('operators.empty.title')}
+          message={t('operators.emptyFiltered')}
+          action={
+            <button type="button" className="pt-btn pt-btn--sm" onClick={clearFilters}>
+              {tPortal('clearFilters')}
+            </button>
+          }
+        />
       ) : (
-        <div className="table-wrapper fade-in">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>{t('operatorTable.name')}</th>
-                <th>{t('operatorTable.status')}</th>
-                <th>{t('operatorTable.facilities')}</th>
-                <th>{t('operatorTable.members')}</th>
-                <th>{t('operatorTable.createdAt')}</th>
-                <th>{t('operatorTable.actions')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((item) => {
-                const badge = STATUS_BADGE[item.status]
-                const lifecycleVariant =
-                  item.lifecycleStatus !== 'ACTIVE'
-                    ? LIFECYCLE_BADGE_VARIANT[item.lifecycleStatus]
-                    : null
+        <DataTable
+          label={t('operators.title')}
+          linked
+          rows={filtered}
+          rowKey={(item) => item.id}
+          sort={{ default: { key: 'created', dir: 'desc' } }}
+          columns={[
+            {
+              id: 'name',
+              header: t('operatorTable.name'),
+              kind: 'primary',
+              cell: (item) => <Link href={`/admin/operators/${item.id}`}>{item.name}</Link>,
+              sort: { value: (item) => item.name },
+            },
+            {
+              id: 'status',
+              header: t('operatorTable.status'),
+              cell: (item) => {
+                const lifecycleTone =
+                  item.lifecycleStatus !== 'ACTIVE' ? LIFECYCLE_TONE[item.lifecycleStatus] : null
                 return (
-                  <tr key={item.id}>
-                    <td className="table-facility">
-                      <Link href={`/admin/operators/${item.id}`} className="table-link">
-                        {item.name}
-                      </Link>
-                    </td>
-                    <td>
-                      <div className="table-actions">
-                        <Badge variant={badge.variant}>{t(badge.labelKey)}</Badge>
-                        {lifecycleVariant ? (
-                          <Badge variant={lifecycleVariant}>
-                            {tLifecycle(`status.${item.lifecycleStatus}`)}
-                          </Badge>
-                        ) : null}
-                      </div>
-                    </td>
-                    <td className="text-secondary">{item.facilityCount}</td>
-                    <td className="text-secondary">{item.memberCount}</td>
-                    <td className="text-secondary">{dateFmt.format(new Date(item.createdAt))}</td>
-                    <td>
-                      {item.status === 'VERIFIED' && canWrite ? (
-                        <SuspendOperatorButton id={item.id} />
-                      ) : item.status === 'SUSPENDED' && canWrite ? (
-                        <ReactivateOperatorButton id={item.id} />
-                      ) : (
-                        <span className="text-secondary">—</span>
-                      )}
-                    </td>
-                  </tr>
+                  <div className="pt-cluster">
+                    <StatusPill tone={STATUS_PILL[item.status].tone} size="sm">
+                      {t(STATUS_PILL[item.status].labelKey)}
+                    </StatusPill>
+                    {lifecycleTone ? (
+                      <StatusPill tone={lifecycleTone} size="sm">
+                        {tLifecycle(`status.${item.lifecycleStatus}`)}
+                      </StatusPill>
+                    ) : null}
+                  </div>
                 )
-              })}
-            </tbody>
-          </table>
-        </div>
+              },
+              sort: { value: (item) => t(STATUS_PILL[item.status].labelKey) },
+            },
+            {
+              id: 'facilities',
+              header: t('operatorTable.facilities'),
+              kind: 'num',
+              cell: (item) => format.number(item.facilityCount),
+              sort: { value: (item) => item.facilityCount },
+            },
+            {
+              id: 'members',
+              header: t('operatorTable.members'),
+              kind: 'num',
+              cell: (item) => format.number(item.memberCount),
+              sort: { value: (item) => item.memberCount },
+            },
+            {
+              id: 'created',
+              header: t('operatorTable.createdAt'),
+              kind: 'date',
+              className: 'pt-muted',
+              cell: (item) =>
+                format.dateTime(new Date(item.createdAt), {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                }),
+              sort: { value: (item) => new Date(item.createdAt).getTime(), firstDir: 'desc' },
+            },
+            {
+              id: 'actions',
+              header: t('operatorTable.actions'),
+              kind: 'actions',
+              cell: (item) =>
+                item.status === 'VERIFIED' && canWrite ? (
+                  <SuspendOperatorButton id={item.id} />
+                ) : item.status === 'SUSPENDED' && canWrite ? (
+                  <ReactivateOperatorButton id={item.id} />
+                ) : (
+                  <span className="pt-dim">—</span>
+                ),
+            },
+          ]}
+        />
       )}
     </>
   )

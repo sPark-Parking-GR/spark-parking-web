@@ -1,14 +1,16 @@
 'use client'
 
-import { Trash2 } from 'lucide-react'
+import { Layers, Plus, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { UNIT_OPTIONS, makeKey } from '@/lib/tariff-schema'
-import { FieldInfo } from './FieldInfo'
+import { Card, CardHead } from '@/components/portal/Card'
+import { Field } from '@/components/portal/Field'
 import type { TariffTier } from '@/lib/tariff-api'
 
 interface Props {
   tiers: TariffTier[]
   onChange: (tiers: TariffTier[]) => void
+  index?: number
 }
 
 // WHY: tiers tile [0,∞) contiguously, so each tier's fromMinute is the previous
@@ -25,11 +27,11 @@ function normalize(tiers: TariffTier[]): TariffTier[] {
   })
 }
 
-export function TiersEditor({ tiers, onChange }: Props) {
+export function TiersEditor({ tiers, onChange, index }: Props) {
   const t = useTranslations('tariffs')
 
-  function update(index: number, patch: Partial<TariffTier>) {
-    onChange(normalize(tiers.map((t, i) => (i === index ? { ...t, ...patch } : t))))
+  function update(at: number, patch: Partial<TariffTier>) {
+    onChange(normalize(tiers.map((tier, i) => (i === at ? { ...tier, ...patch } : tier))))
   }
 
   function addTier() {
@@ -49,114 +51,127 @@ export function TiersEditor({ tiers, onChange }: Props) {
     onChange(normalize([...head, updatedLast, newOpen]))
   }
 
-  function removeTier(index: number) {
+  function removeTier(at: number) {
     if (tiers.length <= 1) return
-    onChange(normalize(tiers.filter((_, i) => i !== index)))
+    onChange(normalize(tiers.filter((_, i) => i !== at)))
   }
 
   return (
-    <section className="editor-section card">
-      <div className="editor-section__head">
-        <h3 className="h-heading">{t('tiers.heading')}</h3>
-        <p className="text-secondary editor-section__hint">{t('tiers.hint')}</p>
-      </div>
-
-      <div className="editor-rows">
-        {tiers.map((tier, i) => {
-          const isLast = i === tiers.length - 1
-          return (
-            <div key={tier.key} className="editor-row tiers-row">
-              <label className="field tiers-row__cell">
-                <span className="field__label">
-                  {t('tiers.fromMinutes')}
-                  <FieldInfo text={t('tiers.info.fromMinutes')} />
-                </span>
-                <input className="input" type="number" value={tier.fromMinute} readOnly disabled />
-              </label>
-
-              <label className="field tiers-row__cell">
-                <span className="field__label">
-                  {t('tiers.toMinutes')}
-                  <FieldInfo text={t('tiers.info.toMinutes')} />
-                </span>
-                {isLast ? (
-                  <input
-                    className="input"
-                    type="text"
-                    value={t('tiers.openEnded')}
-                    readOnly
-                    disabled
-                  />
-                ) : (
-                  <input
-                    className="input"
-                    type="number"
-                    min={tier.fromMinute + 1}
-                    value={tier.toMinute ?? ''}
-                    onChange={(e) => update(i, { toMinute: Number(e.target.value) })}
-                  />
-                )}
-              </label>
-
-              <label className="field tiers-row__cell">
-                <span className="field__label">
-                  {t('tiers.unit')}
-                  <FieldInfo text={t('tiers.info.unit')} />
-                </span>
-                <select
-                  className="input"
-                  value={tier.unit}
-                  onChange={(e) => {
-                    const unit = e.target.value as TariffTier['unit']
-                    update(i, {
-                      unit,
-                      blockMinutes: unit === 'per_block' ? (tier.blockMinutes ?? 60) : null,
-                    })
-                  }}
+    <Card index={index} labelledBy="tariff-tiers-title">
+      <CardHead
+        titleId="tariff-tiers-title"
+        icon={<Layers size={20} strokeWidth={1.8} />}
+        tone="cyan"
+        title={t('tiers.heading')}
+        sub={t('tiers.hint')}
+      />
+      <div className="pt-cbody pt-form">
+        <div className="pt-repeat">
+          {tiers.map((tier, i) => {
+            const isLast = i === tiers.length - 1
+            const id = `tariff-tier-${tier.key}`
+            return (
+              <div key={tier.key} className="pt-repeat__row">
+                <Field
+                  id={`${id}-from`}
+                  label={t('tiers.fromMinutes')}
+                  info={t('tiers.info.fromMinutes')}
                 >
-                  {UNIT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {t(o.labelKey)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              {tier.unit === 'per_block' ? (
-                <label className="field tiers-row__cell">
-                  <span className="field__label">
-                    {t('tiers.blockMinutes')}
-                    <FieldInfo text={t('tiers.info.blockMinutes')} />
-                  </span>
                   <input
-                    className="input"
+                    id={`${id}-from`}
+                    className="pt-input"
                     type="number"
-                    min={1}
-                    value={tier.blockMinutes ?? ''}
-                    onChange={(e) => update(i, { blockMinutes: Number(e.target.value) })}
+                    value={tier.fromMinute}
+                    readOnly
                   />
-                </label>
-              ) : null}
+                </Field>
 
-              <button
-                type="button"
-                className="btn btn--icon btn--ghost-danger"
-                onClick={() => removeTier(i)}
-                disabled={tiers.length <= 1}
-                aria-label={t('tiers.removeTier')}
-                data-tooltip={t('tiers.removeTier')}
-                data-tooltip-pos="bottom"
-              >
-                <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
-              </button>
-            </div>
-          )
-        })}
+                <Field
+                  id={`${id}-to`}
+                  label={t('tiers.toMinutes')}
+                  info={t('tiers.info.toMinutes')}
+                >
+                  {isLast ? (
+                    <input
+                      id={`${id}-to`}
+                      className="pt-input"
+                      type="text"
+                      value={t('tiers.openEnded')}
+                      readOnly
+                    />
+                  ) : (
+                    <input
+                      id={`${id}-to`}
+                      className="pt-input"
+                      type="number"
+                      min={tier.fromMinute + 1}
+                      value={tier.toMinute ?? ''}
+                      onChange={(e) => update(i, { toMinute: Number(e.target.value) })}
+                    />
+                  )}
+                </Field>
+
+                <Field id={`${id}-unit`} label={t('tiers.unit')} info={t('tiers.info.unit')}>
+                  <select
+                    id={`${id}-unit`}
+                    className="pt-select"
+                    value={tier.unit}
+                    onChange={(e) => {
+                      const unit = e.target.value as TariffTier['unit']
+                      update(i, {
+                        unit,
+                        blockMinutes: unit === 'per_block' ? (tier.blockMinutes ?? 60) : null,
+                      })
+                    }}
+                  >
+                    {UNIT_OPTIONS.map((o) => (
+                      <option key={o.value} value={o.value}>
+                        {t(o.labelKey)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                {tier.unit === 'per_block' ? (
+                  <Field
+                    id={`${id}-block`}
+                    label={t('tiers.blockMinutes')}
+                    info={t('tiers.info.blockMinutes')}
+                  >
+                    <input
+                      id={`${id}-block`}
+                      className="pt-input"
+                      type="number"
+                      min={1}
+                      value={tier.blockMinutes ?? ''}
+                      onChange={(e) => update(i, { blockMinutes: Number(e.target.value) })}
+                    />
+                  </Field>
+                ) : null}
+
+                <button
+                  type="button"
+                  className="pt-ibtn pt-ibtn--bad"
+                  onClick={() => removeTier(i)}
+                  disabled={tiers.length <= 1}
+                  aria-label={t('tiers.removeTier')}
+                  data-tooltip={t('tiers.removeTier')}
+                  data-tooltip-pos="bottom"
+                >
+                  <Trash2 size={18} strokeWidth={1.8} aria-hidden="true" />
+                </button>
+              </div>
+            )
+          })}
+        </div>
+
+        <div>
+          <button type="button" className="pt-btn pt-btn--sm" onClick={addTier}>
+            <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+            {t('tiers.addTier')}
+          </button>
+        </div>
       </div>
-
-      <button type="button" className="row-btn row-btn--add" onClick={addTier}>
-        {t('tiers.addTier')}
-      </button>
-    </section>
+    </Card>
   )
 }

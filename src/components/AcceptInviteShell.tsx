@@ -40,7 +40,7 @@ export function AcceptInviteShell({
         : t('title')
 
   const toLogin = (
-    <Link href="/login" className="btn btn--primary btn--block auth-submit">
+    <Link href="/login" className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block">
       {t('goToLogin')}
       <ArrowRight size={16} strokeWidth={2.25} aria-hidden="true" />
     </Link>
@@ -84,7 +84,7 @@ export function AcceptInviteShell({
         </AuthStatusPanel>
       ) : (
         <>
-          <p className="auth-card__context">
+          <p className="pt-auth__context">
             {result.data.kind === 'ONBOARDING'
               ? t('contextOnboarding', { email: result.data.email })
               : t.rich('context', {
@@ -94,7 +94,7 @@ export function AcceptInviteShell({
                 })}
           </p>
           {result.data.requiresExistingPassword ? (
-            <p className="auth-card__context">{t('linkedAccountNotice')}</p>
+            <p className="pt-auth__context">{t('linkedAccountNotice')}</p>
           ) : null}
           {versions ? (
             <SetPasswordForm

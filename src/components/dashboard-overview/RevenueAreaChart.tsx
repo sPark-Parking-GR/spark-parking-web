@@ -1,12 +1,14 @@
 'use client'
 
 import { ChartLine, Table2 } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
+import { Card, CardHead } from '@/components/portal/Card'
+import { ChartTip } from '@/components/portal/ChartTip'
+import { nearestIndex, useChartSize } from '@/components/portal/use-chart-size'
 import type { RevenueBucket, RevenuePoint } from '@/lib/analytics-api'
-import { createDashboardFormatters } from '@/lib/dashboard-format'
-import { SectionCard } from './SectionCard'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 
 interface Props {
   points: RevenuePoint[]
@@ -14,8 +16,6 @@ interface Props {
   bucket: RevenueBucket
 }
 
-const DEFAULT_WIDTH = 600
-const DEFAULT_HEIGHT = 250
 const PAD_BOTTOM = 26
 const PAD_TOP = 8
 const PAD_RIGHT = 6
@@ -39,7 +39,7 @@ export function labelIndexes(count: number, width: number): number[] {
   ]
 }
 
-function smoothPath(xs: Array<[number, number]>): string {
+export function smoothPath(xs: Array<[number, number]>): string {
   const first = xs[0]
   if (!first) return ''
   let d = `M${first[0]},${first[1]}`
@@ -53,30 +53,13 @@ function smoothPath(xs: Array<[number, number]>): string {
   return d
 }
 
-function useSize() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ width: DEFAULT_WIDTH, height: DEFAULT_HEIGHT })
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(() => {
-      if (el.clientWidth > 0)
-        setSize({ width: el.clientWidth, height: el.clientHeight || DEFAULT_HEIGHT })
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-  return [ref, size] as const
-}
-
 export function RevenueAreaChart({ points, currency, bucket }: Props) {
   const t = useTranslations('overview')
-  const locale = useLocale()
-  const f = useMemo(() => createDashboardFormatters(locale), [locale])
+  const f = useDashboardFormatters()
   const gradientId = useId()
   const [view, setView] = useState<'chart' | 'table'>('chart')
   const [hover, setHover] = useState<number | null>(null)
-  const [ref, { width, height }] = useSize()
+  const [ref, { width, height }] = useChartSize()
   const lineRef = useRef<SVGPathElement>(null)
   const [lineLength, setLineLength] = useState<number | null>(null)
 
@@ -108,19 +91,14 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
 
   const onMove = (e: PointerEvent<SVGSVGElement>) => {
     if (points.length === 0 || empty) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const scale = rect.width > 0 ? width / rect.width : 1
-    const px = (e.clientX - rect.left) * scale
-    const idx = Math.round(((px - padL) / iw) * (points.length - 1))
-    setHover(Math.max(0, Math.min(points.length - 1, idx)))
+    setHover(nearestIndex(e.clientX, e.currentTarget, width, padL, iw, points.length))
   }
 
   const hovered = hover !== null ? points[hover] : undefined
   const hoveredXy = hover !== null ? xs[hover] : undefined
-  const tipLeft = hoveredXy ? Math.min(Math.max(0, hoveredXy[0] + 12), Math.max(0, width - 150)) : 0
 
   const actions = (
-    <div className="ov-mini-seg" role="group" aria-label={t('revenuePanel.viewAs')}>
+    <div className="pt-mseg" role="group" aria-label={t('revenuePanel.viewAs')}>
       <button
         type="button"
         aria-pressed={view === 'chart'}
@@ -147,17 +125,19 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
   )
 
   return (
-    <SectionCard
-      titleId="ov-revenue-title"
-      title={t('revenuePanel.title')}
-      subtitle={t('revenuePanel.subtitle')}
-      actions={actions}
-    >
-      <div className="ov-chart-body">
+    <Card labelledBy="overview-revenue-title">
+      <CardHead
+        flat
+        titleId="overview-revenue-title"
+        title={t('revenuePanel.title')}
+        sub={t('revenuePanel.subtitle')}
+        actions={actions}
+      />
+      <div className="pt-cbody pt-cbody--chart">
         {view === 'table' && !empty ? (
-          <div className="ov-rtable ov-rise">
+          <div className="pt-tblbox pt-rise">
             <table>
-              <caption className="ov-sr">{t('revenuePanel.title')}</caption>
+              <caption className="pt-sr">{t('revenuePanel.title')}</caption>
               <thead>
                 <tr>
                   <th scope="col">{t('revenuePanel.date')}</th>
@@ -177,7 +157,7 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
         ) : (
           <div
             ref={ref}
-            className={`ov-chart ov-rise${empty ? ' is-dim' : ''}${hover !== null ? ' is-hov' : ''}`}
+            className={`pt-chart pt-rise${empty ? ' is-dim' : ''}`}
             data-state={empty ? 'empty' : 'data'}
           >
             <svg
@@ -190,14 +170,14 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
             >
               <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stopColor="#32a5dc" stopOpacity=".32" />
-                  <stop offset="1" stopColor="#32a5dc" stopOpacity="0" />
+                  <stop offset="0" className="pt-stop-pri2" stopOpacity=".32" />
+                  <stop offset="1" className="pt-stop-pri2" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[0, max / 2, max].map((v, k) => (
                 <g key={k}>
                   <line
-                    className={`ov-chart__gl${k === 0 ? ' is-base' : ''}`}
+                    className={`pt-chart__gl${k === 0 ? ' is-base' : ''}`}
                     x1={padL}
                     x2={width - PAD_RIGHT}
                     y1={y(v)}
@@ -224,10 +204,10 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
               })}
               {empty || points.length === 0 ? null : (
                 <>
-                  <path className="ov-chart__area" d={area} fill={`url(#${gradientId})`} />
+                  <path className="pt-chart__area" d={area} fill={`url(#${gradientId})`} />
                   <path
                     ref={lineRef}
-                    className="ov-chart__line is-draw"
+                    className="pt-chart__line is-draw"
                     d={line}
                     style={lineLength !== null ? { ['--len' as string]: lineLength } : undefined}
                   />
@@ -236,29 +216,25 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
               {empty || !hoveredXy ? null : (
                 <>
                   <line
-                    className="ov-chart__xh"
+                    className="pt-chart__xh"
                     x1={hoveredXy[0]}
                     x2={hoveredXy[0]}
                     y1={PAD_TOP}
                     y2={PAD_TOP + ih}
                   />
-                  <circle className="ov-chart__dot" r={5} cx={hoveredXy[0]} cy={hoveredXy[1]} />
+                  <circle className="pt-chart__dot" r={5} cx={hoveredXy[0]} cy={hoveredXy[1]} />
                 </>
               )}
             </svg>
             {hovered && hoveredXy ? (
-              <div
-                className="ov-ctip"
-                style={{ left: tipLeft, top: Math.max(0, hoveredXy[1] - 54) }}
-                aria-hidden="true"
-              >
+              <ChartTip x={hoveredXy[0]} top={Math.max(0, hoveredXy[1] - 54)}>
                 <small>{longLabel(hovered.bucketStart)}</small>
                 <b>{f.money(hovered.netRevenueCents, currency)}</b>
-              </div>
+              </ChartTip>
             ) : null}
             {empty ? (
-              <div className="ov-chart-empty ov-rise" role="status">
-                <span className="ov-state__ic ov-state__ic--sm" aria-hidden="true">
+              <div className="pt-chart__empty pt-rise" role="status">
+                <span className="pt-state__ic pt-state__ic--sm" aria-hidden="true">
                   <ChartLine size={22} strokeWidth={1.8} />
                 </span>
                 <b>{t('revenuePanel.emptyTitle')}</b>
@@ -268,6 +244,6 @@ export function RevenueAreaChart({ points, currency, bucket }: Props) {
           </div>
         )}
       </div>
-    </SectionCard>
+    </Card>
   )
 }

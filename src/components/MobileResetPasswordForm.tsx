@@ -71,7 +71,7 @@ export function MobileResetPasswordForm({
   if (state.phase === 'expired') {
     return (
       <AuthStatusPanel icon={<Clock size={28} strokeWidth={1.75} />} message={t('invalidToken')}>
-        <p className="auth-card__context">{t('requestNewLink')}</p>
+        <p className="pt-auth__context">{t('requestNewLink')}</p>
       </AuthStatusPanel>
     )
   }
@@ -83,7 +83,7 @@ export function MobileResetPasswordForm({
   const bannerError = errorKey !== null && fieldError === null ? t(errorKey) : null
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
+    <form action={formAction} className="pt-auth__form" noValidate>
       {bannerError ? <AuthBanner tone="warn">{bannerError}</AuthBanner> : null}
 
       <PasswordField
@@ -102,7 +102,7 @@ export function MobileResetPasswordForm({
 
       <button
         type="submit"
-        className="btn btn--primary btn--block auth-submit"
+        className="pt-btn pt-btn--pri pt-btn--lg pt-btn--block"
         disabled={isPending}
         aria-busy={isPending}
       >

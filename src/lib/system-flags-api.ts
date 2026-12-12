@@ -1,4 +1,5 @@
 import { cache } from 'react'
+import { forwardingFetch } from './forwarding-fetch'
 import { isPlatformRole } from '@spark/types'
 import type { UserRole } from '@spark/types'
 import { apiFetch } from './api'
@@ -14,7 +15,7 @@ export interface SystemFeatures {
 // appear because the lookup broke.
 export const getSystemFeatures = cache(async (): Promise<SystemFeatures> => {
   try {
-    const response = await fetch(`${BASE_URL}/system/features`, { cache: 'no-store' })
+    const response = await forwardingFetch(`${BASE_URL}/system/features`, { cache: 'no-store' })
     if (!response.ok) return { billing: false }
     const body = (await response.json()) as { billing?: unknown }
     return { billing: body.billing === true }

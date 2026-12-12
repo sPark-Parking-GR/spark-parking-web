@@ -1,23 +1,15 @@
 'use client'
 
 import { useActionState, useRef, useState } from 'react'
-import { useFormStatus } from 'react-dom'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { sendInviteAction } from '@/lib/invite-actions'
 import type { SendInviteResult } from '@/lib/invite-actions'
+import { InviteFormCard } from './InviteFormCard'
+import { OPERATOR_INVITE_EMAIL_ID } from '@/lib/invite-field-ids'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
 
 const INITIAL_STATE: SendInviteResult = { ok: true, delivered: true }
-
-function SubmitButton() {
-  const t = useTranslations('onboarding')
-  const { pending } = useFormStatus()
-  return (
-    <button type="submit" className="btn btn--primary" disabled={pending}>
-      {pending ? t('form.sending') : t('form.sendInvite')}
-    </button>
-  )
-}
 
 export function InviteForm() {
   const t = useTranslations('onboarding')
@@ -40,52 +32,48 @@ export function InviteForm() {
     INITIAL_STATE,
   )
 
+  const settled = hasSubmitted && !isPending
+
   return (
-    <form ref={formRef} action={formAction} onSubmit={() => setHasSubmitted(true)} noValidate>
-      <section className="editor-section card">
-        <div className="editor-section__head">
-          <h3 className="h-heading">{t('form.heading')}</h3>
-        </div>
-
-        {hasSubmitted && !isPending && !state.ok ? (
-          <p className="form-banner form-banner--error" role="alert">
-            <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-            {state.detail ?? t(state.errorKey)}
-          </p>
-        ) : null}
-        {hasSubmitted && !isPending && state.ok && state.delivered ? (
-          <p className="form-banner form-banner--success" role="status">
-            <CheckCircle2 size={18} strokeWidth={2} aria-hidden="true" />
-            {t('form.sent')}
-          </p>
-        ) : null}
-        {hasSubmitted && !isPending && state.ok && !state.delivered ? (
-          <p className="form-banner form-banner--warning" role="alert">
-            <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-            {t('form.notDelivered')}
-          </p>
-        ) : null}
-
-        <div className="field-grid">
-          <label className="field">
-            <span className="field__label">{t('form.emailLabel')}</span>
-            <input
-              id="invite-email"
-              className="input"
-              type="email"
-              name="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              disabled={isPending}
-            />
-          </label>
-        </div>
-
-        <div className="form-actions">
-          <SubmitButton />
-        </div>
-      </section>
-    </form>
+    <InviteFormCard
+      title={t('form.heading')}
+      formRef={formRef}
+      action={formAction}
+      onSubmit={() => setHasSubmitted(true)}
+      submitLabel={t('form.sendInvite')}
+      pendingLabel={t('form.sending')}
+      notices={
+        <>
+          {settled && !state.ok ? (
+            <Notice tone="bad" role="alert">
+              {state.detail ?? t(state.errorKey)}
+            </Notice>
+          ) : null}
+          {settled && state.ok && state.delivered ? (
+            <Notice tone="good" role="status">
+              {t('form.sent')}
+            </Notice>
+          ) : null}
+          {settled && state.ok && !state.delivered ? (
+            <Notice tone="warn" role="alert">
+              {t('form.notDelivered')}
+            </Notice>
+          ) : null}
+        </>
+      }
+    >
+      <Field id={OPERATOR_INVITE_EMAIL_ID} label={t('form.emailLabel')} required>
+        <input
+          id={OPERATOR_INVITE_EMAIL_ID}
+          className="pt-input"
+          type="email"
+          name="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
+          disabled={isPending}
+        />
+      </Field>
+    </InviteFormCard>
   )
 }

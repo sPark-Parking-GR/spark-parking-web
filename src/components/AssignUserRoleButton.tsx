@@ -1,10 +1,13 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
+import { TextareaField } from './portal/TextareaField'
 import { assignUserRoleAction } from '@/lib/identity-actions'
 import { ASSIGNABLE_IDENTITY_ROLES } from '@/lib/identity-types'
 import type { AssignableIdentityRole, IdentityRole } from '@/lib/identity-types'
@@ -29,6 +32,8 @@ export function AssignUserRoleButton({ id, email, currentRole }: Props) {
   const tUsers = useTranslations('adminUsers')
   const tCommon = useTranslations('adminLifecycle')
   const router = useRouter()
+  const roleId = useId()
+  const reasonId = useId()
   const initialRole = toAssignable(currentRole)
   const [open, setOpen] = useState(false)
   const [role, setRole] = useState<AssignableIdentityRole>(initialRole)
@@ -55,7 +60,7 @@ export function AssignUserRoleButton({ id, email, currentRole }: Props) {
     <>
       <button
         type="button"
-        className="btn btn--sm btn--secondary"
+        className="pt-btn pt-btn--sm"
         onClick={() => {
           setRole(initialRole)
           setReason('')
@@ -67,48 +72,48 @@ export function AssignUserRoleButton({ id, email, currentRole }: Props) {
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle')}>
-        <p className="modal__text">{t('modalText', { email })}</p>
+        <p className="pt-modal__text">{t('modalText', { email })}</p>
 
-        <label className="field">
-          <span className="field__label">{t('roleLabel')}</span>
-          <select
-            className="input"
-            value={role}
-            onChange={(e) => setRole(e.target.value as AssignableIdentityRole)}
-            disabled={pending}
-          >
-            {ASSIGNABLE_IDENTITY_ROLES.map((r) => (
-              <option key={r} value={r}>
-                {tRole(r)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="pt-stack">
+          <Field id={roleId} label={t('roleLabel')}>
+            <select
+              id={roleId}
+              className="pt-select"
+              value={role}
+              onChange={(e) => setRole(e.target.value as AssignableIdentityRole)}
+              disabled={pending}
+            >
+              {ASSIGNABLE_IDENTITY_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {tRole(r)}
+                </option>
+              ))}
+            </select>
+          </Field>
 
-        <div className="field">
-          <span className="field__label">{t('reasonLabel')}</span>
-          <textarea
-            className="input input--textarea"
+          <TextareaField
+            id={reasonId}
+            label={t('reasonLabel')}
+            required
             value={reason}
-            onChange={(e) => setReason(e.target.value)}
+            onChange={setReason}
             placeholder={tCommon('reasonPlaceholder')}
             disabled={pending}
+            invalid={reasonInvalid}
+            invalidMessage={tCommon('validation.reasonRequired')}
           />
-          {reasonInvalid ? (
-            <span className="field__error">{tCommon('validation.reasonRequired')}</span>
+
+          {error ? (
+            <Notice tone="bad" role="alert">
+              {error}
+            </Notice>
           ) : null}
         </div>
 
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="modal__footer">
+        <div className="pt-modal__foot">
           <button
             type="button"
-            className="btn btn--secondary"
+            className="pt-btn"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
@@ -116,8 +121,9 @@ export function AssignUserRoleButton({ id, email, currentRole }: Props) {
           </button>
           <button
             type="button"
-            className="btn btn--primary"
+            className="pt-btn pt-btn--pri"
             disabled={pending || reasonInvalid || role === initialRole}
+            aria-busy={pending}
             onClick={submit}
           >
             {pending ? (

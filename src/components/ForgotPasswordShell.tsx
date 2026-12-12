@@ -50,28 +50,28 @@ function CheckEmail({ email, onUseDifferent }: { email: string; onUseDifferent: 
   }
 
   return (
-    <div className="auth-form auth-check">
-      <span className="auth-check__icon" aria-hidden="true">
+    <div className="pt-auth__form pt-auth__status">
+      <span className="pt-auth__status-icon" aria-hidden="true">
         <MailCheck size={28} strokeWidth={1.75} />
       </span>
-      <p className="auth-card__context" role="status">
+      <p className="pt-auth__context" role="status">
         {t.rich('checkMessage', { email, b: (chunks) => <strong>{chunks}</strong> })}
       </p>
-      <ul className="auth-tips">
+      <ul className="pt-auth__tips">
         <li>{t('checkTipExpiry')}</li>
         <li>{t('checkTipSpam')}</li>
       </ul>
 
       {error ? <AuthBanner tone="warn">{error}</AuthBanner> : null}
       {resent && !error ? (
-        <p className="auth-field-hint auth-field-hint--center" role="status">
+        <p className="pt-msg pt-msg--muted pt-msg--center" role="status">
           {t('resent')}
         </p>
       ) : null}
 
       <button
         type="button"
-        className="btn btn--ghost btn--block auth-submit auth-resend"
+        className="pt-btn pt-btn--ghost pt-btn--lg pt-btn--block"
         onClick={resend}
         disabled={isPending || remaining > 0}
         aria-busy={isPending}
@@ -80,12 +80,12 @@ function CheckEmail({ email, onUseDifferent }: { email: string; onUseDifferent: 
         {remaining > 0 ? t('resendIn', { time: formatCountdown(remaining) }) : t('resend')}
       </button>
 
-      <p className="auth-card__forgot auth-links-row">
-        <button type="button" className="auth-link-button" onClick={onUseDifferent}>
+      <p className="pt-auth__links pt-auth__links--row">
+        <button type="button" className="pt-tlink" onClick={onUseDifferent}>
           {t('useDifferentEmail')}
         </button>
         <span aria-hidden="true">·</span>
-        <Link href="/login" className="auth-back">
+        <Link href="/login" className="pt-auth__back">
           <ArrowLeft size={16} strokeWidth={2.25} aria-hidden="true" />
           {t('backToLogin')}
         </Link>

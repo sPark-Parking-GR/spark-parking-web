@@ -1,16 +1,15 @@
-import type { BadgeVariant } from '@spark/ui'
-import type { AuditTone } from './audit-format'
 import type { BookingStatus } from './booking-api'
+import type { DashboardFormatters } from './dashboard-format'
 
-export const STATUS_BADGE: Record<BookingStatus, { labelKey: string; variant: BadgeVariant }> = {
-  PENDING_PAYMENT: { labelKey: 'status.pendingPayment', variant: 'warn' },
-  CONFIRMED: { labelKey: 'status.confirmed', variant: 'ok' },
-  CHECKED_IN: { labelKey: 'status.checkedIn', variant: 'ok' },
-  CHECKED_OUT: { labelKey: 'status.checkedOut', variant: 'neutral' },
-  CANCELLED: { labelKey: 'status.cancelled', variant: 'bad' },
-  EXPIRED: { labelKey: 'status.expired', variant: 'bad' },
-  REFUND_PENDING: { labelKey: 'status.refundPending', variant: 'warn' },
-  REFUNDED: { labelKey: 'status.refunded', variant: 'neutral' },
+export const STATUS_BADGE: Record<BookingStatus, { labelKey: string }> = {
+  PENDING_PAYMENT: { labelKey: 'status.pendingPayment' },
+  CONFIRMED: { labelKey: 'status.confirmed' },
+  CHECKED_IN: { labelKey: 'status.checkedIn' },
+  CHECKED_OUT: { labelKey: 'status.checkedOut' },
+  CANCELLED: { labelKey: 'status.cancelled' },
+  EXPIRED: { labelKey: 'status.expired' },
+  REFUND_PENDING: { labelKey: 'status.refundPending' },
+  REFUNDED: { labelKey: 'status.refunded' },
 }
 
 export const BOOKING_STATUS_FILTERS: { labelKey: string; value?: BookingStatus }[] = [
@@ -29,19 +28,15 @@ export function parseBookingStatus(value: string | undefined): BookingStatus | u
   return BOOKING_STATUS_FILTERS.find((f) => f.value === value)?.value
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
+const BOOKING_DATE: Intl.DateTimeFormatOptions = {
   day: '2-digit',
   month: 'short',
   hour: '2-digit',
   minute: '2-digit',
-})
-
-export function formatBookingDate(iso: string): string {
-  return dateFmt.format(new Date(iso))
 }
 
-export function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(cents / 100)
+export function formatBookingDate(iso: string, format: DashboardFormatters): string {
+  return format.dateTime(iso, BOOKING_DATE)
 }
 
 export function titleCase(value: string): string {
@@ -50,18 +45,4 @@ export function titleCase(value: string): string {
 
 export function shortId(id: string): string {
   return id.slice(0, 10)
-}
-
-export function statusTone(status: BookingStatus): AuditTone {
-  if (status === 'CANCELLED' || status === 'EXPIRED') return 'danger'
-  if (status === 'PENDING_PAYMENT' || status === 'REFUND_PENDING') return 'warning'
-  if (
-    status === 'CONFIRMED' ||
-    status === 'CHECKED_IN' ||
-    status === 'CHECKED_OUT' ||
-    status === 'REFUNDED'
-  ) {
-    return 'success'
-  }
-  return 'primary'
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { VehicleType } from '@spark/types'
-import type { TariffDraft, TariffRate, TariffTier, TariffWindow } from './tariff-api'
+import type { TariffRate, TariffTier, TariffWindow } from './tariff-api'
 
 const VEHICLE_TYPES = ['car', 'motorcycle', 'van', 'truck'] as const
 const UNITS = ['per_minute', 'per_block', 'flat'] as const

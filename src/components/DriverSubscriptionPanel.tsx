@@ -1,10 +1,16 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Badge, Switch } from '@spark/ui'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
+import { CreditCard, SlidersHorizontal, UserRoundCog } from 'lucide-react'
 import { Spinner } from './Spinner'
+import { Card, CardHead } from './portal/Card'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
+import { StatusPill } from './portal/StatusPill'
+import type { Tone } from './portal/tone'
 import {
   assignDriverSubscriptionAction,
   setDriverEntitlementOverrideAction,
@@ -16,8 +22,6 @@ import {
   bpsToPercent,
   percentToBps,
 } from '@/lib/driver-plan-types'
-import { formatMoney } from '@/lib/booking-format'
-import type { BadgeVariant } from '@spark/ui'
 import type {
   DriverEntitlementOverride,
   DriverEntitlements,
@@ -42,18 +46,12 @@ interface Props {
 
 type OverrideKey = keyof DriverEntitlements
 
-const STATUS_VARIANT: Record<DriverSubscriptionStatus, BadgeVariant> = {
-  TRIALING: 'warn',
-  ACTIVE: 'ok',
+const STATUS_TONE: Record<DriverSubscriptionStatus, Tone> = {
+  TRIALING: 'blue',
+  ACTIVE: 'good',
   PAST_DUE: 'bad',
   CANCELLED: 'neutral',
 }
-
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
 
 function seedValues(subscription: DriverSubscriptionDetail): DriverEntitlements {
   const override = subscription.entitlementOverride
@@ -83,7 +81,11 @@ function seedEnabled(subscription: DriverSubscriptionDetail): Record<OverrideKey
 
 export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) {
   const t = useTranslations('driverPlans')
+  const format = useDashboardFormatters()
   const router = useRouter()
+  const ids = useId()
+  const planFieldId = `${ids}-plan`
+  const statusFieldId = `${ids}-status`
 
   const [planId, setPlanId] = useState(subscription.planId ?? plans[0]?.id ?? '')
   const [status, setStatus] = useState<DriverSubscriptionStatus>(subscription.status ?? 'ACTIVE')
@@ -98,6 +100,9 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
   const hasSubscription = subscription.subscriptionId !== null
   const noDiscount = values.bookingDiscountBps === null
   const unlimitedCancellations = values.freeCancellations === null
+
+  const date = (iso: string) =>
+    format.dateTime(new Date(iso), { day: '2-digit', month: 'short', year: 'numeric' })
 
   const patchValues = (patch: Partial<DriverEntitlements>) =>
     setValues((prev) => ({ ...prev, ...patch }))
@@ -163,149 +168,148 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
   const effective = subscription.entitlements
 
   return (
-    <div className="panel-card panel-card--wide">
-      <div className="panel-card__header">
-        <h3 className="panel-card__title">{t('subscription.title')}</h3>
-      </div>
-      <div className="panel-card__body panel-card__body--stack driver-subscription-panel">
-        {hasSubscription ? (
-          <div className="operator-detail-grid">
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">{t('subscription.fields.plan')}</span>
-              <span className="operator-detail-grid__value">
-                {subscription.planName ?? subscription.planCode ?? '—'}
-              </span>
+    <div className="pt-col">
+      <Card labelledBy={`${ids}-heading`}>
+        <CardHead
+          titleId={`${ids}-heading`}
+          icon={<CreditCard size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('subscription.title')}
+        />
+        <div className="pt-cbody pt-stack">
+          {hasSubscription ? (
+            <dl className="pt-kv pt-kv--2">
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.plan')}</dt>
+                <dd>{subscription.planName ?? subscription.planCode ?? '—'}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.status')}</dt>
+                <dd>
+                  {subscription.status ? (
+                    <StatusPill tone={STATUS_TONE[subscription.status]} size="sm">
+                      {t(`status.${subscription.status}`)}
+                    </StatusPill>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.period')}</dt>
+                <dd>
+                  {subscription.currentPeriodStart ? date(subscription.currentPeriodStart) : '—'}
+                  {' – '}
+                  {subscription.currentPeriodEnd
+                    ? date(subscription.currentPeriodEnd)
+                    : t('subscription.openEnded')}
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.trialEndsAt')}</dt>
+                <dd>
+                  {subscription.trialEndsAt
+                    ? date(subscription.trialEndsAt)
+                    : t('subscription.none')}
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.cancelAtPeriodEnd')}</dt>
+                <dd>
+                  {subscription.cancelAtPeriodEnd ? t('subscription.yes') : t('subscription.no')}
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('subscription.fields.provider')}</dt>
+                <dd className="pt-mono">
+                  {subscription.providerSubscriptionId ?? t('subscription.none')}
+                </dd>
+              </div>
+            </dl>
+          ) : (
+            <Notice tone="info">{t('subscription.freeTier')}</Notice>
+          )}
+
+          <dl className="pt-kv pt-kv--2">
+            <div className="pt-kv__item">
+              <dt>{t('entitlements.bookingDiscount')}</dt>
+              <dd>
+                {effective.bookingDiscountBps === null
+                  ? t('entitlements.noDiscount')
+                  : `${bpsToPercent(effective.bookingDiscountBps)}%`}
+              </dd>
             </div>
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">{t('subscription.fields.status')}</span>
-              <span className="operator-detail-grid__value">
-                {subscription.status ? (
-                  <Badge variant={STATUS_VARIANT[subscription.status]}>
-                    {t(`status.${subscription.status}`)}
-                  </Badge>
-                ) : (
-                  '—'
-                )}
-              </span>
+            <div className="pt-kv__item">
+              <dt>{t('entitlements.bookingFeeWaived')}</dt>
+              <dd>{effective.bookingFeeWaived ? t('subscription.yes') : t('subscription.no')}</dd>
             </div>
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">{t('subscription.fields.period')}</span>
-              <span className="operator-detail-grid__value">
-                {subscription.currentPeriodStart
-                  ? dateFmt.format(new Date(subscription.currentPeriodStart))
-                  : '—'}
-                {' – '}
-                {subscription.currentPeriodEnd
-                  ? dateFmt.format(new Date(subscription.currentPeriodEnd))
-                  : t('subscription.openEnded')}
-              </span>
+            <div className="pt-kv__item">
+              <dt>{t('entitlements.freeCancellations')}</dt>
+              <dd>
+                {effective.freeCancellations === null
+                  ? t('entitlements.unlimited')
+                  : effective.freeCancellations}
+              </dd>
             </div>
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">
-                {t('subscription.fields.trialEndsAt')}
-              </span>
-              <span className="operator-detail-grid__value">
-                {subscription.trialEndsAt
-                  ? dateFmt.format(new Date(subscription.trialEndsAt))
-                  : t('subscription.none')}
-              </span>
+            <div className="pt-kv__item">
+              <dt>{t('entitlements.features')}</dt>
+              <dd>
+                {effective.features.length === 0
+                  ? t('subscription.none')
+                  : effective.features
+                      .map((feature) => t(`entitlements.featureLabels.${feature}`))
+                      .join(', ')}
+              </dd>
             </div>
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">
-                {t('subscription.fields.cancelAtPeriodEnd')}
-              </span>
-              <span className="operator-detail-grid__value">
-                {subscription.cancelAtPeriodEnd ? t('subscription.yes') : t('subscription.no')}
-              </span>
+            <div className="pt-kv__item">
+              <dt>{t('subscription.fields.source')}</dt>
+              <dd>{t(`subscription.source.${subscription.source}`)}</dd>
             </div>
-            <div className="operator-detail-grid__item">
-              <span className="operator-detail-grid__label">
-                {t('subscription.fields.provider')}
-              </span>
-              <span className="operator-detail-grid__value mono">
-                {subscription.providerSubscriptionId ?? t('subscription.none')}
-              </span>
-            </div>
+          </dl>
+        </div>
+      </Card>
+
+      <Card labelledBy={`${ids}-assign`}>
+        <CardHead
+          titleId={`${ids}-assign`}
+          icon={<UserRoundCog size={20} strokeWidth={1.8} />}
+          tone="violet"
+          title={t('subscription.assign.heading')}
+          sub={t('subscription.assign.hint')}
+        />
+        {plans.length === 0 ? (
+          <div className="pt-cbody">
+            <Notice tone="info">{t('subscription.assign.noPlans')}</Notice>
           </div>
         ) : (
-          <p className="text-secondary">{t('subscription.freeTier')}</p>
-        )}
+          <>
+            <div className="pt-cbody pt-form">
+              {assignError ? (
+                <Notice tone="bad" role="alert">
+                  {assignError}
+                </Notice>
+              ) : null}
 
-        <div className="operator-detail-grid">
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('entitlements.bookingDiscount')}</span>
-            <span className="operator-detail-grid__value">
-              {effective.bookingDiscountBps === null
-                ? t('entitlements.noDiscount')
-                : `${bpsToPercent(effective.bookingDiscountBps)}%`}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">
-              {t('entitlements.bookingFeeWaived')}
-            </span>
-            <span className="operator-detail-grid__value">
-              {effective.bookingFeeWaived ? t('subscription.yes') : t('subscription.no')}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">
-              {t('entitlements.freeCancellations')}
-            </span>
-            <span className="operator-detail-grid__value">
-              {effective.freeCancellations === null
-                ? t('entitlements.unlimited')
-                : effective.freeCancellations}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('entitlements.features')}</span>
-            <span className="operator-detail-grid__value">
-              {effective.features.length === 0
-                ? t('subscription.none')
-                : effective.features
-                    .map((feature) => t(`entitlements.featureLabels.${feature}`))
-                    .join(', ')}
-            </span>
-          </div>
-          <div className="operator-detail-grid__item">
-            <span className="operator-detail-grid__label">{t('subscription.fields.source')}</span>
-            <span className="operator-detail-grid__value">
-              {t(`subscription.source.${subscription.source}`)}
-            </span>
-          </div>
-        </div>
-
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('subscription.assign.heading')}</h3>
-            <p className="text-secondary editor-section__hint">{t('subscription.assign.hint')}</p>
-          </div>
-
-          {plans.length === 0 ? (
-            <p className="text-secondary">{t('subscription.assign.noPlans')}</p>
-          ) : (
-            <>
-              <div className="field-grid">
-                <label className="field">
-                  <span className="field__label">{t('subscription.assign.planLabel')}</span>
+              <div className="pt-grid2">
+                <Field id={planFieldId} label={t('subscription.assign.planLabel')}>
                   <select
-                    className="input"
+                    id={planFieldId}
+                    className="pt-select"
                     value={planId}
                     onChange={(e) => setPlanId(e.target.value)}
                     disabled={assignPending}
                   >
                     {plans.map((plan) => (
                       <option key={plan.id} value={plan.id}>
-                        {plan.name} · {formatMoney(plan.priceCents, plan.currency)}
+                        {plan.name} · {format.money(plan.priceCents, plan.currency)}
                       </option>
                     ))}
                   </select>
-                </label>
-                <label className="field">
-                  <span className="field__label">{t('subscription.assign.statusLabel')}</span>
+                </Field>
+                <Field id={statusFieldId} label={t('subscription.assign.statusLabel')}>
                   <select
-                    className="input"
+                    id={statusFieldId}
+                    className="pt-select"
                     value={status}
                     onChange={(e) => setStatus(e.target.value as DriverSubscriptionStatus)}
                     disabled={assignPending}
@@ -316,20 +320,16 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                       </option>
                     ))}
                   </select>
-                </label>
+                </Field>
               </div>
-
-              {assignError ? (
-                <p className="form-banner form-banner--error" role="alert">
-                  {assignError}
-                </p>
-              ) : null}
-
-              <div className="form-actions">
+            </div>
+            <div className="pt-cfoot">
+              <div className="pt-btns">
                 <button
                   type="button"
-                  className="btn btn--primary"
+                  className="pt-btn pt-btn--pri"
                   disabled={assignPending || !planId}
+                  aria-busy={assignPending}
                   onClick={submitAssign}
                 >
                   {assignPending ? (
@@ -342,23 +342,35 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   )}
                 </button>
               </div>
-            </>
-          )}
-        </section>
+            </div>
+          </>
+        )}
+      </Card>
 
-        <section className="editor-section card">
-          <div className="editor-section__head">
-            <h3 className="h-heading">{t('subscription.override.heading')}</h3>
-            <p className="text-secondary editor-section__hint">{t('subscription.override.hint')}</p>
+      <Card labelledBy={`${ids}-override`}>
+        <CardHead
+          titleId={`${ids}-override`}
+          icon={<SlidersHorizontal size={20} strokeWidth={1.8} />}
+          tone="amber"
+          title={t('subscription.override.heading')}
+          sub={t('subscription.override.hint')}
+        />
+        {!hasSubscription ? (
+          <div className="pt-cbody">
+            <Notice tone="info">{t('subscription.override.needsPlan')}</Notice>
           </div>
+        ) : (
+          <>
+            <div className="pt-cbody pt-form">
+              {overrideError ? (
+                <Notice tone="bad" role="alert">
+                  {overrideError}
+                </Notice>
+              ) : null}
 
-          {!hasSubscription ? (
-            <p className="text-secondary">{t('subscription.override.needsPlan')}</p>
-          ) : (
-            <>
-              <div className="field-grid">
-                <div className="field">
-                  <label className="checkbox-label">
+              <div className="pt-grid2">
+                <div className="pt-field">
+                  <label className="pt-check">
                     <input
                       type="checkbox"
                       checked={enabled.bookingDiscountBps}
@@ -368,20 +380,24 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                     />
                     {t('entitlements.bookingDiscount')}
                   </label>
-                  <input
-                    className="input"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    max="100"
-                    inputMode="decimal"
-                    disabled={!enabled.bookingDiscountBps || noDiscount || overridePending}
-                    value={noDiscount ? '' : bpsToPercent(values.bookingDiscountBps as number)}
-                    onChange={(e) =>
-                      patchValues({ bookingDiscountBps: percentToBps(e.target.value) })
-                    }
-                  />
-                  <label className="checkbox-label">
+                  <div className="pt-affix">
+                    <input
+                      className="pt-input"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="100"
+                      inputMode="decimal"
+                      aria-label={t('entitlements.bookingDiscount')}
+                      disabled={!enabled.bookingDiscountBps || noDiscount || overridePending}
+                      value={noDiscount ? '' : bpsToPercent(values.bookingDiscountBps as number)}
+                      onChange={(e) =>
+                        patchValues({ bookingDiscountBps: percentToBps(e.target.value) })
+                      }
+                    />
+                    <span aria-hidden="true">%</span>
+                  </div>
+                  <label className="pt-check">
                     <input
                       type="checkbox"
                       checked={noDiscount}
@@ -394,8 +410,8 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   </label>
                 </div>
 
-                <div className="field">
-                  <label className="checkbox-label">
+                <div className="pt-field">
+                  <label className="pt-check">
                     <input
                       type="checkbox"
                       checked={enabled.freeCancellations}
@@ -406,10 +422,11 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                     {t('entitlements.freeCancellations')}
                   </label>
                   <input
-                    className="input"
+                    className="pt-input"
                     type="number"
                     step="1"
                     min="0"
+                    aria-label={t('entitlements.freeCancellations')}
                     disabled={
                       !enabled.freeCancellations || unlimitedCancellations || overridePending
                     }
@@ -418,7 +435,7 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                       patchValues({ freeCancellations: Math.trunc(Number(e.target.value)) || 0 })
                     }
                   />
-                  <label className="checkbox-label">
+                  <label className="pt-check">
                     <input
                       type="checkbox"
                       checked={unlimitedCancellations}
@@ -432,8 +449,8 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                 </div>
               </div>
 
-              <div className="field checkbox-group">
-                <label className="checkbox-label">
+              <div className="pt-field">
+                <label className="pt-check">
                   <input
                     type="checkbox"
                     checked={enabled.bookingFeeWaived}
@@ -441,18 +458,21 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   />
                   {t('entitlements.bookingFeeWaived')}
                 </label>
-                <label className="checkbox-label">
-                  <Switch
+                <label className="pt-check">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="pt-switch"
                     checked={values.bookingFeeWaived}
                     disabled={!enabled.bookingFeeWaived || overridePending}
-                    onChange={(bookingFeeWaived) => patchValues({ bookingFeeWaived })}
+                    onChange={(e) => patchValues({ bookingFeeWaived: e.target.checked })}
                   />
                   {values.bookingFeeWaived ? t('subscription.yes') : t('subscription.no')}
                 </label>
               </div>
 
-              <div className="field">
-                <label className="checkbox-label">
+              <div className="pt-field">
+                <label className="pt-check">
                   <input
                     type="checkbox"
                     checked={enabled.features}
@@ -460,9 +480,9 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   />
                   {t('entitlements.features')}
                 </label>
-                <div className="checkbox-group">
+                <div className="pt-cluster">
                   {DRIVER_SUBSCRIPTION_FEATURES.map((feature) => (
-                    <label key={feature} className="checkbox-label">
+                    <label key={feature} className="pt-check">
                       <input
                         type="checkbox"
                         checked={values.features.includes(feature)}
@@ -474,17 +494,12 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   ))}
                 </div>
               </div>
-
-              {overrideError ? (
-                <p className="form-banner form-banner--error" role="alert">
-                  {overrideError}
-                </p>
-              ) : null}
-
-              <div className="form-actions">
+            </div>
+            <div className="pt-cfoot">
+              <div className="pt-btns">
                 <button
                   type="button"
-                  className="btn btn--secondary"
+                  className="pt-btn"
                   disabled={overridePending || subscription.entitlementOverride === null}
                   onClick={() => submitOverride(true)}
                 >
@@ -492,8 +507,9 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                 </button>
                 <button
                   type="button"
-                  className="btn btn--primary"
+                  className="pt-btn pt-btn--pri"
                   disabled={overridePending}
+                  aria-busy={overridePending}
                   onClick={() => submitOverride(false)}
                 >
                   {overridePending ? (
@@ -506,10 +522,10 @@ export function DriverSubscriptionPanel({ userId, subscription, plans }: Props) 
                   )}
                 </button>
               </div>
-            </>
-          )}
-        </section>
-      </div>
+            </div>
+          </>
+        )}
+      </Card>
     </div>
   )
 }

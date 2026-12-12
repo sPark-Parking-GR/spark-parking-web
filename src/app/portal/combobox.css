@@ -1,0 +1,52 @@
+/* ===== combobox (text input + floating option list) ===== */
+.pt-combo {
+  position: relative;
+}
+
+.pt-combo__list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-popover);
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line-hi);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow:
+    var(--shadow),
+    0 20px 40px -16px var(--c-black-55);
+}
+
+.pt-combo__opt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  cursor: pointer;
+}
+
+.pt-combo__opt:is(:hover, [aria-selected='true']) {
+  background: var(--pri-soft);
+}
+
+.pt-combo__opt small {
+  color: var(--dim);
+  font-size: var(--fs-xs);
+}
+
+.pt-combo__opt--empty {
+  color: var(--dim);
+  cursor: default;
+}
+
+.pt-combo__opt--empty:hover {
+  background: none;
+}

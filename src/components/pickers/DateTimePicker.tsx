@@ -2,12 +2,11 @@
 
 import { useRef, useState } from 'react'
 import { CalendarDays, Clock } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
 import { Popover } from './Popover'
 import { Calendar } from './Calendar'
 import { TimeColumns } from './TimeColumns'
 import {
-  formatDateDisplay,
-  formatDateTimeDisplay,
   formatHHMM,
   parseDateOnly,
   parseHHMM,
@@ -15,6 +14,7 @@ import {
   toDateOnly,
   toLocalInput,
 } from '@/lib/datetime'
+import { intlLocale } from '@/lib/dashboard-format'
 
 type Mode = 'date' | 'time' | 'datetime'
 
@@ -22,6 +22,7 @@ interface Props {
   mode: Mode
   value: string
   onChange: (value: string) => void
+  id?: string
   name?: string
   disabled?: boolean
   ariaLabel?: string
@@ -46,27 +47,41 @@ function currentDate(mode: Mode, value: string): Date | null {
   return parseLocalInput(value)
 }
 
-function displayValue(mode: Mode, value: string): string {
-  if (mode === 'time') return value
-  if (mode === 'date') return formatDateDisplay(value)
-  return formatDateTimeDisplay(value)
-}
-
+/**
+ * Trigger button plus a floating calendar and/or time columns. The value stays a plain string
+ * ('YYYY-MM-DD', 'HH:MM' or 'YYYY-MM-DDTHH:MM'); `name` mirrors it into a hidden input.
+ */
 export function DateTimePicker({
   mode,
   value,
   onChange,
+  id,
   name,
   disabled,
   ariaLabel,
   placeholder,
 }: Props) {
+  const t = useTranslations('portal.picker')
+  const locale = intlLocale(useLocale())
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   const current = currentDate(mode, value)
   const base = current ?? (mode === 'date' ? new Date() : defaultBase())
-  const display = displayValue(mode, value)
+
+  function displayValue(): string {
+    if (mode === 'time') return value
+    if (!current) return ''
+    const date = new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(current)
+    if (mode === 'date') return date
+    const time = formatHHMM(current.getHours(), current.getMinutes())
+    return `${date} · ${time}`
+  }
+  const display = displayValue()
 
   function emit(date: Date) {
     if (mode === 'time') onChange(formatHHMM(date.getHours(), date.getMinutes()))
@@ -95,30 +110,34 @@ export function DateTimePicker({
     <>
       <button
         ref={triggerRef}
+        id={id}
         type="button"
-        className="input picker-trigger"
+        className="pt-input pt-pick"
         disabled={disabled}
         onClick={() => setOpen((o) => !o)}
         aria-label={ariaLabel}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
-        <span
-          className={`picker-trigger__value${display ? '' : ' picker-trigger__value--placeholder'}`}
-        >
-          {display || placeholder || 'Select…'}
+        <span className={`pt-pick__value${display ? '' : ' pt-pick__value--ph'}`}>
+          {display || placeholder || t('select')}
         </span>
-        <Icon size={16} strokeWidth={2} className="picker-trigger__icon" aria-hidden="true" />
+        <Icon size={16} strokeWidth={1.8} aria-hidden="true" />
       </button>
 
       {name ? <input type="hidden" name={name} value={value} /> : null}
 
-      <Popover open={open && !disabled} anchorRef={triggerRef} onClose={() => setOpen(false)}>
-        <div className={`picker-pop${mode === 'datetime' ? ' picker-pop--split' : ''}`}>
+      <Popover
+        open={open && !disabled}
+        anchorRef={triggerRef}
+        onClose={() => setOpen(false)}
+        label={ariaLabel}
+      >
+        <div className="pt-popover__body">
           {showCalendar ? <Calendar value={current} onSelect={selectDate} /> : null}
           {showTime ? (
-            <div className="picker-pop__time">
-              {mode === 'datetime' ? <span className="picker-pop__label">Time</span> : null}
+            <div className="pt-popover__time">
+              {mode === 'datetime' ? <span className="pt-popover__label">{t('time')}</span> : null}
               <TimeColumns
                 hour={base.getHours()}
                 minute={base.getMinutes()}
@@ -127,13 +146,9 @@ export function DateTimePicker({
             </div>
           ) : null}
         </div>
-        <div className="picker-pop__footer">
-          <button
-            type="button"
-            className="btn btn--secondary btn--sm"
-            onClick={() => setOpen(false)}
-          >
-            Done
+        <div className="pt-popover__foot">
+          <button type="button" className="pt-btn pt-btn--sm" onClick={() => setOpen(false)}>
+            {t('done')}
           </button>
         </div>
       </Popover>

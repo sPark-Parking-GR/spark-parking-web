@@ -1,10 +1,12 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
 import { changeOperatorMemberRoleAction } from '@/lib/operator-member-actions'
 import type { OperatorMemberRole } from '@/lib/operator-member-actions'
 
@@ -20,6 +22,7 @@ export function ChangeMemberRoleButton({ operatorId, userId, email, currentRole 
   const tRole = useTranslations('onboarding.detail.members.roleOptions')
   const tCommon = useTranslations('adminLifecycle')
   const router = useRouter()
+  const roleId = useId()
   const [open, setOpen] = useState(false)
   const [role, setRole] = useState<OperatorMemberRole>(currentRole)
   const [error, setError] = useState<string | null>(null)
@@ -42,7 +45,7 @@ export function ChangeMemberRoleButton({ operatorId, userId, email, currentRole 
     <>
       <button
         type="button"
-        className="btn btn--sm btn--secondary"
+        className="pt-btn pt-btn--sm"
         onClick={() => {
           setRole(currentRole)
           setError(null)
@@ -53,29 +56,31 @@ export function ChangeMemberRoleButton({ operatorId, userId, email, currentRole 
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle', { email })}>
-        <label className="field">
-          <span className="field__label">{t('roleLabel')}</span>
-          <select
-            className="input"
-            value={role}
-            onChange={(e) => setRole(e.target.value as OperatorMemberRole)}
-            disabled={pending}
-          >
-            <option value="STAFF">{tRole('STAFF')}</option>
-            <option value="ADMIN">{tRole('ADMIN')}</option>
-          </select>
-        </label>
+        <div className="pt-stack">
+          <Field id={roleId} label={t('roleLabel')}>
+            <select
+              id={roleId}
+              className="pt-select"
+              value={role}
+              onChange={(e) => setRole(e.target.value as OperatorMemberRole)}
+              disabled={pending}
+            >
+              <option value="STAFF">{tRole('STAFF')}</option>
+              <option value="ADMIN">{tRole('ADMIN')}</option>
+            </select>
+          </Field>
 
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error}
-          </p>
-        ) : null}
+          {error ? (
+            <Notice tone="bad" role="alert">
+              {error}
+            </Notice>
+          ) : null}
+        </div>
 
-        <div className="modal__footer">
+        <div className="pt-modal__foot">
           <button
             type="button"
-            className="btn btn--secondary"
+            className="pt-btn"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
@@ -83,8 +88,9 @@ export function ChangeMemberRoleButton({ operatorId, userId, email, currentRole 
           </button>
           <button
             type="button"
-            className="btn btn--primary"
+            className="pt-btn pt-btn--pri"
             disabled={pending || role === currentRole}
+            aria-busy={pending}
             onClick={submit}
           >
             {pending ? (

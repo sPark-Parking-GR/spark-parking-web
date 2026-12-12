@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePageTransitionOverlay } from '@/components/PageTransitionOverlay'
 
-// Must match the exit animation duration in globals.css (fadeOutForward = 380ms).
+// Must match the exit animation duration in portal/auth.css (pt-auth-out = --dur-enter, 380ms).
 export const AUTH_EXIT_DURATION_MS = 380
 
 /**
@@ -32,6 +32,9 @@ export function useAuthPageExit() {
     (redirectTo: string) => {
       setIsExiting(true)
       cover()
+      // The session cookie is already set, so the next page's layout and loading skeleton can be
+      // fetched while the exit plays instead of after it (production only; dev never prefetches).
+      router.prefetch(redirectTo)
       exitTimer.current = setTimeout(() => {
         router.push(redirectTo)
       }, AUTH_EXIT_DURATION_MS)

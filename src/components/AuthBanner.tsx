@@ -1,4 +1,5 @@
 import type { AnimationEvent, ReactNode } from 'react'
+import { CircleAlert } from 'lucide-react'
 
 interface AuthBannerProps {
   tone?: 'error' | 'warn'
@@ -18,11 +19,12 @@ export function AuthBanner({
   return (
     <div
       id={id}
-      className={`auth-alert${tone === 'warn' ? ' auth-alert--warn' : ''}${leaving ? ' auth-alert--leaving' : ''}`}
+      className={`pt-note pt-note--shake pt-t-${tone === 'warn' ? 'warn' : 'bad'}${leaving ? ' pt-note--leaving' : ''}`}
       role="alert"
       onAnimationEnd={onAnimationEnd}
     >
-      <div className="auth-alert__body">{children}</div>
+      <CircleAlert size={18} strokeWidth={2} aria-hidden="true" />
+      <div className="pt-note__body">{children}</div>
     </div>
   )
 }

@@ -1,0 +1,44 @@
+/* ===== highlighted card, equal-height card, headline figure ===== */
+.pt-card--active {
+  border-color: color-mix(in srgb, var(--pri) 55%, transparent);
+  box-shadow:
+    var(--shadow),
+    0 0 0 1px color-mix(in srgb, var(--pri) 35%, transparent),
+    0 18px 36px -24px var(--c-azure-55);
+}
+
+.pt-card--fill {
+  display: flex;
+  flex-direction: column;
+}
+
+.pt-card--fill > .pt-cbody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pt-card--fill > .pt-cbody > :last-child {
+  margin-top: auto;
+}
+
+.pt-figure {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-figure small {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}

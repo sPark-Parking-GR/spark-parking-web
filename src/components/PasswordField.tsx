@@ -60,7 +60,7 @@ export function PasswordField({
     setCapsLock(event.getModifierState('CapsLock'))
 
   return (
-    <div className="field">
+    <div className="pt-fwrap">
       <FloatingInput
         ref={ref}
         id={id}
@@ -85,7 +85,7 @@ export function PasswordField({
         trailing={
           <button
             type="button"
-            className="pw-input__toggle pw-input__toggle--text"
+            className="pt-float__toggle pt-float__toggle--text"
             onClick={() => setVisible((shown) => !shown)}
             aria-label={visible ? t('hidePassword') : t('showPassword')}
             aria-pressed={visible}
@@ -103,12 +103,12 @@ export function PasswordField({
       {error ? <FieldError id={errorId}>{error}</FieldError> : null}
       {showStrength ? <PasswordLengthMeter password={value} /> : null}
       {hint ? (
-        <p id={hintId} className="field__hint">
+        <p id={hintId} className="pt-help">
           {hint}
         </p>
       ) : null}
       {capsLock ? (
-        <p id={capsId} className="auth-field-hint" role="status">
+        <p id={capsId} className="pt-msg pt-msg--warn" role="status">
           <TriangleAlert size={14} strokeWidth={2.25} aria-hidden="true" />
           {t('capsLockOn')}
         </p>

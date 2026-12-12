@@ -50,10 +50,11 @@ export default async function AdminEditTariffPlanPage({ params }: PageProps) {
     : t('detail.description', { count: assignments.count })
 
   return (
-    <>
+    <div className="pt-page">
       <PageHeader
         title={detail.name}
         description={description}
+        crumbs={[{ label: t('list.title'), href: '/admin/tariffs' }, { label: detail.name }]}
         titleAccessory={<DeleteTariffButton planId={planId} plans={plans.items} />}
       />
       {managers ? (
@@ -67,6 +68,6 @@ export default async function AdminEditTariffPlanPage({ params }: PageProps) {
         />
       ) : null}
       <TariffEditor mode="edit" planId={planId} plan={detail} plans={plans.items} />
-    </>
+    </div>
   )
 }

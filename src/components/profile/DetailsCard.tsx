@@ -1,11 +1,13 @@
 'use client'
 
 import { useActionState, useEffect, useRef, useState } from 'react'
-import type { CSSProperties, RefObject } from 'react'
-import { CircleAlert, Check, LockKeyhole, Mail, TriangleAlert, UserRound } from 'lucide-react'
+import type { RefObject } from 'react'
+import { CircleAlert, LockKeyhole, Mail, TriangleAlert, UserRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { FloatingInput } from '@/components/FloatingInput'
-import { Spinner } from '@/components/Spinner'
+import { Card, CardHead } from '@/components/portal/Card'
+import { SaveFooter } from '@/components/portal/SaveFooter'
+import { useUnsavedChangesGuard } from '@/components/portal/useUnsavedChangesGuard'
 import { updateProfileAction } from '@/lib/profile-actions'
 import type { ProfileActionResult } from '@/lib/profile-actions'
 import { DETAILS_ID } from './IdentityCard'
@@ -44,6 +46,7 @@ export function DetailsCard({
   const dirty = trimmed !== savedName.trim()
   const tooLong = trimmed.length > NAME_MAX
   const canSave = dirty && !tooLong && !pending
+  const guard = useUnsavedChangesGuard(dirty && !pending)
   const saveError = state !== INITIAL_STATE && !state.ok && dismissed !== state ? state : null
 
   useEffect(() => {
@@ -54,27 +57,19 @@ export function DetailsCard({
     return () => clearTimeout(timer)
   }, [state, onSaved])
 
-  const describedBy = tooLong ? 'pf-name-error pf-name-help' : 'pf-name-help'
+  const describedBy = tooLong ? 'profile-name-error profile-name-help' : 'profile-name-help'
 
   return (
-    <section
-      className="pf-card pf-sec pf-rise"
-      id={DETAILS_ID}
-      style={{ '--i': 1 } as CSSProperties}
-      aria-labelledby="pf-details-title"
-    >
-      <div className="pf-chead">
-        <span className="pf-chip pf-chip--blue" aria-hidden="true">
-          <UserRound size={20} strokeWidth={1.8} />
-        </span>
-        <div className="pf-chead__grow">
-          <h2 id="pf-details-title" tabIndex={-1}>
-            {t('heading')}
-          </h2>
-          <p>{t('detailsSubtitle')}</p>
-        </div>
-      </div>
+    <Card index={1} id={DETAILS_ID} labelledBy="profile-details-title" className="pt-sec">
+      <CardHead
+        icon={<UserRound size={20} strokeWidth={1.8} />}
+        tone="blue"
+        title={t('heading')}
+        titleId="profile-details-title"
+        sub={t('detailsSubtitle')}
+      />
 
+      {guard}
       <form
         ref={formRef}
         action={formAction}
@@ -87,12 +82,12 @@ export function DetailsCard({
           submitted.current = trimmed
         }}
       >
-        <div className="pf-body">
-          <div className="pf-grid2">
-            <div className="pf-fwrap">
+        <div className="pt-cbody">
+          <div className="pt-grid2">
+            <div className="pt-fwrap">
               <FloatingInput
                 ref={nameRef}
-                id="pf-name"
+                id="profile-name"
                 name="displayName"
                 label={t('nameLabel')}
                 icon={<UserRound size={18} strokeWidth={1.8} />}
@@ -102,39 +97,37 @@ export function DetailsCard({
                 readOnly={pending}
                 aria-invalid={tooLong ? true : undefined}
                 aria-describedby={describedBy}
-                className={tooLong ? 'pf-input--bad' : undefined}
                 onChange={(event) => {
                   onDraftChange(event.target.value)
                   setDismissed(state)
                 }}
               />
               {tooLong ? (
-                <p className="pf-msg pf-msg--err" id="pf-name-error">
+                <p className="pt-msg pt-msg--err" id="profile-name-error">
                   <CircleAlert size={16} strokeWidth={1.8} aria-hidden="true" />
                   {t('errors.nameTooLong')}
-                  <span className="pf-counter">
+                  <span className="pt-counter">
                     {trimmed.length}/{NAME_MAX}
                   </span>
                 </p>
               ) : null}
-              <p className="pf-help" id="pf-name-help">
+              <p className="pt-help" id="profile-name-help">
                 {t('nameHint', { email })}
               </p>
             </div>
 
-            <div className="pf-fwrap">
+            <div className="pt-fwrap">
               <FloatingInput
-                id="pf-email"
+                id="profile-email"
                 label={t('emailLabel')}
                 icon={<Mail size={18} strokeWidth={1.8} />}
                 type="email"
                 value={email}
                 readOnly
                 aria-readonly="true"
-                className="pf-input--ro"
                 trailing={
                   <span
-                    className="pf-lock"
+                    className="pt-trail"
                     tabIndex={0}
                     role="img"
                     aria-label={t('emailLocked')}
@@ -149,7 +142,7 @@ export function DetailsCard({
           </div>
 
           {saveError && !saveError.ok ? (
-            <div className="pf-note pf-note--bad" role="alert">
+            <div className="pt-note pt-t-bad" role="alert">
               <TriangleAlert size={18} strokeWidth={1.8} aria-hidden="true" />
               <span>
                 {saveError.detail ?? t('saveFailed')}
@@ -161,50 +154,18 @@ export function DetailsCard({
           ) : null}
         </div>
 
-        <div className={`pf-foot${dirty ? ' pf-foot--dirty' : ''}`}>
-          <span className="pf-stat" role="status">
-            {dirty ? (
-              <>
-                <i className="pf-stat__dot" aria-hidden="true" />
-                <span>{t('unsaved')}</span>
-              </>
-            ) : (
-              <>
-                <Check size={16} strokeWidth={2} aria-hidden="true" />
-                <span>{t('allSaved')}</span>
-              </>
-            )}
-          </span>
-          <div className="pf-btns">
-            {dirty ? (
-              <button
-                type="button"
-                className="pf-btn pf-btn--lg"
-                disabled={pending}
-                onClick={() => {
-                  onDraftChange(savedName)
-                  setDismissed(state)
-                }}
-              >
-                {t('discard')}
-              </button>
-            ) : null}
-            <button
-              type="submit"
-              className={`pf-btn pf-btn--pri pf-btn--lg${flash && !dirty ? ' pf-btn--ok' : ''}`}
-              disabled={!canSave}
-              aria-busy={pending}
-            >
-              {pending ? (
-                <Spinner size={16} />
-              ) : (
-                <Check size={16} strokeWidth={2} aria-hidden="true" />
-              )}
-              {pending ? t('saving') : flash && !dirty ? t('savedShort') : t('save')}
-            </button>
-          </div>
-        </div>
+        <SaveFooter
+          dirty={dirty}
+          pending={pending}
+          justSaved={flash}
+          disabled={tooLong}
+          saveLabel={t('save')}
+          onDiscard={() => {
+            onDraftChange(savedName)
+            setDismissed(state)
+          }}
+        />
       </form>
-    </section>
+    </Card>
   )
 }

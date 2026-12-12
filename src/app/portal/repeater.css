@@ -1,0 +1,30 @@
+/* ===== repeater rows (editable list: fields in a row + remove button) ===== */
+.pt-repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pt-repeat__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.pt-repeat__row > .pt-field {
+  flex: 1 1 150px;
+}
+
+.pt-repeat__row > .pt-field--wide {
+  flex-basis: 240px;
+}
+
+.pt-repeat__row > .pt-ibtn {
+  margin-bottom: 4px;
+}

@@ -1,0 +1,19 @@
+/* ===== refresh cluster (page head: "Updated just now" + refresh button) ===== */
+.pt-refresh {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--dim);
+  font-size: var(--fs-xs);
+}
+
+.pt-refresh__text {
+  min-width: 118px;
+  text-align: right;
+}
+
+@container content (max-width: 639px) {
+  .pt-refresh__text {
+    display: none;
+  }
+}

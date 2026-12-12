@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
-import { hasPlatformPermission } from '@spark/types'
+import { ALL_ANALYTICS_SECTIONS, hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { OperatorPlanEditor } from '@/components/OperatorPlanEditor'
 import { requireSession } from '@/lib/dal'
@@ -20,9 +20,14 @@ function buildDefaultDraft(): OperatorPlanDraft {
       maxStaffSeats: 1,
       features: [],
       commissionBps: 0,
+      analytics: {
+        owner: [...ALL_ANALYTICS_SECTIONS.owner],
+        staff: [...ALL_ANALYTICS_SECTIONS.staff],
+      },
     },
     isPublic: true,
     sortOrder: 0,
+    trialDays: null,
   }
 }
 
@@ -35,9 +40,16 @@ export default async function AdminNewOperatorPlanPage() {
   const t = await getTranslations('operatorPlans')
 
   return (
-    <>
-      <PageHeader title={t('new.pageTitle')} description={t('new.description')} />
+    <div className="pt-page">
+      <PageHeader
+        title={t('new.pageTitle')}
+        description={t('new.description')}
+        crumbs={[
+          { label: t('list.title'), href: '/admin/operator-plans' },
+          { label: t('new.pageTitle') },
+        ]}
+      />
       <OperatorPlanEditor mode="create" plan={buildDefaultDraft()} />
-    </>
+    </div>
   )
 }

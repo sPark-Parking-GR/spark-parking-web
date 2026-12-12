@@ -1,16 +1,17 @@
 'use client'
 
 import { useActionState, useEffect, useRef, useState, useTransition } from 'react'
-import type { CSSProperties, RefObject } from 'react'
+import type { RefObject } from 'react'
 import { Clock, Mail, MailCheck, RefreshCw, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { PasswordField } from '@/components/PasswordField'
+import { Card, CardHead } from '@/components/portal/Card'
 import { Spinner } from '@/components/Spinner'
+import { StepIndicator } from '@/components/StepIndicator'
 import { changePasswordAction, requestOwnPasswordResetAction } from '@/lib/profile-actions'
 import type { ChangePasswordActionResult } from '@/lib/profile-actions'
 import { SECURITY_ID } from './IdentityCard'
 import { RESEND_COOLDOWN_MS, ResetLinkPanel } from './ResetLinkPanel'
-import { Stepper } from './Stepper'
 import { formatCountdown, useCountdown } from './useCountdown'
 
 const INITIAL_STATE: ChangePasswordActionResult = { ok: true }
@@ -52,27 +53,18 @@ export function PasswordCard({ email, onToast }: PasswordCardProps) {
   }
 
   return (
-    <section
-      className="pf-card pf-sec pf-rise"
-      id={SECURITY_ID}
-      style={{ '--i': 2 } as CSSProperties}
-      aria-labelledby="pf-security-title"
-    >
-      <div className="pf-chead">
-        <span className="pf-chip pf-chip--cyan" aria-hidden="true">
-          <ShieldCheck size={20} strokeWidth={1.8} />
-        </span>
-        <div className="pf-chead__grow">
-          <h2 id="pf-security-title" tabIndex={-1}>
-            {t('security.heading')}
-          </h2>
-          <p>{t('security.description')}</p>
-        </div>
-      </div>
+    <Card index={2} id={SECURITY_ID} labelledBy="profile-security-title" className="pt-sec">
+      <CardHead
+        icon={<ShieldCheck size={20} strokeWidth={1.8} />}
+        tone="cyan"
+        title={t('security.heading')}
+        titleId="profile-security-title"
+        sub={t('security.description')}
+      />
 
-      <div className="pf-body">
-        <Stepper current={step} />
-        <div className="pf-panels">
+      <div className="pt-cbody">
+        <StepIndicator current={step} />
+        <div className="pt-panes">
           {step === 1 ? (
             <ConfirmStep
               key="confirm"
@@ -98,7 +90,7 @@ export function PasswordCard({ email, onToast }: PasswordCardProps) {
         </div>
         <ResetLinkPanel email={email} onResent={() => onToast(t('changePassword.resentToast'))} />
       </div>
-    </section>
+    </Card>
   )
 }
 
@@ -109,7 +101,7 @@ interface StepProps {
 }
 
 function panelClass(direction: Direction): string {
-  return `pf-panel${direction ? ` pf-panel--${direction}` : ''}`
+  return `pt-pane${direction ? ` pt-pane--${direction}` : ''}`
 }
 
 function ConfirmStep({ email, direction, headingRef, onSent }: StepProps & { onSent: () => void }) {
@@ -156,11 +148,11 @@ function ConfirmStep({ email, direction, headingRef, onSent }: StepProps & { onS
       <h3 ref={headingRef} tabIndex={-1}>
         {t('heading')}
       </h3>
-      <p className="pf-lead">{t('description')}</p>
+      <p className="pt-lead">{t('description')}</p>
       <input type="text" name="username" autoComplete="username" value={email} readOnly hidden />
       <PasswordField
         ref={inputRef}
-        id="pf-current-password"
+        id="profile-current-password"
         name="currentPassword"
         label={t('currentPasswordLabel')}
         autoComplete="current-password"
@@ -172,10 +164,10 @@ function ConfirmStep({ email, direction, headingRef, onSent }: StepProps & { onS
           if (error) setError(null)
         }}
       />
-      <div className="pf-row">
+      <div className="pt-cluster pt-cluster--loose">
         <button
           type="submit"
-          className="pf-btn pf-btn--pri pf-btn--lg"
+          className="pt-btn pt-btn--pri pt-btn--lg"
           disabled={pending}
           aria-busy={pending}
         >
@@ -213,23 +205,23 @@ function CheckEmailStep({
 
   return (
     <div className={panelClass(direction)}>
-      <span className="pf-mailart" aria-hidden="true">
+      <span className="pt-tile pt-tile--halo" aria-hidden="true">
         <MailCheck size={28} strokeWidth={1.8} />
       </span>
       <h3 ref={headingRef} tabIndex={-1}>
         {t('checkTitle')}
       </h3>
-      <p className="pf-lead">{t.rich('checkText', { email, b: (chunks) => <b>{chunks}</b> })}</p>
+      <p className="pt-lead">{t.rich('checkText', { email, b: (chunks) => <b>{chunks}</b> })}</p>
       {failed ? (
-        <p className="pf-msg pf-msg--err" role="alert">
+        <p className="pt-msg pt-msg--err" role="alert">
           <TriangleAlert size={16} strokeWidth={1.8} aria-hidden="true" />
           {t('errors.genericError')}
         </p>
       ) : null}
-      <div className="pf-row">
+      <div className="pt-cluster pt-cluster--loose">
         <button
           type="button"
-          className="pf-btn pf-btn--lg"
+          className="pt-btn pt-btn--lg"
           disabled={pending || left > 0}
           aria-busy={pending}
           onClick={resend}
@@ -243,11 +235,11 @@ function CheckEmailStep({
           )}
           {left > 0 ? t('resendIn', { time: formatCountdown(left) }) : t('resend')}
         </button>
-        <button type="button" className="pf-tlink" onClick={onStartOver}>
+        <button type="button" className="pt-tlink pt-tlink--tap" onClick={onStartOver}>
           {t('startOver')}
         </button>
       </div>
-      <span className="pf-small">{t('spamHint')}</span>
+      <span className="pt-small">{t('spamHint')}</span>
     </div>
   )
 }

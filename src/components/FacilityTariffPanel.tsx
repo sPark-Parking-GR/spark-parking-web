@@ -3,8 +3,10 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Banknote, ChevronRight } from 'lucide-react'
+import { Banknote } from 'lucide-react'
 import { AssignTariffModal } from './AssignTariffModal'
+import { Card, CardHead, IconTile } from './portal/Card'
+import { Notice } from './portal/Notice'
 import { VEHICLE_ICON } from './vehicle-icons'
 import { bulkFacilityAction } from '@/lib/facility-actions'
 import type { AssignTariffInput, FacilityTariffAssignment, FacilityTariffPlan } from '@/lib/api'
@@ -56,53 +58,50 @@ export function FacilityTariffPanel({
   }
 
   return (
-    <section className="editor-section card">
-      <div className="editor-section__head">
-        <h3 className="h-heading">{t('tariff.heading')}</h3>
-      </div>
+    <Card index={0} labelledBy="facility-tariff">
+      <CardHead
+        titleId="facility-tariff"
+        icon={<Banknote size={20} strokeWidth={1.8} />}
+        tone="violet"
+        title={t('tariff.heading')}
+        sub={t('tariff.sub')}
+        actions={
+          <button type="button" className="pt-btn pt-btn--sm" onClick={() => setOpen(true)}>
+            {t('tariff.changePlans')}
+          </button>
+        }
+      />
 
       {error ? (
-        <div className="form-banner form-banner--error" role="alert">
-          {error}
+        <div className="pt-cbody">
+          <Notice tone="bad" role="alert">
+            {error}
+          </Notice>
         </div>
       ) : null}
 
-      <button
-        type="button"
-        className="tariff-strip"
-        onClick={() => setOpen(true)}
-        aria-label={t('tariff.changePlans')}
-      >
-        <div className="tariff-strip__icons">
-          {ROWS.map((row) => {
-            const assignment = assignments.find((a) => a.vehicleType === row.vehicleType)
-            const hasPlan = Boolean(
-              assignment && assignment.source !== 'none' && assignment.tariffPlanId,
-            )
-            const tooltip = hasPlan ? assignment!.tariffPlanName : t('tariff.noPlan')
-            const Icon = VEHICLE_ICON[row.vehicleType.toLowerCase() as VehicleType]
-            return (
-              <span
-                key={row.vehicleType}
-                className={`tariff-strip__icon${hasPlan ? ' tariff-strip__icon--assigned' : ''}`}
-                data-tooltip={`${row.label}: ${tooltip}`}
-              >
-                <Icon size={20} strokeWidth={2} aria-hidden="true" />
-              </span>
-            )
-          })}
-        </div>
-        <span className="tariff-strip__hint">
-          <Banknote size={15} strokeWidth={2} aria-hidden="true" />
-          {t('tariff.changePlans')}
-          <ChevronRight
-            size={16}
-            strokeWidth={2}
-            className="tariff-strip__chevron"
-            aria-hidden="true"
-          />
-        </span>
-      </button>
+      <ul className="pt-list">
+        {ROWS.map((row) => {
+          const assignment = assignments.find((a) => a.vehicleType === row.vehicleType)
+          const hasPlan = Boolean(
+            assignment && assignment.source !== 'none' && assignment.tariffPlanId,
+          )
+          const Icon = VEHICLE_ICON[row.vehicleType.toLowerCase() as VehicleType]
+          return (
+            <li key={row.vehicleType}>
+              <IconTile tone={hasPlan ? 'good' : 'neutral'} size="sm">
+                <Icon size={18} strokeWidth={1.8} />
+              </IconTile>
+              <div className="pt-list__main">
+                <span className="pt-list__title">{row.label}</span>
+                <span className="pt-list__sub">
+                  {hasPlan ? assignment?.tariffPlanName : t('tariff.noPlan')}
+                </span>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
 
       <AssignTariffModal
         open={open}
@@ -117,6 +116,6 @@ export function FacilityTariffPanel({
         error={null}
         onSubmit={submit}
       />
-    </section>
+    </Card>
   )
 }

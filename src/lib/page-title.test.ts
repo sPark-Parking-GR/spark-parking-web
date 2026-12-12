@@ -25,6 +25,14 @@ describe('pageTitleKeyFor', () => {
     })
   })
 
+  it('titles the two-step setup apart from the sign-in page it sits under', () => {
+    expect(pageTitleKeyFor('/login/two-step')).toEqual({
+      namespace: 'documentTitle',
+      key: 'twoStepSetup',
+    })
+    expect(pageTitleKeyFor('/login')).toEqual({ namespace: 'documentTitle', key: 'login' })
+  })
+
   it('returns null for unknown routes', () => {
     expect(pageTitleKeyFor('/nope')).toBeNull()
   })

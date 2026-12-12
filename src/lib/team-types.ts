@@ -22,6 +22,12 @@ export interface TeamMemberSummary {
   scopes: OrgPermission[]
 }
 
+export interface MyOperatorMembership {
+  operatorId: string
+  operatorName: string
+  role: TeamMemberRole
+}
+
 export const TEAM_INVITE_STATUSES = ['PENDING', 'ACCEPTED', 'EXPIRED', 'REVOKED'] as const
 export type TeamInviteStatus = (typeof TEAM_INVITE_STATUSES)[number]
 
@@ -30,8 +36,6 @@ export interface TeamMemberInvite {
   email: string
   role: TeamMemberRole
   status: TeamInviteStatus
-  // Carried only so the page can fall back to it when resolving the caller's own
-  // operator id — see `getMyOperatorId` in team-api.ts.
   operatorId: string | null
   expiresAt: string
   createdAt: string

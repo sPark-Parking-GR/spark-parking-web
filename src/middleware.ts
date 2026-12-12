@@ -7,6 +7,7 @@ import {
   hasLapsedAdminWindow,
   isDashboardRole,
 } from './lib/session'
+import { PATHNAME_HEADER } from './lib/onboarding-gate'
 
 // A redirect is a new response, so the cookie headers queued on `res` (an expired session being
 // cleared, the legacy cookie being dropped) would be lost with it unless they are carried over.
@@ -19,7 +20,11 @@ function redirectTo(url: URL, res: NextResponse): NextResponse {
 }
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
-  const res = NextResponse.next()
+  // The dashboard layout cannot read the path itself, and it needs it to decide whether an
+  // unfinished business setup should redirect (see onboardingRedirect).
+  const forwarded = new Headers(req.headers)
+  forwarded.set(PATHNAME_HEADER, req.nextUrl.pathname)
+  const res = NextResponse.next({ request: { headers: forwarded } })
   await clearLegacySessionFromRequest(req, res)
   const requiresPlatformAdmin = req.nextUrl.pathname.startsWith('/admin')
   const session = await getSessionFromRequest(

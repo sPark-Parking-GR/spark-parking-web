@@ -1,17 +1,15 @@
-import { PageHeader } from '@/components/PageHeader'
+import { getTranslations } from 'next-intl/server'
+import { PageLoading } from '@/components/portal/PageLoading'
 import { Skeleton, TableSkeleton } from '@/components/Skeleton'
+import { Toolbar } from '@/components/portal/Toolbar'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('operatorPlans')
+
   return (
-    <>
-      <PageHeader
-        title="Operator plans"
-        description="Subscription plans operators can be placed on."
-      />
-      <div className="table-toolbar table-toolbar--count">
-        <Skeleton width={90} height={13} />
-      </div>
+    <PageLoading title={t('list.title')} description={t('list.description')}>
+      <Toolbar count={<Skeleton width={70} height={13} />} />
       <TableSkeleton rows={6} columns={8} />
-    </>
+    </PageLoading>
   )
 }

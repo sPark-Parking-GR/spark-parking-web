@@ -1,0 +1,40 @@
+/* ===== callout (titled hint with an action, at the edge of a card) ===== */
+.pt-callout {
+  display: flex;
+  gap: 12px;
+  text-align: left;
+  margin: 0 16px 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--tb, var(--pri-soft));
+  border: 1px solid color-mix(in srgb, var(--tc, var(--pri-text)) 30%, transparent);
+}
+
+.pt-callout > svg {
+  color: var(--tc, var(--pri-text));
+  margin-top: 1px;
+}
+
+.pt-callout b {
+  display: block;
+  font-size: var(--fs-sm);
+}
+
+.pt-callout p {
+  margin: 2px 0 8px;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+@container content (max-width: 979px) {
+  .pt-callout {
+    position: relative;
+    margin: 0 20px 20px;
+  }
+}
+
+@container content (max-width: 479px) {
+  .pt-callout {
+    margin: 0 16px 16px;
+  }
+}

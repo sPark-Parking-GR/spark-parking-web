@@ -1,0 +1,141 @@
+/* ===== map overlays (chips, controls, popup and pins floated over .pt-media--map) ===== */
+.pt-mapchip {
+  position: absolute;
+  z-index: var(--z-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px 14px;
+  max-width: calc(100% - 20px);
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+}
+
+.pt-mapchip--top {
+  top: 10px;
+  left: 50%;
+  flex-wrap: wrap;
+  justify-content: center;
+  transform: translateX(-50%);
+}
+
+.pt-mapchip--bl {
+  bottom: 10px;
+  left: 10px;
+}
+
+.pt-mapchip > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pt-mapctl {
+  position: absolute;
+  z-index: var(--z-raised);
+  top: 56px;
+  right: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Fixed white on purpose: it sits beside Google's own controls, which never follow the theme. */
+.pt-mapbtn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--c-white);
+  color: var(--c-grey);
+  box-shadow: 0 1px 4px var(--c-black-30);
+  cursor: pointer;
+}
+
+.pt-mapbtn:hover:not(:disabled) {
+  background: var(--c-smoke);
+}
+
+.pt-mapbtn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pt-mapctl .pt-msg {
+  max-width: 220px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-align: left;
+}
+
+.pt-mapcard {
+  position: absolute;
+  z-index: var(--z-above);
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: min(320px, calc(100% - 20px));
+  padding: 16px;
+  animation: pt-rise var(--dur-slow) var(--ease-spring) both;
+}
+
+.pt-mapcard > .pt-ibtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.pt-mapcard h3 {
+  margin: 0;
+  padding-right: 32px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+}
+
+.pt-mapcard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+
+/* Marker dots colour from a tone class: <span class="pt-pin pt-t-good">. */
+.pt-pin {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--c-white);
+  border-radius: 50%;
+  background: var(--tc, var(--pri));
+  box-shadow: 0 1px 4px var(--c-black-35);
+}
+
+.pt-pin--count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  background: linear-gradient(135deg, var(--pri-2), var(--pri-deep));
+  color: var(--c-white);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  border-radius: 999px;
+}

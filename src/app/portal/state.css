@@ -1,0 +1,90 @@
+/* ===== states (empty / error / loading) ===== */
+.pt-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 36px 20px;
+  border: 1px dashed var(--line-hi);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 0%, var(--pri-soft), transparent 60%);
+}
+
+.pt-state--inset {
+  margin: 4px 12px 12px;
+}
+
+.pt-state--err {
+  background: radial-gradient(circle at 50% 0%, var(--warn-bg), transparent 60%);
+}
+
+/* A state that stands in for a whole card (route error, empty list). */
+.pt-statecard {
+  padding: 4px;
+}
+
+.pt-statecard > .pt-state {
+  padding: 56px 20px;
+}
+
+.pt-state__ic {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 8px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: var(--card-2);
+  color: var(--pri-text);
+  box-shadow:
+    inset 0 0 0 1px var(--line-hi),
+    0 10px 24px -14px var(--c-azure-60);
+}
+
+.pt-state__ic::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  opacity: 0.7;
+}
+
+.pt-state__ic--sm {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--card);
+  margin-bottom: 6px;
+}
+
+.pt-state__ic--sm::after {
+  display: none;
+}
+
+.pt-state--err .pt-state__ic {
+  color: var(--warn);
+}
+
+.pt-state--err.pt-state--inset .pt-state__ic {
+  box-shadow: inset 0 0 0 1px var(--line-hi);
+}
+
+.pt-state b {
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+
+.pt-state p {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  max-width: 42ch;
+}
+
+.pt-state .pt-btn {
+  margin-top: 12px;
+}

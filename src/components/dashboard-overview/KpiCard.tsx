@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { Info } from 'lucide-react'
-import { useLocale } from 'next-intl'
 import type { CSSProperties, ReactNode } from 'react'
-import { createDashboardFormatters } from '@/lib/dashboard-format'
+import { toneClass } from '@/components/portal/tone'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { useCountUp } from './useCountUp'
 
 export type KpiTone = 'blue' | 'violet' | 'green' | 'amber' | 'cyan'
@@ -36,9 +36,8 @@ function numericTarget(data: KpiValue): number {
 }
 
 function AnimatedValue({ data }: { data: KpiValue }) {
-  const locale = useLocale()
+  const f = useDashboardFormatters()
   const current = useCountUp(numericTarget(data))
-  const f = createDashboardFormatters(locale)
 
   if (data.kind === 'text') return <>{data.text}</>
   if (data.kind === 'number') return <>{f.number(current)}</>
@@ -58,29 +57,25 @@ export function KpiCard({
   errorLabel,
   data,
 }: Props) {
-  const style = {
-    '--tc': `var(--d-t-${tone})`,
-    '--tb': `var(--d-t-${tone}-bg)`,
-    '--i': index,
-  } as CSSProperties
+  const style = { '--i': index } as CSSProperties
   const barPct =
     data?.kind === 'percent' ? Math.round(Math.min(1, Math.max(0, data.ratio)) * 100) : 0
 
   return (
     <article
-      className={`ov-card ov-kpi ov-rise${data ? '' : ' ov-kpi--err'}`}
+      className={`pt-card pt-kpi pt-rise${data ? '' : ' pt-kpi--err'}`}
       style={style}
       data-state={data ? 'data' : 'error'}
     >
-      {href ? <Link href={href} className="ov-kpi__link" aria-label={label} /> : null}
-      <div className="ov-kpi__top">
-        <span className="ov-chip" aria-hidden="true">
+      {href ? <Link href={href} className="pt-kpi__link" aria-label={label} /> : null}
+      <div className="pt-kpi__top">
+        <span className={`pt-tile pt-tile--sm ${toneClass(tone)}`} aria-hidden="true">
           {icon}
         </span>
-        <span className="ov-kpi__lbl">{label}</span>
+        <span className="pt-kpi__lbl">{label}</span>
         <button
           type="button"
-          className="ov-info"
+          className="pt-info"
           data-tooltip={hint}
           data-tooltip-pos="bottom"
           aria-label={hint}
@@ -89,16 +84,16 @@ export function KpiCard({
         </button>
       </div>
       <div>
-        <div className="ov-kpi__val">{data ? <AnimatedValue data={data} /> : '—'}</div>
+        <div className="pt-kpi__val">{data ? <AnimatedValue data={data} /> : '—'}</div>
         {!data ? (
-          <div className="ov-kpi__sub ov-kpi__sub--warn">{errorLabel}</div>
+          <div className="pt-kpi__sub pt-kpi__sub--warn">{errorLabel}</div>
         ) : sub ? (
-          <div className="ov-kpi__sub">{sub}</div>
+          <div className="pt-kpi__sub">{sub}</div>
         ) : showBar ? null : (
-          <div className="ov-kpi__sub" />
+          <div className="pt-kpi__sub" />
         )}
         {showBar && data ? (
-          <div className="ov-kpi__bar" aria-hidden="true">
+          <div className="pt-kpi__bar" aria-hidden="true">
             <i style={{ width: `${barPct}%` }} />
           </div>
         ) : null}

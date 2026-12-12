@@ -132,13 +132,13 @@ export function SetPasswordForm({
   )
 
   return (
-    <form action={formAction} className="auth-form" noValidate>
+    <form action={formAction} className="pt-auth__form" noValidate>
       {state.error ? (
         <AuthBanner>
           <span>{state.error}</span>
           {state.loginHint ? (
-            <span className="auth-alert__actions">
-              <Link href="/login" className="auth-alert__link">
+            <span className="pt-note__actions">
+              <Link href="/login" className="pt-note__action">
                 {t('goToLogin')}
               </Link>
             </span>
@@ -154,10 +154,10 @@ export function SetPasswordForm({
         readOnly
         tabIndex={-1}
         aria-hidden="true"
-        className="auth-sr-only"
+        className="pt-sr"
       />
 
-      <div className="field">
+      <div className="pt-fwrap">
         <FloatingInput
           id="accept-displayName"
           label={t('yourNameLabel')}
@@ -182,7 +182,7 @@ export function SetPasswordForm({
       </div>
 
       {requiresBusinessName ? (
-        <div className="field">
+        <div className="pt-fwrap">
           <FloatingInput
             id="accept-businessName"
             label={t('businessNameLabel')}
@@ -235,7 +235,7 @@ export function SetPasswordForm({
 
       <button
         type="submit"
-        className={`btn btn--primary btn--block auth-submit${succeeded ? ' auth-submit--done' : ''}`}
+        className={`pt-btn pt-btn--pri pt-btn--lg pt-btn--block${succeeded ? ' pt-btn--ok' : ''}`}
         disabled={isPending || succeeded}
         aria-busy={isPending && !succeeded}
       >

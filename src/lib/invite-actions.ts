@@ -9,6 +9,7 @@ import type { AuthResult } from '@spark/types'
 import { PASSWORD_MAX, PASSWORD_MIN } from '@spark/types'
 import { emailField } from '@/lib/email-schema'
 import { legalAcceptanceFields, toLegalAcceptance } from './legal-schema'
+import { forwardingFetch } from './forwarding-fetch'
 
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
@@ -212,7 +213,7 @@ export async function revokeInviteAction(
 
 export async function validateInviteAction(token: string): Promise<InviteValidationResult> {
   try {
-    const response = await fetch(`${BASE_URL}/invites/${encodeURIComponent(token)}`, {
+    const response = await forwardingFetch(`${BASE_URL}/invites/${encodeURIComponent(token)}`, {
       cache: 'no-store',
     })
     if (!response.ok) {
@@ -241,7 +242,7 @@ export async function acceptInviteAction(
 
   let response: Response
   try {
-    response = await fetch(`${BASE_URL}/invites/${encodeURIComponent(token)}/accept`, {
+    response = await forwardingFetch(`${BASE_URL}/invites/${encodeURIComponent(token)}/accept`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

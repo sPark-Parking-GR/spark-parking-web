@@ -1,0 +1,67 @@
+/* ===== pills, badges, plate ===== */
+.pt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--tc, var(--muted));
+  background: var(--tb, var(--hover));
+}
+
+.pt-pill.pt-t-neutral,
+.pt-pill:not([class*='pt-t-']) {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pt-pill--strong {
+  font-weight: 700;
+}
+
+.pt-pill--sm {
+  height: 22px;
+  padding: 0 8px;
+  gap: 5px;
+  font-size: var(--fs-2xs);
+}
+
+.pt-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pt-pill__dot--pulse {
+  animation: pt-ping var(--dur-loop) var(--ease-out) infinite;
+}
+
+.pt-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--tc, var(--pri-text));
+  background: var(--tb, var(--pri-soft));
+}
+
+.pt-plate {
+  display: inline-block;
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 1px solid var(--line-hi);
+  border-radius: 5px;
+  padding: 0 5px;
+  color: var(--muted);
+  margin-top: 2px;
+}

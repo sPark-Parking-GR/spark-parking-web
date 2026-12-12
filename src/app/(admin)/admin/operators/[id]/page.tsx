@@ -1,29 +1,39 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import {
-  ChevronLeft,
-  AlertCircle,
-  Building2,
-  ShieldOff,
-  ShieldCheck,
   Archive,
   ArchiveRestore,
+  Building2,
+  Check,
+  Clock,
+  ParkingSquare,
+  ShieldCheck,
+  ShieldOff,
+  Tags,
   Trash2,
+  TriangleAlert,
+  Users,
+  X,
 } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
 import { hasPlatformPermission } from '@spark/types'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
 import { PageHeader } from '@/components/PageHeader'
 import { SuspendOperatorButton } from '@/components/SuspendOperatorButton'
 import { ReactivateOperatorButton } from '@/components/ReactivateOperatorButton'
 import { LifecycleActionButton } from '@/components/LifecycleActionButton'
 import { OperatorMembersTable } from '@/components/OperatorMembersTable'
 import { OperatorSubscriptionPanel } from '@/components/OperatorSubscriptionPanel'
+import { DataTable } from '@/components/portal/DataTable'
+import { StateBlock } from '@/components/portal/StateBlock'
+import { StatusPill } from '@/components/portal/StatusPill'
+import { TableCard } from '@/components/portal/TableCard'
+import type { Tone } from '@/components/portal/tone'
 import { ApiError, AuthRequiredError } from '@/lib/api'
 import { requireSession } from '@/lib/dal'
 import { getOperatorDetail } from '@/lib/operator-api'
 import { getOperatorBillingAction } from '@/lib/operator-plan-actions'
+import { initialsOf } from '@/lib/shell-account'
 import type {
   OperatorDetail,
   OperatorLifecycleStatus,
@@ -34,24 +44,24 @@ interface PageProps {
   params: Promise<{ id: string }>
 }
 
-const OPERATOR_STATUS_VARIANT: Record<OperatorStatus, BadgeVariant> = {
+const OPERATOR_STATUS_TONE: Record<OperatorStatus, Tone> = {
   PENDING: 'warn',
-  VERIFIED: 'ok',
+  VERIFIED: 'good',
   SUSPENDED: 'bad',
 }
 
-const LIFECYCLE_VARIANT: Record<OperatorLifecycleStatus, BadgeVariant> = {
-  ACTIVE: 'ok',
-  ARCHIVED: 'warn',
+const OPERATOR_STATUS_ICON: Record<OperatorStatus, typeof Check> = {
+  PENDING: Clock,
+  VERIFIED: Check,
+  SUSPENDED: X,
+}
+
+const LIFECYCLE_TONE: Record<OperatorLifecycleStatus, Tone> = {
+  ACTIVE: 'good',
+  ARCHIVED: 'neutral',
   TOMBSTONED: 'bad',
   PURGED: 'neutral',
 }
-
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
 
 export default async function AdminOperatorDetailPage({ params }: PageProps) {
   const session = await requireSession()
@@ -70,12 +80,13 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
   // simply absent when billing is unreadable instead of failing the whole page.
   const billingPromise = canManageBilling ? getOperatorBillingAction(id) : Promise.resolve(null)
 
-  const [t, tOnboarding, tFacilities, tTariffs, tAdminLifecycle] = await Promise.all([
+  const [t, tOnboarding, tFacilities, tTariffs, tAdminLifecycle, format] = await Promise.all([
     getTranslations('onboarding.detail'),
     getTranslations('onboarding'),
     getTranslations('facilities'),
     getTranslations('tariffs'),
     getTranslations('adminLifecycle'),
+    getDashboardFormatters(),
   ])
 
   let operator: OperatorDetail | null = null
@@ -89,225 +100,253 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
 
   const billing = await billingPromise
 
+  const crumbs = (current: string) =>
+    [{ label: t('crumb'), href: '/admin/operators' }, { label: current }] as const
+
+  if (!operator) {
+    return (
+      <div className="pt-page">
+        <PageHeader title={t('title')} crumbs={crumbs(t('title'))} />
+        <StateBlock
+          tone="error"
+          variant="card"
+          icon={<TriangleAlert size={26} strokeWidth={1.8} />}
+          title={t('loadError')}
+        />
+      </div>
+    )
+  }
+
+  const StatusIcon = OPERATOR_STATUS_ICON[operator.status]
+
   return (
-    <>
-      <Link href="/admin/operators" className="facility-overview__back">
-        <ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-        {t('back')}
-      </Link>
+    <div className="pt-page">
+      <PageHeader
+        crumbs={crumbs(operator.name)}
+        title={operator.name}
+        titleAccessory={
+          <StatusPill
+            tone={OPERATOR_STATUS_TONE[operator.status]}
+            icon={<StatusIcon size={13} strokeWidth={2.4} />}
+          >
+            {tOnboarding(`operatorStatus.${operator.status.toLowerCase()}`)}
+          </StatusPill>
+        }
+        actions={
+          canWrite || canPurge ? (
+            <>
+              {canWrite && operator.status === 'VERIFIED' ? (
+                <SuspendOperatorButton
+                  id={operator.id}
+                  size="md"
+                  icon={<ShieldOff size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {canWrite && operator.status === 'SUSPENDED' ? (
+                <ReactivateOperatorButton
+                  id={operator.id}
+                  size="md"
+                  icon={<ShieldCheck size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {canWrite && operator.lifecycleStatus === 'ACTIVE' ? (
+                <LifecycleActionButton
+                  resourceType="operator"
+                  resourceId={operator.id}
+                  resourceLabel={operator.name}
+                  action="archive"
+                  size="md"
+                  icon={<Archive size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {canWrite &&
+              (operator.lifecycleStatus === 'ARCHIVED' ||
+                operator.lifecycleStatus === 'TOMBSTONED') ? (
+                <LifecycleActionButton
+                  resourceType="operator"
+                  resourceId={operator.id}
+                  resourceLabel={operator.name}
+                  action="restore"
+                  size="md"
+                  icon={<ArchiveRestore size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {canPurge &&
+              (operator.lifecycleStatus === 'ACTIVE' || operator.lifecycleStatus === 'ARCHIVED') ? (
+                <LifecycleActionButton
+                  resourceType="operator"
+                  resourceId={operator.id}
+                  resourceLabel={operator.name}
+                  action="tombstone"
+                  size="md"
+                  icon={<Trash2 size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+            </>
+          ) : undefined
+        }
+      />
 
-      {!operator ? (
-        <p className="form-banner form-banner--error" role="alert">
-          <AlertCircle size={18} strokeWidth={2} aria-hidden="true" />
-          {t('loadError')}
-        </p>
-      ) : (
-        <>
-          <div className="operator-overview__header">
-            <span className="operator-overview__icon" aria-hidden="true">
-              <Building2 size={24} strokeWidth={2} />
-            </span>
-            <PageHeader
-              title={operator.name}
-              actions={
-                canWrite || canPurge ? (
-                  <div className="row-actions">
-                    {canWrite && operator.status === 'VERIFIED' ? (
-                      <SuspendOperatorButton
-                        id={operator.id}
-                        icon={<ShieldOff size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                    {canWrite && operator.status === 'SUSPENDED' ? (
-                      <ReactivateOperatorButton
-                        id={operator.id}
-                        icon={<ShieldCheck size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                    {canWrite && operator.lifecycleStatus === 'ACTIVE' ? (
-                      <LifecycleActionButton
-                        resourceType="operator"
-                        resourceId={operator.id}
-                        resourceLabel={operator.name}
-                        action="archive"
-                        icon={<Archive size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                    {canWrite &&
-                    (operator.lifecycleStatus === 'ARCHIVED' ||
-                      operator.lifecycleStatus === 'TOMBSTONED') ? (
-                      <LifecycleActionButton
-                        resourceType="operator"
-                        resourceId={operator.id}
-                        resourceLabel={operator.name}
-                        action="restore"
-                        icon={<ArchiveRestore size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                    {canPurge &&
-                    (operator.lifecycleStatus === 'ACTIVE' ||
-                      operator.lifecycleStatus === 'ARCHIVED') ? (
-                      <LifecycleActionButton
-                        resourceType="operator"
-                        resourceId={operator.id}
-                        resourceLabel={operator.name}
-                        action="tombstone"
-                        icon={<Trash2 size={18} strokeWidth={2} aria-hidden="true" />}
-                        iconOnly
-                      />
-                    ) : null}
-                  </div>
-                ) : undefined
-              }
-            />
-          </div>
-
-          <div className="operator-status-row">
-            <span className="operator-status-row__item">
-              <span className="text-secondary">{t('status.business')}</span>
-              <Badge variant={OPERATOR_STATUS_VARIANT[operator.status]}>
-                {tOnboarding(`operatorStatus.${operator.status.toLowerCase()}`)}
-              </Badge>
-            </span>
-            <span className="operator-status-row__item">
-              <span className="text-secondary">{t('status.lifecycle')}</span>
-              <Badge variant={LIFECYCLE_VARIANT[operator.lifecycleStatus]}>
-                {operator.lifecycleStatus === 'ACTIVE'
-                  ? t('status.active')
-                  : tAdminLifecycle(`status.${operator.lifecycleStatus}`)}
-              </Badge>
-            </span>
-          </div>
-
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('identity.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              <div className="operator-detail-grid">
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">{t('identity.fields.id')}</span>
-                  <span className="operator-detail-grid__value mono">{operator.id}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.created')}
-                  </span>
-                  <span className="operator-detail-grid__value">
-                    {dateFmt.format(new Date(operator.createdAt))}
-                  </span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.facilities')}
-                  </span>
-                  <span className="operator-detail-grid__value">{operator.facilityCount}</span>
-                </div>
-                <div className="operator-detail-grid__item">
-                  <span className="operator-detail-grid__label">
-                    {t('identity.fields.members')}
-                  </span>
-                  <span className="operator-detail-grid__value">{operator.memberCount}</span>
-                </div>
+      <div className="pt-split">
+        <div className="pt-sticky">
+          <aside className="pt-card pt-idc pt-rise" aria-label={t('identity.title')}>
+            <div className="pt-idc__cover" aria-hidden="true" />
+            <div className="pt-idc__in">
+              <span className="pt-avatar" aria-hidden="true">
+                {initialsOf(operator.name)}
+              </span>
+              <div className="pt-idc__text">
+                <b>{operator.name}</b>
+                <small>{t('title')}</small>
               </div>
             </div>
-          </div>
+            <dl className="pt-kv">
+              <div className="pt-kv__item">
+                <dt>{t('status.business')}</dt>
+                <dd>
+                  <StatusPill
+                    tone={OPERATOR_STATUS_TONE[operator.status]}
+                    icon={<StatusIcon size={13} strokeWidth={2.4} />}
+                    size="sm"
+                  >
+                    {tOnboarding(`operatorStatus.${operator.status.toLowerCase()}`)}
+                  </StatusPill>
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('status.lifecycle')}</dt>
+                <dd>
+                  <StatusPill tone={LIFECYCLE_TONE[operator.lifecycleStatus]} size="sm">
+                    {operator.lifecycleStatus === 'ACTIVE'
+                      ? t('status.active')
+                      : tAdminLifecycle(`status.${operator.lifecycleStatus}`)}
+                  </StatusPill>
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('identity.fields.facilities')}</dt>
+                <dd className="pt-num">{operator.facilityCount}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('identity.fields.members')}</dt>
+                <dd className="pt-num">{operator.memberCount}</dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('identity.fields.created')}</dt>
+                <dd>
+                  {format.dateTime(new Date(operator.createdAt), {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}
+                </dd>
+              </div>
+              <div className="pt-kv__item">
+                <dt>{t('identity.fields.id')}</dt>
+                <dd className="pt-mono">{operator.id}</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('facilities.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {operator.facilities.length === 0 ? (
-                <p className="text-secondary">{t('facilities.empty')}</p>
-              ) : (
-                <div className="table-wrapper">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>{tFacilities('table.name')}</th>
-                        <th>{tFacilities('table.status')}</th>
-                        <th>{tFacilities('table.published')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {operator.facilities.map((f) => (
-                        <tr key={f.id}>
-                          <td>
-                            <Link href={`/admin/facilities/${f.id}`} className="table-link">
-                              {f.name}
-                            </Link>
-                            <span className="table__sub">{f.address}</span>
-                          </td>
-                          <td>
-                            {f.isActive ? (
-                              <Badge variant="ok">{tFacilities('status.active')}</Badge>
-                            ) : (
-                              <Badge variant="neutral">{tFacilities('status.inactive')}</Badge>
-                            )}
-                          </td>
-                          <td>
-                            {f.isPublished ? (
-                              <Badge variant="ok">{tFacilities('status.published')}</Badge>
-                            ) : (
-                              <Badge variant="warn">{tFacilities('status.unpublished')}</Badge>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+        <div className="pt-col">
+          <DataTable
+            id="operator-facilities"
+            title={t('facilities.title')}
+            icon={<ParkingSquare size={20} strokeWidth={1.8} />}
+            tone="blue"
+            rows={operator.facilities}
+            rowKey={(f) => f.id}
+            empty={{
+              icon: <Building2 size={26} strokeWidth={1.8} />,
+              title: t('facilities.empty'),
+            }}
+            columns={[
+              {
+                id: 'name',
+                header: tFacilities('table.name'),
+                kind: 'primary',
+                cell: (f) => (
+                  <>
+                    <Link href={`/admin/facilities/${f.id}`}>{f.name}</Link>
+                    <span className="pt-cell-sub">{f.address}</span>
+                  </>
+                ),
+              },
+              {
+                id: 'status',
+                header: tFacilities('table.status'),
+                cell: (f) =>
+                  f.isActive ? (
+                    <StatusPill tone="good" size="sm">
+                      {tFacilities('status.active')}
+                    </StatusPill>
+                  ) : (
+                    <StatusPill tone="neutral" size="sm">
+                      {tFacilities('status.inactive')}
+                    </StatusPill>
+                  ),
+              },
+              {
+                id: 'published',
+                header: tFacilities('table.published'),
+                cell: (f) =>
+                  f.isPublished ? (
+                    <StatusPill tone="good" size="sm">
+                      {tFacilities('status.published')}
+                    </StatusPill>
+                  ) : (
+                    <StatusPill tone="warn" size="sm">
+                      {tFacilities('status.unpublished')}
+                    </StatusPill>
+                  ),
+              },
+            ]}
+          />
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('plans.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {operator.plans.length === 0 ? (
-                <p className="text-secondary">{t('plans.empty')}</p>
-              ) : (
-                <div className="table-wrapper">
-                  <table className="table">
-                    <thead>
-                      <tr>
-                        <th>{tTariffs('table.name')}</th>
-                        <th>{tTariffs('table.status')}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {operator.plans.map((p) => (
-                        <tr key={p.id}>
-                          <td>
-                            <Link href={`/dashboard/tariffs/${p.id}`} className="table-link">
-                              {p.name}
-                            </Link>
-                            {p.isDefault ? (
-                              <Badge variant="neutral">{tTariffs('table.default')}</Badge>
-                            ) : null}
-                          </td>
-                          <td>
-                            {p.isActive ? (
-                              <Badge variant="ok">{tTariffs('table.active')}</Badge>
-                            ) : (
-                              <Badge variant="neutral">{tTariffs('table.inactive')}</Badge>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
+          <DataTable
+            id="operator-plans"
+            title={t('plans.title')}
+            icon={<Tags size={20} strokeWidth={1.8} />}
+            tone="violet"
+            rows={operator.plans}
+            rowKey={(p) => p.id}
+            empty={{
+              icon: <Tags size={26} strokeWidth={1.8} />,
+              title: t('plans.empty'),
+            }}
+            columns={[
+              {
+                id: 'name',
+                header: tTariffs('table.name'),
+                kind: 'primary',
+                cell: (p) => (
+                  <>
+                    <Link href={`/dashboard/tariffs/${p.id}`}>{p.name}</Link>
+                    {p.isDefault ? (
+                      <StatusPill tone="neutral" size="sm">
+                        {tTariffs('table.default')}
+                      </StatusPill>
+                    ) : null}
+                  </>
+                ),
+              },
+              {
+                id: 'status',
+                header: tTariffs('table.status'),
+                cell: (p) =>
+                  p.isActive ? (
+                    <StatusPill tone="good" size="sm">
+                      {tTariffs('table.active')}
+                    </StatusPill>
+                  ) : (
+                    <StatusPill tone="neutral" size="sm">
+                      {tTariffs('table.inactive')}
+                    </StatusPill>
+                  ),
+              },
+            ]}
+          />
 
           {billing ? (
             <OperatorSubscriptionPanel
@@ -317,26 +356,26 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
             />
           ) : null}
 
-          <div className="panel-card panel-card--wide">
-            <div className="panel-card__header">
-              <h3 className="panel-card__title">{t('members.title')}</h3>
-            </div>
-            <div className="panel-card__body">
-              {operator.members.length === 0 ? (
-                <p className="text-secondary">{t('members.empty')}</p>
-              ) : (
-                <OperatorMembersTable
-                  operatorId={operator.id}
-                  operatorStatus={operator.status}
-                  members={operator.members}
-                  canGrantRoles={canGrantRoles}
-                  currentUserId={session.user.id}
-                />
-              )}
-            </div>
-          </div>
-        </>
-      )}
-    </>
+          <TableCard
+            title={t('members.title')}
+            titleId="operator-members"
+            icon={<Users size={20} strokeWidth={1.8} />}
+            tone="cyan"
+          >
+            {operator.members.length === 0 ? (
+              <StateBlock icon={<Users size={26} strokeWidth={1.8} />} title={t('members.empty')} />
+            ) : (
+              <OperatorMembersTable
+                operatorId={operator.id}
+                operatorStatus={operator.status}
+                members={operator.members}
+                canGrantRoles={canGrantRoles}
+                currentUserId={session.user.id}
+              />
+            )}
+          </TableCard>
+        </div>
+      </div>
+    </div>
   )
 }

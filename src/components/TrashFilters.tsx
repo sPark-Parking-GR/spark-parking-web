@@ -23,9 +23,9 @@ export function TrashFilters() {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('trash.filters.resourceTypeAria')}
         value={searchParams.get('resourceType') ?? ''}
         onChange={(e) => setParam('resourceType', e.target.value)}
@@ -38,7 +38,7 @@ export function TrashFilters() {
         ))}
       </select>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('trash.filters.statusAria')}
         value={searchParams.get('status') ?? ''}
         onChange={(e) => setParam('status', e.target.value)}
@@ -50,7 +50,7 @@ export function TrashFilters() {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { Check, KeyRound, Mail, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { IconTile } from '@/components/portal/Card'
 import { Spinner } from '@/components/Spinner'
 import { requestOwnPasswordResetAction } from '@/lib/profile-actions'
 import { formatCountdown, useCountdown } from './useCountdown'
@@ -39,17 +40,17 @@ export function ResetLinkPanel({ email, onResent }: { email: string; onResent?: 
 
   if (phase === 'sent') {
     return (
-      <div className="pf-alt pf-alt--sent pf-rise" role="status">
-        <span className="pf-chip pf-chip--green" aria-hidden="true">
+      <div className="pt-panel pt-panel--good pt-panel--spaced pt-rise" role="status">
+        <IconTile tone="good">
           <Check size={20} strokeWidth={1.8} />
-        </span>
-        <div className="pf-alt__text">
+        </IconTile>
+        <div className="pt-panel__text">
           <b>{t('sentTo', { email })}</b>
           <p>{t('sentHint')}</p>
         </div>
         <button
           type="button"
-          className="pf-btn pf-btn--lg pf-btn--ghost"
+          className="pt-btn pt-btn--lg pt-btn--ghost"
           disabled={pending || left > 0}
           aria-busy={pending}
           onClick={send}
@@ -67,17 +68,17 @@ export function ResetLinkPanel({ email, onResent }: { email: string; onResent?: 
 
   if (phase === 'failed') {
     return (
-      <div className="pf-alt pf-alt--fail pf-rise" role="alert">
-        <span className="pf-chip pf-chip--amber" aria-hidden="true">
+      <div className="pt-panel pt-panel--warn pt-panel--spaced pt-rise" role="alert">
+        <IconTile tone="warn">
           <TriangleAlert size={20} strokeWidth={1.8} />
-        </span>
-        <div className="pf-alt__text">
+        </IconTile>
+        <div className="pt-panel__text">
           <b>{t('failedTitle')}</b>
           <p>{t('failedHint')}</p>
         </div>
         <button
           type="button"
-          className="pf-btn pf-btn--lg pf-btn--ghost"
+          className="pt-btn pt-btn--lg pt-btn--ghost"
           disabled={pending}
           aria-busy={pending}
           onClick={send}
@@ -94,17 +95,17 @@ export function ResetLinkPanel({ email, onResent }: { email: string; onResent?: 
   }
 
   return (
-    <div className="pf-alt">
-      <span className="pf-chip pf-chip--violet" aria-hidden="true">
+    <div className="pt-panel pt-panel--spaced">
+      <IconTile tone="violet">
         <KeyRound size={20} strokeWidth={1.8} />
-      </span>
-      <div className="pf-alt__text">
+      </IconTile>
+      <div className="pt-panel__text">
         <b>{t('heading')}</b>
         <p>{t('description')}</p>
       </div>
       <button
         type="button"
-        className="pf-btn pf-btn--lg pf-btn--ghost"
+        className="pt-btn pt-btn--lg pt-btn--ghost"
         disabled={pending}
         aria-busy={pending}
         onClick={send}

@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
-import { Badge } from '@spark/ui'
-import type { BadgeVariant } from '@spark/ui'
+import { getDashboardFormatters } from '@/lib/get-dashboard-formatters'
+import { TableCard } from './portal/TableCard'
+import { StatusPill } from './portal/StatusPill'
+import type { Tone } from './portal/tone'
 import type {
   IdentityLifecycleStatus,
   IdentityRole,
@@ -12,22 +14,16 @@ interface Props {
   items: IdentityUserSummary[]
 }
 
-const dateFmt = new Intl.DateTimeFormat('en-GB', {
-  day: '2-digit',
-  month: 'short',
-  year: 'numeric',
-})
-
-const ROLE_BADGE_VARIANT: Record<IdentityRole, BadgeVariant> = {
+const ROLE_TONE: Record<IdentityRole, Tone> = {
   USER: 'neutral',
   OPERATOR_STAFF: 'neutral',
-  OPERATOR_ADMIN: 'ok',
-  PLATFORM_ADMIN: 'warn',
-  SUPER_ADMIN: 'bad',
+  OPERATOR_ADMIN: 'violet',
+  PLATFORM_ADMIN: 'pri',
+  SUPER_ADMIN: 'pri',
 }
 
-const LIFECYCLE_BADGE_VARIANT: Record<IdentityLifecycleStatus, BadgeVariant> = {
-  ACTIVE: 'ok',
+const LIFECYCLE_TONE: Record<IdentityLifecycleStatus, Tone> = {
+  ACTIVE: 'good',
   ARCHIVED: 'warn',
   TOMBSTONED: 'bad',
   PURGED: 'neutral',
@@ -35,49 +31,58 @@ const LIFECYCLE_BADGE_VARIANT: Record<IdentityLifecycleStatus, BadgeVariant> = {
 
 export async function UsersTable({ items }: Props) {
   const t = await getTranslations('adminUsers')
+  const format = await getDashboardFormatters()
 
   return (
-    <div className="table-wrapper fade-in">
-      <table className="table">
+    <TableCard label={t('title')}>
+      <table className="pt-tbl pt-tbl--stack pt-tbl--rows">
         <thead>
           <tr>
-            <th>{t('table.user')}</th>
-            <th>{t('table.role')}</th>
-            <th>{t('table.status')}</th>
-            <th>{t('table.operators')}</th>
-            <th>{t('table.created')}</th>
+            <th scope="col">{t('table.user')}</th>
+            <th scope="col">{t('table.role')}</th>
+            <th scope="col">{t('table.status')}</th>
+            <th scope="col">{t('table.operators')}</th>
+            <th scope="col" className="pt-r">
+              {t('table.created')}
+            </th>
           </tr>
         </thead>
         <tbody>
           {items.map((item) => (
             <tr key={item.id}>
-              <td className="table-facility">
-                <Link href={`/admin/users/${item.id}`} className="table-link">
-                  {item.displayName ?? item.email}
-                </Link>
-                {item.displayName ? <span className="table__sub">{item.email}</span> : null}
+              <td className="pt-ref">
+                <Link href={`/admin/users/${item.id}`}>{item.displayName ?? item.email}</Link>
+                {item.displayName ? <span className="pt-cell-sub">{item.email}</span> : null}
               </td>
-              <td>
-                <Badge variant={ROLE_BADGE_VARIANT[item.role]}>{t(`role.${item.role}`)}</Badge>
+              <td data-label={t('table.role')}>
+                <StatusPill tone={ROLE_TONE[item.role]} size="sm">
+                  {t(`role.${item.role}`)}
+                </StatusPill>
               </td>
-              <td>
-                <div className="table-actions">
-                  <Badge variant={LIFECYCLE_BADGE_VARIANT[item.lifecycleStatus]}>
+              <td data-label={t('table.status')}>
+                <div className="pt-cluster">
+                  <StatusPill tone={LIFECYCLE_TONE[item.lifecycleStatus]} size="sm">
                     {t(`status.${item.lifecycleStatus}`)}
-                  </Badge>
-                  {item.anonymisedAt ? <Badge variant="neutral">{t('anonymised')}</Badge> : null}
+                  </StatusPill>
+                  {item.anonymisedAt ? (
+                    <StatusPill tone="neutral" size="sm">
+                      {t('anonymised')}
+                    </StatusPill>
+                  ) : null}
                 </div>
               </td>
-              <td className="text-secondary">
+              <td data-label={t('table.operators')} className="pt-wrap pt-muted">
                 {item.memberships.length > 0
                   ? item.memberships.map((m) => m.operatorName).join(', ')
                   : t('table.noOperators')}
               </td>
-              <td className="text-secondary">{dateFmt.format(new Date(item.createdAt))}</td>
+              <td data-label={t('table.created')} className="pt-r pt-muted">
+                {format.dateTime(new Date(item.createdAt), { dateStyle: 'medium' })}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   )
 }

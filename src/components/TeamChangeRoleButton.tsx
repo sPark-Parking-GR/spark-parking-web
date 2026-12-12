@@ -1,13 +1,15 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
 import { changeMemberRoleAction } from '@/lib/team-actions'
 import { TEAM_MEMBER_ROLES } from '@/lib/team-types'
 import type { TeamMemberRole } from '@/lib/team-types'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { Field } from './portal/Field'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
 
 interface Props {
   operatorId: string
@@ -20,50 +22,46 @@ export function TeamChangeRoleButton({ operatorId, userId, email, currentRole }:
   const t = useTranslations('team')
   const tRole = useTranslations('team.roleOptions')
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const roleId = useId()
   const [role, setRole] = useState<TeamMemberRole>(currentRole)
-  const [error, setError] = useState<string | null>(null)
-  const [pending, startTransition] = useTransition()
 
-  const submit = () => {
-    setError(null)
-    startTransition(async () => {
+  const change = useConfirmAction({
+    successMessage: t('changeRole.done'),
+    onSuccess: () => router.refresh(),
+    run: async (): Promise<ConfirmOutcome> => {
       const result = await changeMemberRoleAction(operatorId, userId, role)
-      if (!result.ok) {
-        setError(result.detail ?? t(result.errorKey))
-        return
-      }
-      setOpen(false)
-      router.refresh()
-    })
-  }
+      return result.ok ? { ok: true } : { ok: false, error: result.detail ?? t(result.errorKey) }
+    },
+  })
 
   return (
     <>
       <button
         type="button"
-        className="btn btn--sm btn--secondary"
+        className="pt-btn pt-btn--sm"
         onClick={() => {
           setRole(currentRole)
-          setError(null)
-          setOpen(true)
+          change.openDialog()
         }}
       >
         {t('changeRole.trigger')}
       </button>
 
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
+      <ConfirmDialog
+        {...change.dialogProps}
         title={t('changeRole.modalTitle', { email })}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('changeRole.confirm')}
+        pendingLabel={t('changeRole.confirming')}
+        confirmDisabled={role === currentRole}
       >
-        <label className="field">
-          <span className="field__label">{t('changeRole.roleLabel')}</span>
+        <Field id={roleId} label={t('changeRole.roleLabel')}>
           <select
-            className="input"
+            id={roleId}
+            className="pt-select"
             value={role}
             onChange={(e) => setRole(e.target.value as TeamMemberRole)}
-            disabled={pending}
+            disabled={change.dialogProps.pending}
           >
             {TEAM_MEMBER_ROLES.map((option) => (
               <option key={option} value={option}>
@@ -71,40 +69,8 @@ export function TeamChangeRoleButton({ operatorId, userId, email, currentRole }:
               </option>
             ))}
           </select>
-        </label>
-
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="modal__footer">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => setOpen(false)}
-            disabled={pending}
-          >
-            {t('cancel')}
-          </button>
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={pending || role === currentRole}
-            onClick={submit}
-          >
-            {pending ? (
-              <>
-                <Spinner size={15} />
-                {t('changeRole.confirming')}
-              </>
-            ) : (
-              t('changeRole.confirm')
-            )}
-          </button>
-        </div>
-      </Modal>
+        </Field>
+      </ConfirmDialog>
     </>
   )
 }

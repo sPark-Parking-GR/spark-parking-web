@@ -1,13 +1,25 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import type { LucideIcon } from 'lucide-react'
 import { AlertTriangle, CheckCircle2, ScanLine, XCircle } from 'lucide-react'
+import { Spinner } from './Spinner'
+import { Card, CardHead } from './portal/Card'
+import { KeyValueGrid } from './portal/KeyValueGrid'
+import { StateBlock } from './portal/StateBlock'
+import type { Tone as PortalTone } from './portal/tone'
 import { formatBookingDate, titleCase } from '@/lib/booking-format'
 import type { ScanErrorKey, VerifyQrActionResult } from '@/lib/scan-actions'
 import type { CheckInOutcome, TicketVerdict } from '@/lib/scan-api'
 
 type Tone = 'ok' | 'warn' | 'bad'
+
+const PORTAL_TONE: Record<Tone, PortalTone> = {
+  ok: 'good',
+  warn: 'warn',
+  bad: 'bad',
+}
 
 const TONE_ICON: Record<Tone, LucideIcon> = {
   ok: CheckCircle2,
@@ -74,15 +86,16 @@ interface Props {
 
 export function ScanResultPanel({ result, pending }: Props) {
   const t = useTranslations('scan.result')
+  const format = useDashboardFormatters()
 
   if (pending || !result) {
     return (
-      <div className="scanner-result" role="status">
-        <div className="scanner-result__head">
-          <ScanLine size={22} strokeWidth={2} aria-hidden="true" />
-          {pending ? t('pending') : t('idle')}
-        </div>
-      </div>
+      <StateBlock
+        variant="card"
+        compact
+        icon={pending ? <Spinner size={22} /> : <ScanLine size={22} strokeWidth={1.8} />}
+        title={pending ? t('pending') : t('idle')}
+      />
     )
   }
 
@@ -93,35 +106,42 @@ export function ScanResultPanel({ result, pending }: Props) {
   const booking = result.ok ? result.result.booking : null
 
   return (
-    <div className={`scanner-result scanner-result--${tone}`} role="status" aria-live="assertive">
-      <div className="scanner-result__head">
-        <Icon size={22} strokeWidth={2} aria-hidden="true" />
-        {t(messagePathFor(result))}
-      </div>
-      {booking ? (
-        <dl className="scanner-result__body">
-          <div>
-            <dt>{t('fields.facility')}</dt>
-            <dd>{booking.facility.name}</dd>
+    <div role="status" aria-live="assertive">
+      <Card labelledBy="scan-result-title">
+        <CardHead
+          titleId="scan-result-title"
+          icon={<Icon size={20} strokeWidth={1.8} />}
+          tone={PORTAL_TONE[tone]}
+          title={t(messagePathFor(result))}
+        />
+        {booking ? (
+          <div className="pt-cbody">
+            <KeyValueGrid
+              columns={2}
+              items={[
+                { label: t('fields.facility'), value: booking.facility.name },
+                {
+                  label: t('fields.vehicle'),
+                  value: (
+                    <>
+                      <span className="pt-plate">{booking.vehiclePlate}</span>{' '}
+                      {titleCase(booking.vehicleType)}
+                    </>
+                  ),
+                },
+                {
+                  label: t('fields.window'),
+                  value: `${formatBookingDate(booking.startsAt, format)} → ${formatBookingDate(booking.endsAt, format)}`,
+                },
+                {
+                  label: t('fields.accessCode'),
+                  value: <span className="pt-mono">{booking.accessCode}</span>,
+                },
+              ]}
+            />
           </div>
-          <div>
-            <dt>{t('fields.vehicle')}</dt>
-            <dd>
-              {booking.vehiclePlate} · {titleCase(booking.vehicleType)}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('fields.window')}</dt>
-            <dd>
-              {formatBookingDate(booking.startsAt)} → {formatBookingDate(booking.endsAt)}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('fields.accessCode')}</dt>
-            <dd className="mono">{booking.accessCode}</dd>
-          </div>
-        </dl>
-      ) : null}
+        ) : null}
+      </Card>
     </div>
   )
 }

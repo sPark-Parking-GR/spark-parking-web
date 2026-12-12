@@ -1,0 +1,21 @@
+/* ===== media overlay / viewfinder ===== */
+.pt-media__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  font-size: var(--fs-md);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--card-2) 88%, transparent);
+}
+
+.pt-media__frame {
+  position: absolute;
+  inset: 14%;
+  border: 2px solid var(--pri-2);
+  border-radius: 16px;
+  box-shadow: 0 0 0 9999px var(--c-black-28);
+  pointer-events: none;
+}

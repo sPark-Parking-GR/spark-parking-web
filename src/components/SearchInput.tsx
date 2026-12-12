@@ -2,6 +2,7 @@
 
 import { Search } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useTranslations } from 'next-intl'
 import { useTransition } from 'react'
 import { Spinner } from './Spinner'
 import { useDebouncedCallback } from '@/lib/use-debounced-callback'
@@ -15,14 +16,16 @@ interface Props {
 
 export function SearchInput({
   param = 'q',
-  placeholder = 'Search…',
+  placeholder,
   resetParams = ['skip'],
   delay = 350,
 }: Props) {
+  const t = useTranslations('portal.search')
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isPending, startTransition] = useTransition()
+  const label = placeholder ?? t('placeholder')
 
   const commit = useDebouncedCallback((term: string) => {
     const params = new URLSearchParams(searchParams)
@@ -34,17 +37,18 @@ export function SearchInput({
   }, delay)
 
   return (
-    <div className="search-field">
-      <Search size={16} strokeWidth={2} className="search-field__icon" aria-hidden="true" />
+    <div className="pt-search" role="search">
+      <Search size={17} strokeWidth={1.8} aria-hidden="true" />
       <input
-        className="input search-field__input"
+        className="pt-search__input"
         type="search"
         defaultValue={searchParams.get(param) ?? ''}
-        placeholder={placeholder}
-        aria-label={placeholder}
+        placeholder={label}
+        aria-label={label}
+        aria-busy={isPending ? true : undefined}
         onChange={(e) => commit(e.target.value)}
       />
-      {isPending ? <Spinner size={15} className="search-field__spinner" /> : null}
+      {isPending ? <Spinner size={15} className="pt-search__spin" /> : null}
     </div>
   )
 }

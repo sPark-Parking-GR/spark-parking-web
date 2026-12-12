@@ -1,10 +1,13 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useId, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
+import { TextareaField } from './portal/TextareaField'
 import {
   eraseMobileUserAction,
   reactivateMobileUserAction,
@@ -40,6 +43,8 @@ export function MobileUserActions({ id, email, status }: Props) {
   const tErrors = useTranslations('adminMobileUsers')
   const tCommon = useTranslations('adminLifecycle')
   const router = useRouter()
+  const reasonId = useId()
+  const confirmEmailId = useId()
   const [kind, setKind] = useState<ActionKind | null>(null)
   const [reason, setReason] = useState('')
   const [confirmEmail, setConfirmEmail] = useState('')
@@ -95,12 +100,12 @@ export function MobileUserActions({ id, email, status }: Props) {
 
   return (
     <>
-      <div className="row-actions">
+      <div className="pt-cluster">
         {actions.map((action) => (
           <button
             key={action}
             type="button"
-            className={`btn btn--sm ${action === 'reactivate' ? 'btn--secondary' : 'btn--danger'}`}
+            className={`pt-btn${action === 'reactivate' ? '' : ' pt-btn--danger-soft'}`}
             onClick={() => open(action)}
           >
             {t(`${action}.trigger`)}
@@ -110,58 +115,55 @@ export function MobileUserActions({ id, email, status }: Props) {
 
       {kind ? (
         <Modal open onClose={pending ? () => undefined : close} title={t(`${kind}.title`)}>
-          <p className="modal__text">{t(`${kind}.text`, { email })}</p>
+          <p className="pt-modal__text">{t(`${kind}.text`, { email })}</p>
 
-          {kind === 'erase' ? (
-            <p className="form-banner form-banner--error" role="note">
-              {t('erase.irreversible')}
-            </p>
-          ) : null}
+          <div className="pt-stack">
+            {kind === 'erase' ? <Notice tone="bad">{t('erase.irreversible')}</Notice> : null}
 
-          <div className="field">
-            <span className="field__label">{tCommon('reasonLabel')}</span>
-            <textarea
-              className="input input--textarea"
+            <TextareaField
+              id={reasonId}
+              label={tCommon('reasonLabel')}
+              required
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={setReason}
               placeholder={tCommon('reasonPlaceholder')}
               maxLength={500}
               disabled={pending}
+              invalid={reasonInvalid}
+              invalidMessage={tCommon('validation.reasonRequired')}
             />
-            {reasonInvalid ? (
-              <span className="field__error">{tCommon('validation.reasonRequired')}</span>
+
+            {kind === 'erase' ? (
+              <Field id={confirmEmailId} label={t('erase.confirmEmailLabel', { email })}>
+                <input
+                  id={confirmEmailId}
+                  className="pt-input"
+                  type="text"
+                  value={confirmEmail}
+                  onChange={(e) => setConfirmEmail(e.target.value)}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={pending}
+                />
+              </Field>
+            ) : null}
+
+            {error ? (
+              <Notice tone="bad" role="alert">
+                {error}
+              </Notice>
             ) : null}
           </div>
 
-          {kind === 'erase' ? (
-            <label className="field">
-              <span className="field__label">{t('erase.confirmEmailLabel', { email })}</span>
-              <input
-                className="input"
-                type="text"
-                value={confirmEmail}
-                onChange={(e) => setConfirmEmail(e.target.value)}
-                autoComplete="off"
-                spellCheck={false}
-                disabled={pending}
-              />
-            </label>
-          ) : null}
-
-          {error ? (
-            <p className="form-banner form-banner--error" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          <div className="modal__footer">
-            <button type="button" className="btn btn--secondary" onClick={close} disabled={pending}>
+          <div className="pt-modal__foot">
+            <button type="button" className="pt-btn" onClick={close} disabled={pending}>
               {tCommon('cancel')}
             </button>
             <button
               type="button"
-              className={kind === 'reactivate' ? 'btn btn--primary' : 'btn btn--danger-solid'}
+              className={`pt-btn ${kind === 'reactivate' ? 'pt-btn--pri' : 'pt-btn--danger'}`}
               disabled={pending || reasonInvalid || emailMismatch}
+              aria-busy={pending}
               onClick={submit}
             >
               {pending ? (

@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Modal } from './Modal'
 import { Spinner } from './Spinner'
+import { Field, describedBy } from './portal/Field'
+import { Notice } from './portal/Notice'
 import { rejectRequestAction } from '@/lib/lifecycle-actions'
 
 interface Props {
@@ -22,6 +24,8 @@ export function RejectRequestButton({ id, resourceLabel }: Props) {
   const [pending, startTransition] = useTransition()
 
   const reasonInvalid = reason.trim().length === 0
+  const fieldId = `reject-reason-${id}`
+  const hint = reasonInvalid ? tCommon('validation.reasonRequired') : undefined
 
   const submit = () => {
     setError(null)
@@ -38,37 +42,39 @@ export function RejectRequestButton({ id, resourceLabel }: Props) {
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--danger" onClick={() => setOpen(true)}>
+      <button
+        type="button"
+        className="pt-btn pt-btn--sm pt-btn--danger-soft"
+        onClick={() => setOpen(true)}
+      >
         {t('trigger')}
       </button>
 
       <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle')}>
-        <p className="modal__text">{t('body', { resource: resourceLabel })}</p>
+        <p className="pt-modal__text">{t('body', { resource: resourceLabel })}</p>
 
-        <div className="field">
-          <span className="field__label">{t('reasonLabel')}</span>
+        <Field id={fieldId} label={t('reasonLabel')} help={hint}>
           <textarea
-            className="input input--textarea"
+            id={fieldId}
+            className="pt-input"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder={tCommon('reasonPlaceholder')}
             disabled={pending}
+            aria-describedby={describedBy(fieldId, { help: hint })}
           />
-          {reasonInvalid ? (
-            <span className="field__error">{tCommon('validation.reasonRequired')}</span>
-          ) : null}
-        </div>
+        </Field>
 
         {error ? (
-          <p className="form-banner form-banner--error" role="alert">
+          <Notice tone="bad" role="alert">
             {error}
-          </p>
+          </Notice>
         ) : null}
 
-        <div className="modal__footer">
+        <div className="pt-modal__foot">
           <button
             type="button"
-            className="btn btn--secondary"
+            className="pt-btn"
             onClick={() => setOpen(false)}
             disabled={pending}
           >
@@ -76,8 +82,9 @@ export function RejectRequestButton({ id, resourceLabel }: Props) {
           </button>
           <button
             type="button"
-            className="btn btn--danger-solid"
+            className="pt-btn pt-btn--danger"
             disabled={pending || reasonInvalid}
+            aria-busy={pending ? true : undefined}
             onClick={submit}
           >
             {pending ? (

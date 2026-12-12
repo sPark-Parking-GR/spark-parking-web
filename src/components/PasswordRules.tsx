@@ -11,8 +11,8 @@ export function PasswordRules({ password }: { password: string }) {
   const ok = password.length >= PASSWORD_MIN
 
   return (
-    <ul className="pf-rules">
-      <li className={ok ? 'pf-rules__ok' : undefined}>
+    <ul className="pt-rules">
+      <li className={ok ? 'pt-rules__ok' : undefined}>
         {ok ? (
           <Check size={14} strokeWidth={2.6} aria-hidden="true" />
         ) : (

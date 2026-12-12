@@ -1,18 +1,19 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { AlertTriangle } from 'lucide-react'
 import { ORG_PERMISSIONS, isStaffGrantableScope } from '@spark/types'
 import type { OrgPermission } from '@spark/types'
-
-const STAFF_EDITABLE_PERMISSIONS = ORG_PERMISSIONS.filter(isStaffGrantableScope)
-import { Modal } from './Modal'
-import { Spinner } from './Spinner'
 import { setMemberScopesAction } from '@/lib/team-actions'
 import { SCOPE_I18N_KEY } from '@/lib/team-types'
+import { ConfirmDialog } from './portal/ConfirmDialog'
+import { Notice } from './portal/Notice'
+import { useConfirmAction } from './portal/useConfirmAction'
+import type { ConfirmOutcome } from './portal/useConfirmAction'
+
+const STAFF_EDITABLE_PERMISSIONS = ORG_PERMISSIONS.filter(isStaffGrantableScope)
 
 interface Props {
   operatorId: string
@@ -25,10 +26,30 @@ export function TeamMemberScopesButton({ operatorId, userId, email, scopes }: Pr
   const tCommon = useTranslations('team')
   const t = useTranslations('team.scopesEditor')
   const router = useRouter()
-  const [open, setOpen] = useState(false)
   const [selected, setSelected] = useState<Set<OrgPermission>>(() => new Set(scopes))
-  const [error, setError] = useState<{ message: string; isFeatureRequired: boolean } | null>(null)
-  const [pending, startTransition] = useTransition()
+  const edit = useConfirmAction({
+    successMessage: t('done'),
+    onSuccess: () => router.refresh(),
+    run: async (): Promise<ConfirmOutcome> => {
+      const result = await setMemberScopesAction(operatorId, userId, Array.from(selected))
+      if (result.ok) return { ok: true }
+      const message = result.detail ?? tCommon(result.errorKey)
+      return {
+        ok: false,
+        error:
+          result.errorKey === 'errors.featureRequired' ? (
+            <>
+              {message}{' '}
+              <Link href="/dashboard/billing" className="pt-btn pt-btn--sm">
+                {tCommon('upgradeCta')}
+              </Link>
+            </>
+          ) : (
+            message
+          ),
+      }
+    },
+  })
 
   function toggle(scope: OrgPermission) {
     setSelected((prev) => {
@@ -41,94 +62,46 @@ export function TeamMemberScopesButton({ operatorId, userId, email, scopes }: Pr
 
   function openModal() {
     setSelected(new Set(scopes))
-    setError(null)
-    setOpen(true)
-  }
-
-  const submit = () => {
-    setError(null)
-    startTransition(async () => {
-      const result = await setMemberScopesAction(operatorId, userId, Array.from(selected))
-      if (!result.ok) {
-        setError({
-          message: result.detail ?? tCommon(result.errorKey),
-          isFeatureRequired: result.errorKey === 'errors.featureRequired',
-        })
-        return
-      }
-      setOpen(false)
-      router.refresh()
-    })
+    edit.openDialog()
   }
 
   return (
     <>
-      <button type="button" className="btn btn--sm btn--secondary" onClick={openModal}>
+      <button type="button" className="pt-btn pt-btn--sm" onClick={openModal}>
         {t('trigger')}
       </button>
 
-      <Modal open={open} onClose={() => setOpen(false)} title={t('modalTitle', { email })} wide>
-        <p className="form-banner form-banner--warning" role="status">
-          <AlertTriangle size={16} strokeWidth={2} aria-hidden="true" />
+      <ConfirmDialog
+        {...edit.dialogProps}
+        title={t('modalTitle', { email })}
+        wide
+        cancelLabel={t('cancel')}
+        confirmLabel={t('confirm')}
+        pendingLabel={t('confirming')}
+      >
+        <Notice tone="warn" role="status">
           {t('signOutWarning', { email })}
-        </p>
-
-        {error ? (
-          <p className="form-banner form-banner--error" role="alert">
-            {error.isFeatureRequired ? (
-              <span className="form-banner__body">
-                <span>{error.message}</span>
-                <Link href="/dashboard/billing" className="btn btn--sm btn--secondary">
-                  {tCommon('upgradeCta')}
-                </Link>
-              </span>
-            ) : (
-              error.message
-            )}
-          </p>
-        ) : null}
-
-        <div className="assign-rows">
+        </Notice>
+        <div className="pt-stack">
           {STAFF_EDITABLE_PERMISSIONS.map((scope) => {
             const key = SCOPE_I18N_KEY[scope]
             return (
-              <label key={scope} className="assign-row checkbox-label">
+              <label key={scope} className="pt-check">
                 <input
                   type="checkbox"
                   checked={selected.has(scope)}
                   onChange={() => toggle(scope)}
-                  disabled={pending}
+                  disabled={edit.dialogProps.pending}
                 />
-                <span className="assign-row__field">
-                  <span className="field__label">{t(`scopes.${key}.label`)}</span>
-                  <span className="text-secondary">{t(`scopes.${key}.description`)}</span>
+                <span className="pt-stack">
+                  <span>{t(`scopes.${key}.label`)}</span>
+                  <span className="pt-dim pt-small">{t(`scopes.${key}.description`)}</span>
                 </span>
               </label>
             )
           })}
         </div>
-
-        <div className="modal__footer">
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => setOpen(false)}
-            disabled={pending}
-          >
-            {t('cancel')}
-          </button>
-          <button type="button" className="btn btn--primary" disabled={pending} onClick={submit}>
-            {pending ? (
-              <>
-                <Spinner size={15} />
-                {t('confirming')}
-              </>
-            ) : (
-              t('confirm')
-            )}
-          </button>
-        </div>
-      </Modal>
+      </ConfirmDialog>
     </>
   )
 }

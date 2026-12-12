@@ -1,20 +1,35 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../../messages/en.json'
+import { ToastProvider } from '@/components/portal/Toast'
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}))
 
 const updateProfileAction = vi.hoisted(() => vi.fn())
 const changePasswordAction = vi.hoisted(() => vi.fn())
 const requestOwnPasswordResetAction = vi.hoisted(() => vi.fn())
+const signOutEverywhereAction = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/profile-actions', () => ({
   updateProfileAction,
   changePasswordAction,
   requestOwnPasswordResetAction,
+  signOutEverywhereAction,
 }))
+vi.mock('@/lib/mfa-actions', () => ({
+  startOwnTwoStepSetupAction: vi.fn(),
+  confirmOwnTwoStepSetupAction: vi.fn(),
+  regenerateRecoveryCodesAction: vi.fn(),
+  disableTwoStepAction: vi.fn(),
+}))
+
+const MFA_OFF = { enabled: false, enabledAt: null, required: false, recoveryCodesRemaining: 0 }
 
 import { ProfileView } from './ProfileView'
 
@@ -23,7 +38,14 @@ const EMAIL = 'anna@centralpark.gr'
 function renderProfile(initialName = 'Anna Papadaki') {
   render(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <ProfileView email={EMAIL} initialName={initialName} roleLabel="Operator admin" />
+      <ToastProvider>
+        <ProfileView
+          email={EMAIL}
+          initialName={initialName}
+          roleLabel="Operator admin"
+          mfa={MFA_OFF}
+        />
+      </ToastProvider>
     </NextIntlClientProvider>,
   )
   return userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
@@ -39,6 +61,7 @@ beforeEach(() => {
   updateProfileAction.mockReset()
   changePasswordAction.mockReset()
   requestOwnPasswordResetAction.mockReset()
+  signOutEverywhereAction.mockReset()
 })
 
 afterEach(() => {
@@ -61,6 +84,22 @@ describe('profile details', () => {
     await user.click(screen.getByRole('button', { name: 'Discard' }))
     expect(nameField()).toHaveValue('Anna Papadaki')
     expect(screen.getByText('All changes saved')).toBeInTheDocument()
+  })
+
+  it('warns before the page unloads while the name is unsaved, and stops after Discard', async () => {
+    const user = renderProfile()
+    const unload = () => {
+      const event = new Event('beforeunload', { cancelable: true })
+      window.dispatchEvent(event)
+      return event.defaultPrevented
+    }
+
+    expect(unload()).toBe(false)
+    await user.type(nameField(), ' Jr')
+    expect(unload()).toBe(true)
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }))
+    expect(unload()).toBe(false)
   })
 
   it('follows the name live in the identity card, including the initials', async () => {
@@ -147,7 +186,7 @@ describe('profile without a saved name', () => {
 
     expect(card).toHaveTextContent('AN')
     expect(card.querySelectorAll('small')).toHaveLength(0)
-    expect(card.querySelector('.pf-idc__fallback')).toHaveTextContent(EMAIL)
+    expect(card.querySelector('.pt-idc__fallback')).toHaveTextContent(EMAIL)
     expect(screen.getByText('Add your name', { selector: 'b' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /Add your name/ }))
@@ -159,7 +198,7 @@ describe('profile without a saved name', () => {
     await user.type(nameField(), 'Anna Papadaki')
 
     const card = screen.getByRole('complementary')
-    expect(card.querySelector('.pf-idc__fallback')).toBeNull()
+    expect(card.querySelector('.pt-idc__fallback')).toBeNull()
     expect(card).toHaveTextContent(EMAIL)
   })
 })
@@ -172,7 +211,9 @@ describe('password flow', () => {
   it('pairs the credentials for password managers with a hidden username', () => {
     const { container } = render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <ProfileView email={EMAIL} initialName="A" roleLabel="Operator admin" />
+        <ToastProvider>
+          <ProfileView email={EMAIL} initialName="A" roleLabel="Operator admin" mfa={MFA_OFF} />
+        </ToastProvider>
       </NextIntlClientProvider>,
     )
 
@@ -303,5 +344,44 @@ describe('reset link panel', () => {
     await user.click(screen.getByRole('button', { name: 'Try again' }))
 
     expect(await screen.findByText(`Reset link sent to ${EMAIL}.`)).toBeInTheDocument()
+  })
+})
+
+describe('sign out everywhere', () => {
+  const trigger = () => screen.getByRole('button', { name: 'Sign out everywhere' })
+
+  it('warns that this device is signed out too, before doing anything', async () => {
+    const user = renderProfile()
+
+    await user.click(trigger())
+
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText(/including this one/)).toBeInTheDocument()
+    expect(signOutEverywhereAction).not.toHaveBeenCalled()
+  })
+
+  it('runs the action once confirmed', async () => {
+    signOutEverywhereAction.mockReturnValue(new Promise(() => undefined))
+    const user = renderProfile()
+
+    await user.click(trigger())
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out everywhere' }),
+    )
+
+    expect(signOutEverywhereAction).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the dialog open with the reason when the revocation was refused', async () => {
+    signOutEverywhereAction.mockResolvedValue({ ok: false, errorKey: 'errors.rateLimited' })
+    const user = renderProfile()
+
+    await user.click(trigger())
+    const dialog = screen.getByRole('dialog')
+    await user.click(within(dialog).getByRole('button', { name: 'Sign out everywhere' }))
+
+    expect(
+      await within(dialog).findByText('Too many attempts. Wait a minute and try again.'),
+    ).toBeInTheDocument()
   })
 })

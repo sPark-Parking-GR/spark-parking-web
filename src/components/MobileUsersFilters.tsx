@@ -23,9 +23,9 @@ export function MobileUsersFilters() {
   }
 
   return (
-    <div className="filter-bar">
+    <>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.statusAria')}
         value={searchParams.get('status') ?? ''}
         onChange={(e) => setParam('status', e.target.value)}
@@ -38,7 +38,7 @@ export function MobileUsersFilters() {
         ))}
       </select>
       <select
-        className="input filter-bar__select"
+        className="pt-select"
         aria-label={t('filters.providerAria')}
         value={searchParams.get('provider') ?? ''}
         onChange={(e) => setParam('provider', e.target.value)}
@@ -50,7 +50,7 @@ export function MobileUsersFilters() {
           </option>
         ))}
       </select>
-      {isPending ? <Spinner size={15} className="filter-bar__spinner" /> : null}
-    </div>
+      {isPending ? <Spinner size={15} /> : null}
+    </>
   )
 }

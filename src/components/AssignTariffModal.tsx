@@ -3,8 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { Info } from 'lucide-react'
+import { FieldInfo } from './FieldInfo'
 import { Modal } from './Modal'
+import { IconTile } from './portal/Card'
+import { Field } from './portal/Field'
+import { Notice } from './portal/Notice'
 import { Spinner } from './Spinner'
 import { VEHICLE_ICON } from './vehicle-icons'
 import type {
@@ -145,83 +148,78 @@ export function AssignTariffModal({
       onClose={onClose}
       title={title}
       wide
-      titleAccessory={
-        <span className="modal__info" tabIndex={0} data-tooltip={helpText}>
-          <Info size={16} strokeWidth={2} aria-label={helpText} />
-        </span>
-      }
+      titleAccessory={<FieldInfo text={helpText} pos="bottom" />}
     >
-      <p className="modal__text">{description}</p>
+      <p className="pt-modal__text">{description}</p>
 
-      {error ? (
-        <div className="form-banner form-banner--error" role="alert">
-          {error}
-        </div>
-      ) : null}
+      <div className="pt-stack">
+        {error ? (
+          <Notice tone="bad" role="alert">
+            {error}
+          </Notice>
+        ) : null}
 
-      <div className="assign-rows">
-        {ROWS.map((row) => {
-          const options = feasiblePlans(plans, row.vehicleType)
-          const value = selection[row.vehicleType] ?? NO_CHANGE
-          const hasPlan = value !== NO_CHANGE && value !== NO_PLAN
-          const Icon = VEHICLE_ICON[row.vehicleType.toLowerCase() as VehicleType]
-          return (
-            <div key={row.vehicleType} className="assign-row">
-              <span className={`assign-row__icon${hasPlan ? ' assign-row__icon--assigned' : ''}`}>
-                <Icon size={18} strokeWidth={2} aria-hidden="true" />
-              </span>
-              <label className="assign-row__field">
-                <span className="field__label">{row.label}</span>
-                <select
-                  className="input"
-                  value={value}
-                  onChange={(e) =>
-                    setSelection((prev) => ({ ...prev, [row.vehicleType]: e.target.value }))
-                  }
-                  disabled={pending}
-                >
-                  {isBulk ? <option value={NO_CHANGE}>{t('assignModal.noChange')}</option> : null}
-                  <option value={NO_PLAN}>{t('tariff.noPlan')}</option>
-                  {options.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-          )
-        })}
-      </div>
+        <ul className="pt-list">
+          {ROWS.map((row) => {
+            const options = feasiblePlans(plans, row.vehicleType)
+            const value = selection[row.vehicleType] ?? NO_CHANGE
+            const hasPlan = value !== NO_CHANGE && value !== NO_PLAN
+            const Icon = VEHICLE_ICON[row.vehicleType.toLowerCase() as VehicleType]
+            const selectId = `assign-${row.vehicleType}`
+            return (
+              <li key={row.vehicleType}>
+                <IconTile tone={hasPlan ? 'good' : 'neutral'} size="sm">
+                  <Icon size={18} strokeWidth={1.8} />
+                </IconTile>
+                <Field id={selectId} label={row.label} className="pt-grow">
+                  <select
+                    id={selectId}
+                    className="pt-select"
+                    value={value}
+                    onChange={(e) =>
+                      setSelection((prev) => ({ ...prev, [row.vehicleType]: e.target.value }))
+                    }
+                    disabled={pending}
+                  >
+                    {isBulk ? <option value={NO_CHANGE}>{t('assignModal.noChange')}</option> : null}
+                    <option value={NO_PLAN}>{t('tariff.noPlan')}</option>
+                    {options.map((plan) => (
+                      <option key={plan.id} value={plan.id}>
+                        {plan.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </li>
+            )
+          })}
+        </ul>
 
-      {isBulk ? (
-        <p className="assign-rows__footnote">{t('assignModal.bulkFallbackHint')}</p>
-      ) : (
-        <div className="assign-row assign-row--footnote">
-          <span className="assign-row__icon assign-row__icon--muted">
-            <Info size={18} strokeWidth={2} aria-hidden="true" />
-          </span>
-          <div className="assign-row__field">
-            <span className="field__label">{t('assignModal.allOtherVehicleTypes')}</span>
+        {isBulk ? (
+          <p className="pt-help">{t('assignModal.bulkFallbackHint')}</p>
+        ) : (
+          <p className="pt-help">
+            {t('assignModal.allOtherVehicleTypes')}:{' '}
             {defaultPlan ? (
-              <Link href={`/dashboard/tariffs/${defaultPlan.id}`} className="table-link">
+              <Link href={`/dashboard/tariffs/${defaultPlan.id}`} className="pt-tlink">
                 {defaultPlan.name}
               </Link>
             ) : (
-              <span className="text-secondary">{t('assignModal.noDefaultSet')}</span>
+              t('assignModal.noDefaultSet')
             )}
-          </div>
-        </div>
-      )}
+          </p>
+        )}
+      </div>
 
-      <div className="modal__footer">
-        <button type="button" className="btn btn--secondary" onClick={onClose} disabled={pending}>
+      <div className="pt-modal__foot">
+        <button type="button" className="pt-btn" onClick={onClose} disabled={pending}>
           {t('actions.cancel')}
         </button>
         <button
           type="button"
-          className="btn btn--primary"
+          className="pt-btn pt-btn--pri"
           disabled={pending}
+          aria-busy={pending ? true : undefined}
           onClick={handleSubmit}
         >
           {pending ? (

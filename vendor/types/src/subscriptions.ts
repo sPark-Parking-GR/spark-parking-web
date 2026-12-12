@@ -1,3 +1,5 @@
+import type { AnalyticsEntitlement } from './analytics-hub'
+
 /**
  * What an operator plan grants, and what the API reports about the plan an operator is on.
  *
@@ -12,8 +14,9 @@
  * one plan's JSON is indistinguishable from a feature nobody bought, and the failure is
  * silent in the direction that matters: the customer paid and the check returns false.
  *
- * Every member is wired to a real gate. A flag with no enforcement behind it sells nothing
- * and reads, to everyone downstream, exactly like one that does.
+ * Every member is wired to a real gate, except the one marked as listed ahead of its gate. A
+ * flag with no enforcement behind it sells nothing and reads, to everyone downstream, exactly
+ * like one that does, so no plan grants it until its gate exists.
  */
 export const SUBSCRIPTION_FEATURES = [
   /** Unlocks period-over-period comparison on the reporting surface. */
@@ -30,6 +33,16 @@ export const SUBSCRIPTION_FEATURES = [
    * versus outgrown — beyond the API's ability to say.
    */
   'team.management',
+  /**
+   * Unlocks the full ratings surface for an operator: every review with filters, the star
+   * distribution, per-amenity averages, trend, area benchmark and owner replies.
+   */
+  'ratings.insights',
+  /**
+   * Unlocks the advanced business-insights views: long daily series, the funnel, the area
+   * benchmark.
+   */
+  'insights.advanced',
 ] as const
 
 export type SubscriptionFeature = (typeof SUBSCRIPTION_FEATURES)[number]
@@ -54,6 +67,8 @@ export type Entitlements = {
   features: SubscriptionFeature[]
   /** The platform's take on a booking, in basis points of the stay total. */
   commissionBps: number
+  /** Which analytics sections the plan serves to the operator's owners and to its staff. */
+  analytics: AnalyticsEntitlement
 }
 
 /**
@@ -65,8 +80,43 @@ export type Entitlements = {
  */
 export type EntitlementOverride = Partial<Entitlements>
 
-/** Where the entitlements in force came from, so a surface can explain them. */
-export type EntitlementSource = 'exempt' | 'subscription' | 'subscription+override' | 'default'
+/**
+ * Where the entitlements in force came from, so a surface can explain them.
+ *
+ * `trial_expired` is a TRIALING subscription past its end while billing is switched on: the
+ * entitlements it carries grant nothing new (every limit 0, no features) until a plan is
+ * chosen. Nothing already created is removed or unpublished.
+ */
+export type EntitlementSource =
+  'exempt' | 'subscription' | 'subscription+override' | 'default' | 'trial_expired'
+
+/**
+ * The operator's trial, when the live subscription is one. `expired` is the calendar fact;
+ * whether it is enforced is what `EntitlementSource` says (`trial_expired`), because expiry
+ * is not enforced while billing is switched off and there is no way to pay.
+ */
+export interface OperatorTrialStatus {
+  /** ISO 8601. */
+  endsAt: string
+  /** Whole days left, rounded up; 0 once it has ended. */
+  daysLeft: number
+  expired: boolean
+}
+
+/**
+ * The plan-usage answer every operator member may read, billing switched on or off, so the
+ * dashboard's create buttons can say up front what the API would refuse.
+ */
+export interface OperatorPlanUsage {
+  operatorId: string
+  planCode: string | null
+  planName: string | null
+  status: SubscriptionStatus | null
+  source: EntitlementSource
+  entitlements: Entitlements
+  usage: OperatorUsage
+  trial: OperatorTrialStatus | null
+}
 
 export interface OperatorUsage {
   facilities: number
@@ -95,6 +145,8 @@ export interface PlanView {
   entitlements: Entitlements
   isPublic: boolean
   sortOrder: number
+  /** Length of the trial this plan grants a new operator; only the `trial` plan uses it. */
+  trialDays: number | null
   lifecycleStatus: SubscriptionLifecycleStatus
   subscribers: number
 }

@@ -1,49 +1,26 @@
-import type { CSSProperties } from 'react'
-
-const sk = (width: string | number, height: number, extra: CSSProperties = {}): CSSProperties => ({
-  width,
-  height,
-  ...extra,
-})
+import { Skeleton } from '@/components/Skeleton'
 
 const BAR_HEIGHTS = [38, 52, 44, 61, 57, 70, 48, 66, 74, 62, 80, 72]
+const BAR_RADIUS = '6px 6px 2px 2px'
 
-export function KpiSkeleton({ index }: { index: number }) {
-  return (
-    <article
-      className="ov-card ov-kpi"
-      style={{ '--i': index } as CSSProperties}
-      aria-hidden="true"
-      data-state="loading"
-    >
-      <div className="ov-kpi__top">
-        <span className="ov-sk" style={sk(36, 36, { borderRadius: 11 })} />
-        <span className="ov-sk" style={sk(`${50 + ((index * 13) % 30)}%`, 12)} />
-      </div>
-      <div>
-        <span className="ov-sk" style={sk(`${44 + ((index * 17) % 34)}%`, 28)} />
-        <span className="ov-sk" style={sk('34%', 10, { marginTop: 12 })} />
-      </div>
-    </article>
-  )
-}
+const block = { display: 'block' } as const
 
 export function ChartSkeleton() {
   return (
-    <div className="ov-chart" aria-hidden="true" data-state="loading">
-      <div className="ov-sk-ylabels">
+    <div className="pt-chart" aria-hidden="true" data-state="loading">
+      <div className="pt-chart__sk-y">
         {[0, 1, 2].map((i) => (
-          <span key={i} className="ov-sk" style={sk(40, 10)} />
+          <Skeleton key={i} width={40} height={10} style={block} />
         ))}
       </div>
-      <div className="ov-sk-bars">
+      <div className="pt-chart__sk-bars">
         {BAR_HEIGHTS.map((h, i) => (
-          <span key={i} className="ov-sk" style={{ height: `${h}%` }} />
+          <Skeleton key={i} height={`${h}%`} radius={BAR_RADIUS} style={block} />
         ))}
       </div>
-      <div className="ov-sk-xlabels">
+      <div className="pt-chart__sk-x">
         {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="ov-sk" style={sk(44, 10)} />
+          <Skeleton key={i} width={44} height={10} style={block} />
         ))}
       </div>
     </div>
@@ -53,36 +30,18 @@ export function ChartSkeleton() {
 export function GaugeSkeleton() {
   return (
     <>
-      <div className="ov-gauge" aria-hidden="true" data-state="loading">
+      <div className="pt-gauge" aria-hidden="true" data-state="loading">
         <svg viewBox="0 0 200 112">
-          <path className="ov-gauge__trk ov-gauge__trk--sk" d="M16 100a84 84 0 0 1 168 0" />
+          <path className="pt-gauge__trk pt-gauge__trk--idle" d="M16 100a84 84 0 0 1 168 0" />
         </svg>
-        <div className="ov-gauge__num">
-          <span className="ov-sk" style={sk(84, 34, { margin: '0 auto' })} />
+        <div className="pt-gauge__num">
+          <Skeleton width={84} height={34} style={{ ...block, margin: '0 auto' }} />
         </div>
       </div>
-      <div className="ov-occ-side" aria-hidden="true">
-        <span className="ov-sk" style={sk(170, 12)} />
-        <span className="ov-sk" style={sk(120, 10)} />
+      <div className="pt-side" aria-hidden="true">
+        <Skeleton width={170} height={12} style={block} />
+        <Skeleton width={120} height={10} style={block} />
       </div>
     </>
-  )
-}
-
-export function BookingsSkeleton() {
-  return (
-    <div className="ov-bk-sk" aria-hidden="true" data-state="loading">
-      {[0, 1, 2, 3, 4].map((i) => (
-        <div className="ov-bk-sk__row" key={i}>
-          <span className="ov-sk" style={sk(40, 40, { borderRadius: 12, flex: 'none' })} />
-          <div className="ov-bk-sk__lines">
-            <span className="ov-sk" style={sk(`${42 + ((i * 19) % 30)}%`, 12)} />
-            <span className="ov-sk" style={sk(`${24 + ((i * 11) % 20)}%`, 10)} />
-          </div>
-          <span className="ov-sk" style={sk(56, 12)} />
-          <span className="ov-sk" style={sk(84, 24, { borderRadius: 99 })} />
-        </div>
-      ))}
-    </div>
   )
 }

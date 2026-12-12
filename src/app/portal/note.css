@@ -1,0 +1,190 @@
+/* ===== notes and panels ===== */
+.pt-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: var(--fs-sm);
+  border: 1px solid color-mix(in srgb, var(--tc, var(--pri-text)) 35%, transparent);
+  background: var(--tb, var(--pri-soft));
+  color: var(--fg);
+  animation: pt-rise var(--dur-slow) var(--ease-spring);
+}
+
+.pt-note > svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--tc, var(--pri-text));
+}
+
+.pt-note__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.pt-note__body b {
+  display: block;
+  font-weight: 700;
+}
+
+.pt-note__body p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.pt-note--shake {
+  animation: pt-shake var(--dur-enter) cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Leaves by collapsing; the owner removes it on animationend. */
+.pt-note--leaving {
+  overflow: hidden;
+  pointer-events: none;
+  animation: pt-note-out var(--dur-slow) var(--ease-out) both;
+}
+
+/* A row of inline actions under the note text, and one such action (a link or a text button). */
+.pt-note__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pt-note__action {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pt-note__action:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.pt-note__action--neutral {
+  color: var(--fg);
+}
+
+.pt-note__body > .pt-note__action {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+.pt-note button:not([class]) {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  margin-left: 6px;
+  min-height: 24px;
+}
+
+/* Dashed action row: text on the left, one action on the right. */
+.pt-panel {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1px dashed var(--line-hi);
+  border-radius: 14px;
+  background: var(--card-2);
+}
+
+.pt-panel__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.pt-panel__text b {
+  display: block;
+  font-size: var(--fs-md);
+}
+
+.pt-panel__text p {
+  margin: 2px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.pt-panel--spaced {
+  margin-top: 24px;
+}
+
+.pt-panel--good {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--good) 35%, transparent);
+  background: var(--good-bg);
+}
+
+.pt-panel--warn {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  background: var(--warn-bg);
+}
+
+@container content (max-width: 639px) {
+  .pt-panel {
+    flex-wrap: wrap;
+    padding: 16px;
+  }
+
+  .pt-panel .pt-btn {
+    width: 100%;
+  }
+}
+
+@keyframes pt-shake {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  40% {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
+
+  55% {
+    transform: translateX(-4px);
+  }
+
+  70% {
+    transform: translateX(3px);
+  }
+
+  85% {
+    transform: translateX(-2px);
+  }
+
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pt-note-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 160px;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+    max-height: 0;
+    padding-block: 0;
+    margin-bottom: 0;
+    border-width: 0;
+  }
+}

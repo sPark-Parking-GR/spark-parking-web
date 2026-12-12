@@ -1,58 +1,52 @@
-import {
-  BookingsSkeleton,
-  ChartSkeleton,
-  GaugeSkeleton,
-  KpiSkeleton,
-} from '@/components/dashboard-overview/Skeletons'
+import { getTranslations } from 'next-intl/server'
+import { ChartSkeleton, GaugeSkeleton } from '@/components/dashboard-overview/Skeletons'
+import { PageLoading } from '@/components/portal/PageLoading'
+import { ListSkeleton, Skeleton, StatCardSkeleton } from '@/components/Skeleton'
 
-export default function Loading() {
+const KPI_COUNT = 5
+
+function CardHeadBar({ width }: { width: number }) {
   return (
-    <div className="ov" aria-busy="true">
-      <header className="ov-phead">
-        <div>
-          <span className="ov-sk" style={{ width: 180, height: 34, display: 'block' }} />
-          <span
-            className="ov-sk"
-            style={{ width: 280, height: 14, display: 'block', marginTop: 10 }}
-          />
-        </div>
-        <span className="ov-sk" style={{ width: 330, height: 44, borderRadius: 12 }} />
-      </header>
-      <section className="ov-kpis" data-count={5}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <KpiSkeleton key={i} index={i} />
+    <div className="pt-chead pt-chead--flat">
+      <div className="pt-chead__grow">
+        <Skeleton width={width} height={16} style={{ display: 'block' }} />
+      </div>
+    </div>
+  )
+}
+
+export default async function Loading() {
+  const t = await getTranslations('overview')
+
+  return (
+    <PageLoading
+      title={t('title')}
+      description={t('description')}
+      actions={<Skeleton width={330} height={44} radius={12} />}
+    >
+      <section className="pt-kpis" data-count={KPI_COUNT}>
+        {Array.from({ length: KPI_COUNT }, (_, i) => (
+          <StatCardSkeleton key={i} index={i} />
         ))}
       </section>
-      <div className="ov-row2">
-        <section className="ov-card ov-section">
-          <div className="ov-chead">
-            <div className="ov-chead__grow">
-              <span className="ov-sk" style={{ width: 120, height: 16, display: 'block' }} />
-            </div>
-          </div>
-          <div className="ov-chart-body">
+      <div className="pt-row2">
+        <section className="pt-card">
+          <CardHeadBar width={120} />
+          <div className="pt-cbody pt-cbody--chart">
             <ChartSkeleton />
           </div>
         </section>
-        <section className="ov-card ov-section">
-          <div className="ov-chead">
-            <div className="ov-chead__grow">
-              <span className="ov-sk" style={{ width: 120, height: 16, display: 'block' }} />
-            </div>
-          </div>
-          <div className="ov-occ-body">
+        <section className="pt-card">
+          <CardHeadBar width={120} />
+          <div className="pt-cbody pt-cbody--center">
             <GaugeSkeleton />
           </div>
         </section>
       </div>
-      <section className="ov-card ov-section">
-        <div className="ov-chead">
-          <div className="ov-chead__grow">
-            <span className="ov-sk" style={{ width: 160, height: 16, display: 'block' }} />
-          </div>
-        </div>
-        <BookingsSkeleton />
+      <section className="pt-card">
+        <CardHeadBar width={160} />
+        <ListSkeleton />
       </section>
-    </div>
+    </PageLoading>
   )
 }

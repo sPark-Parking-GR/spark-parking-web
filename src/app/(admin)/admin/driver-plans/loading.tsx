@@ -1,11 +1,15 @@
-import { PageHeader } from '@/components/PageHeader'
-import { TableSkeleton } from '@/components/Skeleton'
+import { getTranslations } from 'next-intl/server'
+import { PageLoading } from '@/components/portal/PageLoading'
+import { Skeleton, TableSkeleton } from '@/components/Skeleton'
+import { Toolbar } from '@/components/portal/Toolbar'
 
-export default function Loading() {
+export default async function Loading() {
+  const t = await getTranslations('driverPlans')
+
   return (
-    <>
-      <PageHeader title="Driver plans" description="Manage rider subscription plans and perks." />
+    <PageLoading title={t('list.title')} description={t('list.description')}>
+      <Toolbar count={<Skeleton width={70} height={13} />} />
       <TableSkeleton rows={6} columns={8} />
-    </>
+    </PageLoading>
   )
 }

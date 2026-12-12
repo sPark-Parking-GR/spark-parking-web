@@ -59,9 +59,17 @@ export interface IdentityAuditEntry {
   createdAt: string
 }
 
+export interface IdentityMfaState {
+  enabled: boolean
+  enabledAt: string | null
+  /** Reset by an administrator and not set up again yet: the next sign-in must enrol. */
+  enrollmentRequired: boolean
+}
+
 export interface IdentityUserDetail extends IdentityUserSummary {
   updatedAt: string
   sessionsValidFrom: string | null
+  mfa: IdentityMfaState
   lifecycleChangedAt: string | null
   lifecycleChangedBy: string | null
   lifecycleReason: string | null

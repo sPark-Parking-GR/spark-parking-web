@@ -32,7 +32,7 @@ export function MultiSelectControl({
 
   return (
     <div
-      className="segmented"
+      className="pt-chips"
       role="group"
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
@@ -44,13 +44,12 @@ export function MultiSelectControl({
           <button
             key={option.value}
             type="button"
-            className={`segmented__item${active ? ' segmented__item--active' : ''}`}
+            className="pt-chip"
             aria-pressed={active}
             disabled={disabled}
             onClick={() => toggle(option.value)}
           >
-            {Icon ? <Icon size={19} strokeWidth={2} aria-hidden="true" /> : null}
-            <span className="segmented__label">{option.label}</span>
+            {Icon ? <Icon size={16} strokeWidth={1.8} aria-hidden="true" /> : null} {option.label}
           </button>
         )
       })}
