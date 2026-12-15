@@ -51,6 +51,48 @@
   background: var(--pri-soft);
 }
 
+/* Leading checkbox column: as narrow as its box. */
+.pt-tbl .pt-c-select {
+  width: 1%;
+  padding-right: 0;
+}
+
+/* Phones hide the heads, so select-all is its own row above the stacked cards. */
+.pt-selectbar {
+  display: none;
+  padding: 4px 12px 8px;
+}
+
+@container content (max-width: 759px) {
+  .pt-selectbar {
+    display: block;
+  }
+
+  /* The checkbox rides the card's top corner so the primary cell keeps the card's first line. */
+  .pt-tbl--stack tbody tr:has(> .pt-c-select) {
+    position: relative;
+  }
+
+  .pt-tbl--stack td.pt-c-select {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0;
+    width: auto;
+  }
+
+  .pt-tbl--stack td.pt-c-select + td {
+    padding-bottom: 6px;
+    font-size: var(--fs-md);
+    text-align: left;
+    padding-right: 36px;
+  }
+
+  .pt-tbl--stack td.pt-c-select + td::before {
+    content: none;
+  }
+}
+
 /* The title link of a card stretches over the whole card; controls in the head sit above it. */
 .pt-cardlink {
   color: inherit;

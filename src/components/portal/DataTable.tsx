@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { BulkBar, RowCheck, SelectAllCheck, SelectionProvider } from './selection'
+import type { BulkAction } from './selection'
 import { SortedBody } from './SortedBody'
 import type { SortableRow } from './SortedBody'
 import { SortHeader } from './SortHeader'
@@ -56,6 +58,17 @@ interface Props<T> {
    * left out when the person cannot take it. A page that draws its own empty state omits this.
    */
   empty?: { icon: ReactNode; title: string; message?: string; action?: ReactNode }
+  /**
+   * Opt-in row selection with a toolbar of the operations this entity supports. `storageKey`
+   * keeps the picks across pages; `name` labels each row's checkbox for screen readers.
+   */
+  bulk?: {
+    storageKey: string
+    actions: BulkAction[]
+    name: (row: T) => string
+    /** Rows the operations cannot apply to (e.g. an invite already accepted) get no checkbox. */
+    selectable?: (row: T) => boolean
+  }
 }
 
 const isNumeric = (kind: DataColumn<unknown>['kind']) => kind === 'num' || kind === 'date'
@@ -74,6 +87,7 @@ export function DataTable<T>({
   linked,
   sort,
   empty,
+  bulk,
 }: Props<T>) {
   const sortable = columns.flatMap((col) => (col.sort ? [{ col, sort: col.sort }] : []))
   const keys = sortable.map(({ col }) => col.id)
@@ -82,6 +96,13 @@ export function DataTable<T>({
 
   const renderRow = (row: T) => (
     <tr key={rowKey(row)}>
+      {bulk ? (
+        <td className="pt-c-select">
+          {bulk.selectable?.(row) === false ? null : (
+            <RowCheck id={rowKey(row)} name={bulk.name(row)} />
+          )}
+        </td>
+      ) : null}
       {columns.map((col) => {
         const content = col.cell(row)
         if (col.kind === 'actions') {
@@ -121,7 +142,7 @@ export function DataTable<T>({
       }))
     : []
 
-  return (
+  const card = (
     <TableCard title={title} titleId={id} label={label} sub={sub} icon={icon} tone={tone}>
       {rows.length === 0 && empty ? (
         <StateBlock
@@ -139,9 +160,19 @@ export function DataTable<T>({
               options={sortable.map(({ col }) => ({ key: col.id, label: col.header }))}
             />
           ) : null}
+          {bulk ? (
+            <div className="pt-selectbar">
+              <SelectAllCheck>{label ?? title}</SelectAllCheck>
+            </div>
+          ) : null}
           <table className={`pt-tbl pt-tbl--stack${linked ? ' pt-tbl--rows' : ''}`}>
             <thead>
               <tr>
+                {bulk ? (
+                  <th scope="col" className="pt-c-select">
+                    <SelectAllCheck />
+                  </th>
+                ) : null}
                 {columns.map((col) => {
                   if (col.kind === 'actions') {
                     return (
@@ -185,5 +216,16 @@ export function DataTable<T>({
         </>
       )}
     </TableCard>
+  )
+
+  if (!bulk) return card
+  return (
+    <SelectionProvider
+      storageKey={bulk.storageKey}
+      ids={rows.filter((row) => bulk.selectable?.(row) !== false).map(rowKey)}
+    >
+      <BulkBar actions={bulk.actions} />
+      {card}
+    </SelectionProvider>
   )
 }

@@ -56,8 +56,8 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
     view: params.view,
   }
 
-  const toolbar = (count?: string) => (
-    <Toolbar count={count}>
+  const toolbar = () => (
+    <Toolbar>
       <SearchInput placeholder={t('list.searchPlaceholder')} />
       <FacilityFilters />
       <ViewToggle />
@@ -66,8 +66,9 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
 
   // The one-facility-per-operator cap is an operator-scoped rule; a platform admin picks
   // the owning operator explicitly, so creation is never gated here.
-  const header = (
+  const header = (count?: number) => (
     <PageHeader
+      count={count}
       title={t('list.title')}
       actions={
         <Link href="/admin/facilities/new" className="pt-btn pt-btn--pri">
@@ -81,7 +82,7 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
   if (isMap) {
     return (
       <div className="pt-page">
-        {header}
+        {header()}
         {toolbar()}
         <FacilityMapView
           filters={{ q: q || undefined, isActive, isPublished, kind }}
@@ -112,8 +113,8 @@ export default async function AdminFacilitiesPage({ searchParams }: PageProps) {
 
   return (
     <div className="pt-page">
-      {header}
-      {toolbar(t('list.count', { count: total }))}
+      {header(total)}
+      {toolbar()}
 
       {items.length === 0 ? (
         <EmptyState

@@ -34,7 +34,7 @@ export function OperatorMembersTable({
           <th scope="col" className="pt-r">
             {t('joined')}
           </th>
-          <th scope="col">
+          <th scope="col" className="pt-c-actions">
             <span className="pt-sr">{t('actions')}</span>
           </th>
         </tr>

@@ -5,7 +5,6 @@ import { getTranslations } from 'next-intl/server'
 import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
-import { Toolbar } from '@/components/portal/Toolbar'
 import { DriverPlanTable } from '@/components/DriverPlanTable'
 import { listDriverPlans } from '@/lib/driver-plan-api'
 import { ApiError, AuthRequiredError } from '@/lib/api'
@@ -37,6 +36,7 @@ export default async function AdminDriverPlansPage() {
   return (
     <div className="pt-page">
       <PageHeader
+        count={items.length}
         title={t('list.title')}
         description={t('list.description')}
         actions={
@@ -46,8 +46,6 @@ export default async function AdminDriverPlansPage() {
           </Link>
         }
       />
-
-      <Toolbar count={t('list.count', { count: items.length })} />
 
       {items.length === 0 ? (
         <EmptyState

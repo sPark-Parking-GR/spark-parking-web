@@ -32,7 +32,7 @@ export async function BookingTable({ items, basePath = '/dashboard/bookings' }: 
               {t('table.price')}
             </th>
             <th scope="col">{t('table.status')}</th>
-            <th scope="col">
+            <th scope="col" className="pt-c-actions">
               <span className="pt-sr">{t('table.action')}</span>
             </th>
           </tr>

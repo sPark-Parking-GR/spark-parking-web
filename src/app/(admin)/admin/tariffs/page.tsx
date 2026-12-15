@@ -68,6 +68,7 @@ export default async function AdminTariffsPage({ searchParams }: PageProps) {
   return (
     <div className="pt-page">
       <PageHeader
+        count={total}
         title={t('list.title')}
         description={t('list.description')}
         actions={
@@ -78,7 +79,7 @@ export default async function AdminTariffsPage({ searchParams }: PageProps) {
         }
       />
 
-      <Toolbar count={t('list.count', { count: total })}>
+      <Toolbar>
         <SearchInput placeholder={t('list.searchPlaceholder')} />
         <TariffOperatorFilter
           operators={operators.map((operator) => ({ id: operator.id, name: operator.name }))}

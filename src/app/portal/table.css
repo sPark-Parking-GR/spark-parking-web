@@ -1,11 +1,19 @@
 /* ===== table ===== */
+/*
+ * One scroll box per table, bounded in height, so a long list keeps its head in view (sticky
+ * `th`) and a wide one keeps its row actions in view (sticky `.pt-c-actions`). Short tables are
+ * unaffected: the cap only bites once the rows outgrow it.
+ */
 .pt-tblwrap {
-  padding: 6px 10px 10px;
-  overflow-x: auto;
+  --pt-pad-t: 6px;
+  --pt-tbl-max: min(72vh, 760px);
+  padding: 0 10px 10px;
+  overflow: auto;
+  max-height: var(--pt-tbl-max);
 }
 
 .pt-chead--flat + .pt-tblwrap {
-  padding-top: 14px;
+  --pt-pad-t: 14px;
 }
 
 .pt-tbl {
@@ -114,6 +122,48 @@
   text-align: right;
 }
 
+/* Sticky head: opaque so rows scroll beneath it; the sort buttons stay reachable. */
+.pt-tbl thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  background: var(--card);
+  /*
+   * The wrap has no top padding of its own: sticky offsets are measured inside padding, so the
+   * head carries that space itself and rows cannot scroll through a gap above it.
+   */
+  padding-top: calc(8px + var(--pt-pad-t, 6px));
+}
+
+/*
+ * Sticky actions: pinned to the right edge while the other columns scroll under it. Opaque, and
+ * it repaints the row's hover and selected tint, which would otherwise show through as a seam.
+ * Written as `td.`/`th.` so it outranks the whole-row-link rule that sets `position: relative`.
+ */
+.pt-tbl td.pt-c-actions,
+.pt-tbl th.pt-c-actions {
+  position: sticky;
+  right: 0;
+  background-color: var(--card);
+  box-shadow: -10px 0 8px -8px var(--c-black-60);
+}
+
+.pt-tbl td.pt-c-actions {
+  z-index: var(--z-raised);
+}
+
+.pt-tbl th.pt-c-actions {
+  z-index: calc(var(--z-raised) + 1);
+}
+
+.pt-tbl tbody tr:hover > td.pt-c-actions {
+  background-image: linear-gradient(var(--hover), var(--hover));
+}
+
+.pt-tbl tbody tr:has(.pt-check input:checked) > td.pt-c-actions {
+  background-image: linear-gradient(var(--pri-soft), var(--pri-soft));
+}
+
 .pt-c-actions > .pt-cluster {
   justify-content: flex-end;
   flex-wrap: nowrap;
@@ -166,6 +216,18 @@
 
   .pt-chead--flat + .pt-tblwrap {
     padding-top: 8px;
+  }
+
+  /* Stacked rows are cards that grow with the page: no inner scroll box, nothing to pin. */
+  .pt-tblwrap:has(.pt-tbl--stack) {
+    max-height: none;
+    overflow-y: visible;
+  }
+
+  .pt-tbl--stack td.pt-c-actions {
+    position: static;
+    background: none;
+    box-shadow: none;
   }
 
   /* Stacked rows: each row becomes a small card, cells labelled from data-label. */

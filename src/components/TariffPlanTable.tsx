@@ -138,7 +138,7 @@ export async function TariffPlanTable({
                     resourceLabel={item.name}
                     action="archive"
                     icon={<Archive size={18} strokeWidth={1.8} aria-hidden="true" />}
-                    triggerClassName="pt-ibtn"
+                    triggerClassName="pt-ibtn pt-ibtn--warn"
                     iconOnly
                   />
                 ) : null}

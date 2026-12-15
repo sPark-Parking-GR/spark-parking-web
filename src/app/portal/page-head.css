@@ -30,6 +30,13 @@
   overflow-wrap: anywhere;
 }
 
+.pt-phead__count {
+  margin-left: 0.5em;
+  color: var(--dim);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 .pt-phead p {
   margin: 6px 0 0;
   color: var(--muted);

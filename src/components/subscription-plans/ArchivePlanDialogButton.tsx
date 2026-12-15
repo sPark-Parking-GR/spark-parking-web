@@ -60,7 +60,7 @@ export function ArchivePlanDialogButton({ planName, iconOnly = false, labels, on
       {iconOnly ? (
         <button
           type="button"
-          className="pt-ibtn pt-ibtn--sm pt-ibtn--bad"
+          className="pt-ibtn pt-ibtn--sm pt-ibtn--warn"
           onClick={openDialog}
           aria-label={`${labels.trigger}: ${planName}`}
           data-tooltip={labels.tooltip}
@@ -68,7 +68,7 @@ export function ArchivePlanDialogButton({ planName, iconOnly = false, labels, on
           <Archive size={16} strokeWidth={1.8} aria-hidden="true" />
         </button>
       ) : (
-        <button type="button" className="pt-btn pt-btn--danger-soft" onClick={openDialog}>
+        <button type="button" className="pt-btn pt-btn--warn-soft" onClick={openDialog}>
           <Archive size={16} strokeWidth={1.8} aria-hidden="true" />
           {labels.trigger}
         </button>

@@ -35,7 +35,7 @@ export async function FacilityReportsTable({ items, canReview }: Props) {
               {t('table.created')}
             </th>
             {canReview ? (
-              <th scope="col">
+              <th scope="col" className="pt-c-actions">
                 <span className="pt-sr">{t('table.actions')}</span>
               </th>
             ) : null}

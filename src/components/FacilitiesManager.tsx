@@ -1,22 +1,27 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { Banknote, Eye, EyeOff, Pencil, Power, PowerOff, Rocket, Trash2 } from 'lucide-react'
 import { AssignTariffModal } from './AssignTariffModal'
 import { ActivePill, KindPill, PublishedPill } from './FacilityStatusPills'
-import { Spinner } from './Spinner'
 import { ConfirmDialog } from './portal/ConfirmDialog'
 import { Notice } from './portal/Notice'
+import {
+  BulkToolbar,
+  RowCheck,
+  SelectAllCheck,
+  SelectionProvider,
+  useSelection,
+} from './portal/selection'
 import { TableCard } from './portal/TableCard'
 import { useToast } from './portal/Toast'
 import { useConfirmAction } from './portal/useConfirmAction'
 import type { ConfirmOutcome } from './portal/useConfirmAction'
 import { bulkFacilityAction, getFacilityTariffAssignmentsAction } from '@/lib/facility-actions'
 import { sourceLabelKey } from '@/lib/facility-display'
-import { usePersistentSelection } from '@/lib/use-persistent-selection'
 import type {
   AdminFacilityListItem,
   AssignTariffInput,
@@ -32,12 +37,20 @@ interface Props {
   tariffPlans: FacilityTariffPlan[]
 }
 
-export function FacilitiesManager({ items, tariffPlans }: Props) {
+export function FacilitiesManager(props: Props) {
+  return (
+    <SelectionProvider storageKey={SELECTION_KEY} ids={props.items.map((item) => item.id)}>
+      <FacilitiesTable {...props} />
+    </SelectionProvider>
+  )
+}
+
+function FacilitiesTable({ items, tariffPlans }: Props) {
   const t = useTranslations('facilities')
   const router = useRouter()
   const { show } = useToast()
 
-  const [selected, setSelected] = usePersistentSelection(SELECTION_KEY)
+  const { selected, clear } = useSelection()
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [confirmIds, setConfirmIds] = useState<string[]>([])
@@ -48,31 +61,8 @@ export function FacilitiesManager({ items, tariffPlans }: Props) {
   } | null>(null)
   const [assignError, setAssignError] = useState<string | null>(null)
   const [assignLoading, setAssignLoading] = useState(false)
-  const headerCheck = useRef<HTMLInputElement>(null)
-
-  const allSelected = items.length > 0 && items.every((i) => selected.has(i.id))
-  const someSelected = items.some((i) => selected.has(i.id))
-
-  useEffect(() => {
-    if (headerCheck.current) headerCheck.current.indeterminate = someSelected && !allSelected
-  }, [someSelected, allSelected])
 
   const selectedIds = useMemo(() => Array.from(selected), [selected])
-
-  const toggleOne = (id: string) => {
-    const next = new Set(selected)
-    if (next.has(id)) next.delete(id)
-    else next.add(id)
-    setSelected(next)
-  }
-
-  // Page-scoped: toggles only the visible page's rows, preserving picks on other pages.
-  const toggleAll = () => {
-    const next = new Set(selected)
-    if (allSelected) items.forEach((i) => next.delete(i.id))
-    else items.forEach((i) => next.add(i.id))
-    setSelected(next)
-  }
 
   const bulk = async (action: BulkFacilityAction, ids: string[]): Promise<ConfirmOutcome> => {
     const res = await bulkFacilityAction(action, ids)
@@ -80,7 +70,7 @@ export function FacilitiesManager({ items, tariffPlans }: Props) {
   }
 
   const afterBulk = () => {
-    setSelected(new Set())
+    clear()
     router.refresh()
   }
 
@@ -179,102 +169,78 @@ export function FacilitiesManager({ items, tariffPlans }: Props) {
         </Notice>
       ) : null}
 
-      {selected.size > 0 ? (
-        <div className="pt-bulk" role="toolbar" aria-label={t('table.bulkActionsLabel')}>
-          <span className="pt-bulk__count" role="status">
-            {t('table.selectedCount', { count: selected.size })}
-            {pending ? <Spinner size={14} /> : null}
-          </span>
-          <div className="pt-bulk__actions">
-            <button
-              type="button"
-              className="pt-btn pt-btn--pri pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('deploy', selectedIds)}
-            >
-              <Rocket size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.deploy')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('enable', selectedIds)}
-            >
-              <Power size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.enable')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('disable', selectedIds)}
-            >
-              <PowerOff size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.disable')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('publish', selectedIds)}
-            >
-              <Eye size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.publish')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('unpublish', selectedIds)}
-            >
-              <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.unpublish')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--sm"
-              disabled={pending || assignLoading}
-              onClick={() => openAssign(selectedIds)}
-            >
-              <Banknote size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.assignTariff')}
-            </button>
-            <button
-              type="button"
-              className="pt-btn pt-btn--danger-soft pt-btn--sm"
-              disabled={pending}
-              onClick={() => run('delete', selectedIds)}
-            >
-              <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
-              {t('actions.delete')}
-            </button>
-          </div>
-          <button
-            type="button"
-            className="pt-btn pt-btn--quiet pt-btn--sm pt-bulk__clear"
-            onClick={() => setSelected(new Set())}
-          >
-            {t('actions.clear')}
-          </button>
-        </div>
-      ) : null}
+      <BulkToolbar pending={pending}>
+        <button
+          type="button"
+          className="pt-btn pt-btn--pri pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('deploy', selectedIds)}
+        >
+          <Rocket size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.deploy')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('enable', selectedIds)}
+        >
+          <Power size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.enable')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('disable', selectedIds)}
+        >
+          <PowerOff size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.disable')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('publish', selectedIds)}
+        >
+          <Eye size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.publish')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('unpublish', selectedIds)}
+        >
+          <EyeOff size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.unpublish')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--sm"
+          disabled={pending || assignLoading}
+          onClick={() => openAssign(selectedIds)}
+        >
+          <Banknote size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.assignTariff')}
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn--danger-soft pt-btn--sm"
+          disabled={pending}
+          onClick={() => run('delete', selectedIds)}
+        >
+          <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
+          {t('actions.delete')}
+        </button>
+      </BulkToolbar>
 
       <TableCard label={t('list.title')}>
         <table className="pt-tbl pt-tbl--stack pt-tbl--rows">
           <thead>
             <tr>
               <th scope="col">
-                <label className="pt-check">
-                  <input
-                    ref={headerCheck}
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={toggleAll}
-                    aria-label={t('table.selectAll')}
-                  />
-                  {t('table.name')}
-                </label>
+                <SelectAllCheck>{t('table.name')}</SelectAllCheck>
               </th>
               <th scope="col">{t('table.operator')}</th>
               <th scope="col">{t('table.kind')}</th>
@@ -283,7 +249,7 @@ export function FacilitiesManager({ items, tariffPlans }: Props) {
               </th>
               <th scope="col">{t('table.status')}</th>
               <th scope="col">{t('table.published')}</th>
-              <th scope="col">
+              <th scope="col" className="pt-c-actions">
                 <span className="pt-sr">{t('table.actionsCol')}</span>
               </th>
             </tr>
@@ -295,16 +261,7 @@ export function FacilitiesManager({ items, tariffPlans }: Props) {
                 <tr key={item.id}>
                   <td>
                     <div className="pt-cluster">
-                      <label
-                        className="pt-check"
-                        aria-label={t('table.selectOne', { name: item.name })}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={selected.has(item.id)}
-                          onChange={() => toggleOne(item.id)}
-                        />
-                      </label>
+                      <RowCheck id={item.id} name={item.name} />
                       <div className="pt-ref pt-grow">
                         <Link href={`/admin/facilities/${item.id}`}>{item.name}</Link>
                         <span className="pt-cell-sub">{item.address}</span>

@@ -59,8 +59,8 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
     view: params.view,
   }
 
-  const toolbar = (count?: string) => (
-    <Toolbar count={count}>
+  const toolbar = () => (
+    <Toolbar>
       <SearchInput placeholder={t('list.searchPlaceholder')} />
       <FacilityFilters />
       <ViewToggle />
@@ -70,8 +70,9 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
   const facilityGate = await loadQuotaGate('facilities')
   const canCreateFacility = facilityGate.state === 'open' || facilityGate.state === 'unknown'
 
-  const header = (
+  const header = (count?: number) => (
     <PageHeader
+      count={count}
       title={t('list.title')}
       actions={
         canCreateFacility ? (
@@ -113,7 +114,7 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
   if (isMap) {
     return (
       <div className="pt-page">
-        {header}
+        {header()}
         {limitBanner}
         {toolbar()}
         <FacilityMapView
@@ -142,9 +143,9 @@ export default async function FacilitiesPage({ searchParams }: PageProps) {
 
   return (
     <div className="pt-page">
-      {header}
+      {header(total)}
       {limitBanner}
-      {toolbar(t('list.count', { count: total }))}
+      {toolbar()}
 
       {items.length === 0 ? (
         <EmptyState

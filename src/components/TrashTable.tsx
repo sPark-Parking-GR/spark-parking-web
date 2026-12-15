@@ -39,7 +39,7 @@ export async function TrashTable({ items, canWrite, canPurge }: Props) {
               {t('trash.table.changedAt')}
             </th>
             <th scope="col">{t('trash.table.retention')}</th>
-            <th scope="col">
+            <th scope="col" className="pt-c-actions">
               <span className="pt-sr">{t('trash.table.actions')}</span>
             </th>
           </tr>

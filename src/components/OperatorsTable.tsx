@@ -61,7 +61,7 @@ export function OperatorsTable({ items, canWrite }: Props) {
 
   return (
     <>
-      <Toolbar count={t('operators.count', { count: filtered.length })}>
+      <Toolbar>
         <div className="pt-search" role="search">
           <Search size={17} strokeWidth={1.8} aria-hidden="true" />
           <input

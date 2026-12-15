@@ -7,14 +7,6 @@
   min-width: 0;
 }
 
-.pt-count {
-  margin-left: auto;
-  color: var(--dim);
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .pt-toolbar :is(.pt-input, .pt-select) {
   height: 40px;
   width: auto;

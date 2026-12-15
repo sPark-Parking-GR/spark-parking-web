@@ -101,6 +101,17 @@
   border-color: var(--bad);
 }
 
+.pt-btn--warn-soft {
+  background: var(--warn-bg);
+  border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+  color: var(--warn);
+}
+
+.pt-btn--warn-soft:hover:not(:disabled, [aria-disabled='true']) {
+  filter: none;
+  border-color: var(--warn);
+}
+
 .pt-btn--ok,
 .pt-btn--ok:disabled {
   opacity: 1;
@@ -169,6 +180,15 @@
 .pt-ibtn--bad:hover:not(:disabled) {
   background: var(--bad-bg);
   color: var(--bad);
+}
+
+.pt-ibtn--warn {
+  color: var(--warn);
+}
+
+.pt-ibtn--warn:hover:not(:disabled) {
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .is-loading .pt-ibtn svg,

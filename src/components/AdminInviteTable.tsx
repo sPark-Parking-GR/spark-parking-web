@@ -5,6 +5,7 @@ import { ResendAdminInviteButton } from './ResendAdminInviteButton'
 import { RevokeAdminInviteButton } from './RevokeAdminInviteButton'
 import { INVITE_DATE_FORMAT, InviteStatusPill } from './InviteStatusPill'
 import { DataTable } from './portal/DataTable'
+import { bulkResendAdminInvitesAction, bulkRevokeAdminInvitesAction } from '@/lib/bulk-actions'
 import { FocusTargetButton } from './portal/FocusTargetButton'
 import { ADMIN_INVITE_EMAIL_ID } from '@/lib/invite-field-ids'
 import type { AdminInviteStatus, AdminInviteSummary } from '@/lib/admin-invite-types'
@@ -44,6 +45,28 @@ export async function AdminInviteTable({ items }: Props) {
         ),
       }}
       sort={{ default: { key: 'created', dir: 'desc' } }}
+      bulk={{
+        storageKey: 'admin-invites:selection',
+        name: (item) => item.email,
+        selectable: (item) => item.status === 'PENDING',
+        actions: [
+          {
+            id: 'resend',
+            label: t('resend.trigger'),
+            run: bulkResendAdminInvitesAction,
+            success: 'adminInvites.bulk.resendDone',
+            confirm: { title: t('bulk.resendTitle'), text: 'adminInvites.bulk.resendText' },
+          },
+          {
+            id: 'revoke',
+            label: t('revoke.trigger'),
+            tone: 'danger',
+            run: bulkRevokeAdminInvitesAction,
+            success: 'adminInvites.bulk.revokeDone',
+            confirm: { title: t('bulk.revokeTitle'), text: 'adminInvites.bulk.revokeText' },
+          },
+        ],
+      }}
       columns={[
         {
           id: 'email',

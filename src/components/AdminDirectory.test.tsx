@@ -119,7 +119,6 @@ describe('OperatorsTable', () => {
     expect(screen.getByRole('button', { name: 'Suspend o1' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reactivate o2' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /o3/ })).not.toBeInTheDocument()
-    expect(screen.getByText('3 operators')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Business' })).toHaveAttribute('scope', 'col')
   })
 
@@ -133,14 +132,13 @@ describe('OperatorsTable', () => {
     renderIntl(<OperatorsTable items={operators} canWrite />)
 
     await user.type(screen.getByRole('searchbox', { name: 'Search operators…' }), 'harbour')
-    expect(screen.getByText('1 operator')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Central Park' })).not.toBeInTheDocument()
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Filter by status' }), 'PENDING')
     expect(screen.getByText('No operators match your search or filters.')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Clear filters' }))
-    expect(screen.getByText('3 operators')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Central Park' })).toBeInTheDocument()
   })
 })
 

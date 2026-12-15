@@ -42,7 +42,11 @@ export default async function AdminOperatorsPage() {
 
   return (
     <div className="pt-page">
-      <PageHeader title={t('operators.title')} description={t('operators.description')} />
+      <PageHeader
+        title={t('operators.title')}
+        description={t('operators.description')}
+        count={operators?.length}
+      />
 
       {loadFailed ? (
         <ErrorState variant="card" message={t('operators.loadError')} />

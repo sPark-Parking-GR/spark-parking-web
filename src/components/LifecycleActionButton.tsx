@@ -32,14 +32,14 @@ interface Props {
 }
 
 const ICON_TRIGGER_CLASS: Record<LifecycleActionKind, string> = {
-  archive: 'pt-ibtn',
+  archive: 'pt-ibtn pt-ibtn--warn',
   restore: 'pt-ibtn',
   tombstone: 'pt-ibtn pt-ibtn--bad',
   purge: 'pt-ibtn pt-ibtn--bad',
 }
 
 const TRIGGER_TONE_CLASS: Record<LifecycleActionKind, string> = {
-  archive: '',
+  archive: ' pt-btn--warn-soft',
   restore: '',
   tombstone: ' pt-btn--danger-soft',
   purge: ' pt-btn--danger-soft',

@@ -28,6 +28,7 @@ import { TeamInvitesTable } from '@/components/TeamInvitesTable'
 import { sortTariffPlans } from '@/components/tariff-sort'
 import type { TariffPlanListItem } from '@/lib/tariff-api'
 import { Breadcrumbs } from './Breadcrumbs'
+import { ToastProvider } from './Toast'
 import { DataTable } from './DataTable'
 import type { DataColumn } from './DataTable'
 import { nextSort, parseSort, sortRows } from './sort'
@@ -35,7 +36,7 @@ import { nextSort, parseSort, sortRows } from './sort'
 function renderIntl(ui: ReactElement, locale: 'en' | 'el' = 'en') {
   return render(
     <NextIntlClientProvider locale={locale} messages={locale === 'en' ? en : el}>
-      {ui}
+      <ToastProvider>{ui}</ToastProvider>
     </NextIntlClientProvider>,
   )
 }

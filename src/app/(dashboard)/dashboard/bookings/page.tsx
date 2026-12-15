@@ -43,7 +43,7 @@ export default async function BookingsPage({ searchParams }: PageProps) {
 
   return (
     <div className="pt-page">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader count={total} title={t('title')} description={t('description')} />
 
       <Tabs
         label={t('title')}
@@ -54,7 +54,7 @@ export default async function BookingsPage({ searchParams }: PageProps) {
         }))}
       />
 
-      <Toolbar count={t('count', { count: total })}>
+      <Toolbar>
         <SearchInput placeholder={t('searchPlaceholder')} />
       </Toolbar>
 

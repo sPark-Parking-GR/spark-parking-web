@@ -5,6 +5,7 @@ import { ResendInviteButton } from './ResendInviteButton'
 import { RevokeInviteButton } from './RevokeInviteButton'
 import { INVITE_DATE_FORMAT, InviteStatusPill } from './InviteStatusPill'
 import { DataTable } from './portal/DataTable'
+import { bulkResendInvitesAction, bulkRevokeInvitesAction } from '@/lib/bulk-actions'
 import { FocusTargetButton } from './portal/FocusTargetButton'
 import { OPERATOR_INVITE_EMAIL_ID } from '@/lib/invite-field-ids'
 import type { InviteStatus, InviteSummary } from '@/lib/invite-actions'
@@ -44,6 +45,28 @@ export async function InviteTable({ items }: Props) {
         ),
       }}
       sort={{ default: { key: 'created', dir: 'desc' } }}
+      bulk={{
+        storageKey: 'operator-invites:selection',
+        name: (item) => item.email,
+        selectable: (item) => item.status === 'PENDING',
+        actions: [
+          {
+            id: 'resend',
+            label: t('resend.trigger'),
+            run: bulkResendInvitesAction,
+            success: 'onboarding.bulk.resendDone',
+            confirm: { title: t('bulk.resendTitle'), text: 'onboarding.bulk.resendText' },
+          },
+          {
+            id: 'revoke',
+            label: t('revoke.trigger'),
+            tone: 'danger',
+            run: bulkRevokeInvitesAction,
+            success: 'onboarding.bulk.revokeDone',
+            confirm: { title: t('bulk.revokeTitle'), text: 'onboarding.bulk.revokeText' },
+          },
+        ],
+      }}
       columns={[
         {
           id: 'business',

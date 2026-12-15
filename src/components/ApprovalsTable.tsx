@@ -30,7 +30,7 @@ export async function ApprovalsTable({ items, currentUserId }: Props) {
             <th scope="col" className="pt-r">
               {t('approvals.table.expiresAt')}
             </th>
-            <th scope="col">
+            <th scope="col" className="pt-c-actions">
               <span className="pt-sr">{t('approvals.table.actions')}</span>
             </th>
           </tr>

@@ -342,6 +342,14 @@
     "actions": {
       "cancel": "Cancel"
     },
+    "bulk": {
+      "resendDone": "{count, plural, one {# invite resent} other {# invites resent}}",
+      "revokeDone": "{count, plural, one {# invite revoked} other {# invites revoked}}",
+      "revokeTitle": "Revoke invites",
+      "revokeText": "{count, plural, one {This withdraws # invite before it is accepted.} other {This withdraws # invites before they are accepted.}} Their links stop working immediately.",
+      "resendTitle": "Resend invites",
+      "resendText": "{count, plural, one {This emails a new link for # invite.} other {This emails a new link for each of # invites.}} The current links stop working straight away."
+    },
     "revoke": {
       "trigger": "Revoke",
       "confirm": "Revoke invite",
@@ -360,7 +368,6 @@
       "emptyFiltered": "No operators match your search or filters.",
       "loadError": "Could not load operators. The platform API request failed — try reloading the page.",
       "searchPlaceholder": "Search operators…",
-      "count": "{count, plural, one {# operator} other {# operators}}",
       "filters": {
         "statusAria": "Filter by status",
         "anyStatus": "All statuses"
@@ -529,6 +536,14 @@
       "notDelivered": "The invite was resent, but the email still failed to send. Try again shortly.",
       "done": "Invite resent"
     },
+    "bulk": {
+      "resendDone": "{count, plural, one {# invite resent} other {# invites resent}}",
+      "revokeDone": "{count, plural, one {# invite revoked} other {# invites revoked}}",
+      "revokeTitle": "Revoke invites",
+      "revokeText": "{count, plural, one {This withdraws # invite before it is accepted.} other {This withdraws # invites before they are accepted.}} Their links stop working immediately.",
+      "resendTitle": "Resend invites",
+      "resendText": "{count, plural, one {This emails a new link for # invite.} other {This emails a new link for each of # invites.}} The current links stop working straight away."
+    },
     "revoke": {
       "trigger": "Revoke",
       "confirm": "Revoke invite",
@@ -667,7 +682,6 @@
     "list": {
       "title": "Facilities",
       "searchPlaceholder": "Search facilities…",
-      "count": "{count, plural, one {# facility} other {# facilities}}",
       "emptyTitle": "No facilities found",
       "emptyFiltered": "No facilities match your search or filters.",
       "emptyDefault": "Create your first facility to get started.",
@@ -953,7 +967,6 @@
       "description": "Manage pricing plans and assign them to facilities.",
       "newPlan": "New plan",
       "searchPlaceholder": "Search tariff plans…",
-      "count": "{count, plural, one {# plan} other {# plans}}",
       "empty": {
         "title": "No tariff plans found",
         "default": "Create your first pricing plan to get started.",
@@ -1238,7 +1251,6 @@
       "title": "Operator plans",
       "description": "Subscription plans operators can be placed on, with the capacity and features each one grants.",
       "newPlan": "New plan",
-      "count": "{count, plural, one {# plan} other {# plans}}",
       "empty": {
         "title": "No operator plans yet",
         "default": "Create the first subscription plan to start placing operators on it."
@@ -1459,7 +1471,6 @@
       "title": "Driver plans",
       "description": "Manage rider subscription plans, pricing and the perks each one grants.",
       "newPlan": "New plan",
-      "count": "{count, plural, one {# plan} other {# plans}}",
       "empty": {
         "title": "No driver plans yet",
         "default": "Create your first rider plan to start selling perks."
@@ -1643,7 +1654,6 @@
       "refunded": "Refunded"
     },
     "searchPlaceholder": "Search access code or plate…",
-    "count": "{count, plural, one {# booking} other {# bookings}}",
     "empty": {
       "title": "No bookings",
       "filtered": "No bookings match these filters.",
@@ -3132,6 +3142,18 @@
     "breadcrumbs": {
       "label": "Breadcrumb",
       "unavailable": "Unavailable"
+    },
+    "selection": {
+      "selectAll": "Select all on this page",
+      "selectOne": "Select {name}",
+      "bulkLabel": "Bulk actions",
+      "count": "{count, plural, one {# selected} other {# selected}}",
+      "clear": "Clear",
+      "cancel": "Cancel",
+      "working": "Working…",
+      "tooMany": "Select at most {max} rows at a time.",
+      "partial": "{done} of {total} done. {failed} failed.",
+      "failed": "Nothing was changed."
     }
   },
   "twoStep": {
