@@ -26,6 +26,7 @@ export function TariffOperatorFilter({ operators }: Props) {
     if (value) params.set('operatorId', value)
     else params.delete('operatorId')
     params.delete('skip')
+    params.delete('cursor')
     const qs = params.toString()
     startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }))
   }

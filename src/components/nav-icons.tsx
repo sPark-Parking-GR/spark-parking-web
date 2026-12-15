@@ -24,6 +24,7 @@ import {
   TrendingUp,
   Activity,
   ListChecks,
+  MessageSquareWarning,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { NavIcon } from '@/lib/nav'
@@ -50,6 +51,7 @@ export const NAV_ICONS: Record<NavIcon, LucideIcon> = {
   settings: Settings,
   ingestion: DatabaseZap,
   facilityReports: Flag,
+  reviewModeration: MessageSquareWarning,
   ratings: Star,
   insights: TrendingUp,
   teamActivity: Activity,

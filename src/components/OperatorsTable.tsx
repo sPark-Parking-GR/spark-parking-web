@@ -8,6 +8,7 @@ import { useDashboardFormatters } from '@/lib/use-dashboard-formatters'
 import { EmptyState } from './EmptyState'
 import { SuspendOperatorButton } from './SuspendOperatorButton'
 import { ReactivateOperatorButton } from './ReactivateOperatorButton'
+import { VerifyOperatorButton } from './VerifyOperatorButton'
 import { StatusPill } from './portal/StatusPill'
 import { DataTable } from './portal/DataTable'
 import { Toolbar } from './portal/Toolbar'
@@ -15,6 +16,7 @@ import type { Tone } from './portal/tone'
 import type {
   OperatorLifecycleStatus,
   OperatorStatus,
+  OperatorSubscriptionStatus,
   OperatorSummary,
 } from '@/lib/operator-actions'
 
@@ -37,6 +39,26 @@ const LIFECYCLE_TONE: Record<Exclude<OperatorLifecycleStatus, 'ACTIVE'>, Tone> =
 
 const STATUS_FILTERS: Array<OperatorStatus | 'ALL'> = ['ALL', 'PENDING', 'VERIFIED', 'SUSPENDED']
 
+const LIFECYCLE_FILTERS: Array<OperatorLifecycleStatus | 'ALL'> = [
+  'ALL',
+  'ACTIVE',
+  'ARCHIVED',
+  'TOMBSTONED',
+]
+
+const SUBSCRIPTION_TONE: Record<OperatorSubscriptionStatus, Tone> = {
+  TRIALING: 'pri',
+  ACTIVE: 'good',
+  PAST_DUE: 'bad',
+  CANCELLED: 'neutral',
+}
+
+function matchesQuery(item: OperatorSummary, q: string): boolean {
+  return [item.name, item.legalName, item.taxId].some((field) =>
+    field ? field.toLowerCase().includes(q) : false,
+  )
+}
+
 export function OperatorsTable({ items, canWrite }: Props) {
   const t = useTranslations('onboarding')
   const tLifecycle = useTranslations('adminLifecycle')
@@ -44,19 +66,22 @@ export function OperatorsTable({ items, canWrite }: Props) {
   const format = useDashboardFormatters()
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<OperatorStatus | 'ALL'>('ALL')
+  const [lifecycleFilter, setLifecycleFilter] = useState<OperatorLifecycleStatus | 'ALL'>('ALL')
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter((item) => {
       if (statusFilter !== 'ALL' && item.status !== statusFilter) return false
-      if (q && !item.name.toLowerCase().includes(q)) return false
+      if (lifecycleFilter !== 'ALL' && item.lifecycleStatus !== lifecycleFilter) return false
+      if (q && !matchesQuery(item, q)) return false
       return true
     })
-  }, [items, query, statusFilter])
+  }, [items, query, statusFilter, lifecycleFilter])
 
   const clearFilters = () => {
     setQuery('')
     setStatusFilter('ALL')
+    setLifecycleFilter('ALL')
   }
 
   return (
@@ -87,6 +112,22 @@ export function OperatorsTable({ items, canWrite }: Props) {
             </option>
           ))}
         </select>
+        <select
+          className="pt-select"
+          value={lifecycleFilter}
+          aria-label={t('operators.filters.lifecycleAria')}
+          onChange={(e) => setLifecycleFilter(e.target.value as OperatorLifecycleStatus | 'ALL')}
+        >
+          {LIFECYCLE_FILTERS.map((lifecycle) => (
+            <option key={lifecycle} value={lifecycle}>
+              {lifecycle === 'ALL'
+                ? t('operators.filters.anyLifecycle')
+                : lifecycle === 'ACTIVE'
+                  ? t('operators.filters.lifecycleActive')
+                  : tLifecycle(`status.${lifecycle}`)}
+            </option>
+          ))}
+        </select>
       </Toolbar>
 
       {filtered.length === 0 ? (
@@ -111,7 +152,14 @@ export function OperatorsTable({ items, canWrite }: Props) {
               id: 'name',
               header: t('operatorTable.name'),
               kind: 'primary',
-              cell: (item) => <Link href={`/admin/operators/${item.id}`}>{item.name}</Link>,
+              cell: (item) => (
+                <>
+                  <Link href={`/admin/operators/${item.id}`}>{item.name}</Link>
+                  {item.legalName && item.legalName !== item.name ? (
+                    <span className="pt-cell-sub">{item.legalName}</span>
+                  ) : null}
+                </>
+              ),
               sort: { value: (item) => item.name },
             },
             {
@@ -136,6 +184,30 @@ export function OperatorsTable({ items, canWrite }: Props) {
               sort: { value: (item) => t(STATUS_PILL[item.status].labelKey) },
             },
             {
+              id: 'plan',
+              header: t('operatorTable.plan'),
+              cell: (item) =>
+                item.subscription ? (
+                  <>
+                    <span>{item.subscription.planName}</span>
+                    {item.subscription.status !== 'ACTIVE' ? (
+                      <StatusPill tone={SUBSCRIPTION_TONE[item.subscription.status]} size="sm">
+                        {item.subscription.status === 'TRIALING' && item.subscription.trialEndsAt
+                          ? t('operatorTable.trialUntil', {
+                              date: format.dateTime(new Date(item.subscription.trialEndsAt), {
+                                dateStyle: 'medium',
+                              }),
+                            })
+                          : t(`subscriptionStatus.${item.subscription.status}`)}
+                      </StatusPill>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="pt-dim">—</span>
+                ),
+              sort: { value: (item) => item.subscription?.planName ?? null },
+            },
+            {
               id: 'facilities',
               header: t('operatorTable.facilities'),
               kind: 'num',
@@ -148,6 +220,13 @@ export function OperatorsTable({ items, canWrite }: Props) {
               kind: 'num',
               cell: (item) => format.number(item.memberCount),
               sort: { value: (item) => item.memberCount },
+            },
+            {
+              id: 'bookings',
+              header: t('operatorTable.recentBookings'),
+              kind: 'num',
+              cell: (item) => format.number(item.recentBookings),
+              sort: { value: (item) => item.recentBookings, firstDir: 'desc' },
             },
             {
               id: 'created',
@@ -170,6 +249,8 @@ export function OperatorsTable({ items, canWrite }: Props) {
                   <SuspendOperatorButton id={item.id} />
                 ) : item.status === 'SUSPENDED' && canWrite ? (
                   <ReactivateOperatorButton id={item.id} />
+                ) : item.status === 'PENDING' && canWrite ? (
+                  <VerifyOperatorButton id={item.id} />
                 ) : (
                   <span className="pt-dim">—</span>
                 ),

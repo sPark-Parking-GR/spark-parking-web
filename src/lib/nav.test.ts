@@ -122,7 +122,7 @@ describe('sidebar grouping', () => {
     expect(groups.map((group) => [group.id, group.items.map((item) => item.icon)])).toEqual([
       ['operations', ['overview', 'analytics', 'bookings', 'scan']],
       ['network', ['operatorDirectory', 'facilities', 'tariffs', 'operatorPlans', 'driverPlans']],
-      ['review', ['onboarding', 'approvals', 'facilityReports', 'ingestion']],
+      ['review', ['onboarding', 'approvals', 'facilityReports', 'reviewModeration', 'ingestion']],
       ['accounts', ['users', 'mobileUsers', 'admins']],
       ['system', ['audit', 'trash', 'settings']],
     ])

@@ -29,6 +29,8 @@ export interface AuditLogDetail extends AuditLogItem {
 export interface AuditLogFilter {
   action?: string
   actorQuery?: string
+  /** Every row one tenant's activity wrote, whatever entity it touched. */
+  operatorId?: string
 }
 
 export const AUDIT_EXPORT_FORMATS = ['csv', 'json'] as const
@@ -38,6 +40,7 @@ export function auditFilterQuery(filter: AuditLogFilter): URLSearchParams {
   const query = new URLSearchParams()
   if (filter.action) query.set('action', filter.action)
   if (filter.actorQuery) query.set('actorQuery', filter.actorQuery)
+  if (filter.operatorId) query.set('operatorId', filter.operatorId)
   return query
 }
 

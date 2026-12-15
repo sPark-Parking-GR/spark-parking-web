@@ -4,6 +4,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/EmptyState'
 import { BookingTable } from '@/components/BookingTable'
 import { BookingFacilityFilter } from '@/components/BookingFacilityFilter'
+import { TariffOperatorFilter } from '@/components/TariffOperatorFilter'
 import { SearchInput } from '@/components/SearchInput'
 import { Pagination } from '@/components/Pagination'
 import { Tabs } from '@/components/portal/Tabs'
@@ -12,6 +13,8 @@ import { listFacilities } from '@/lib/api'
 import { listBookings } from '@/lib/booking-api'
 import { BOOKING_STATUS_FILTERS, parseBookingStatus } from '@/lib/booking-format'
 import { buildQuery, loadPage, requireSession } from '@/lib/dal'
+import { listOperatorsAction } from '@/lib/operator-actions'
+import { OPERATOR_ID_PATTERN } from '@/lib/operator-id'
 
 const BOOKINGS_PATH = '/admin/bookings'
 
@@ -23,7 +26,13 @@ const PAGE_SIZE = 20
 const FACILITY_OPTIONS_LIMIT = 100
 
 interface PageProps {
-  searchParams: Promise<{ status?: string; q?: string; facilityId?: string; skip?: string }>
+  searchParams: Promise<{
+    status?: string
+    q?: string
+    facilityId?: string
+    operatorId?: string
+    skip?: string
+  }>
 }
 
 export default async function AdminBookingsPage({ searchParams }: PageProps) {
@@ -34,9 +43,11 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
   const status = parseBookingStatus(params.status)
   const q = params.q?.trim() ?? ''
   const facilityId = params.facilityId?.trim() ?? ''
+  const operatorIdParam = params.operatorId?.trim() ?? ''
+  const operatorId = OPERATOR_ID_PATTERN.test(operatorIdParam) ? operatorIdParam : ''
   const skip = Math.max(0, parseInt(params.skip ?? '0', 10) || 0)
 
-  const [{ items, total }, facilityPage] = await Promise.all([
+  const [{ items, total }, facilityPage, operators] = await Promise.all([
     loadPage(() =>
       listBookings({
         skip,
@@ -44,9 +55,11 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
         ...(status ? { status } : {}),
         ...(q ? { q } : {}),
         ...(facilityId ? { facilityId } : {}),
+        ...(operatorId ? { operatorId } : {}),
       }),
     ),
     loadPage(() => listFacilities({ take: FACILITY_OPTIONS_LIMIT, kind: 'BUSINESS' })),
+    listOperatorsAction(),
   ])
 
   const facilities = facilityPage.items
@@ -54,8 +67,8 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
     .sort((a, b) => a.name.localeCompare(b.name))
 
   const buildHref = (nextSkip: number) =>
-    buildQuery(BOOKINGS_PATH, { status, q, facilityId, skip: nextSkip })
-  const filtered = Boolean(q || status || facilityId)
+    buildQuery(BOOKINGS_PATH, { status, q, facilityId, operatorId, skip: nextSkip })
+  const filtered = Boolean(q || status || facilityId || operatorId)
 
   return (
     <div className="pt-page">
@@ -64,7 +77,7 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
       <Tabs
         label={t('title')}
         items={BOOKING_STATUS_FILTERS.map((f) => ({
-          href: buildQuery(BOOKINGS_PATH, { status: f.value, q, facilityId }),
+          href: buildQuery(BOOKINGS_PATH, { status: f.value, q, facilityId, operatorId }),
           label: t(f.labelKey),
           active: f.value === status,
         }))}
@@ -73,6 +86,9 @@ export default async function AdminBookingsPage({ searchParams }: PageProps) {
       <Toolbar>
         <SearchInput placeholder={t('searchPlaceholder')} />
         <BookingFacilityFilter facilities={facilities} />
+        <TariffOperatorFilter
+          operators={operators.map((operator) => ({ id: operator.id, name: operator.name }))}
+        />
       </Toolbar>
 
       {items.length === 0 ? (

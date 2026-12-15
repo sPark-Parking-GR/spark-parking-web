@@ -1,11 +1,14 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import {
   Archive,
   ArchiveRestore,
+  BadgeCheck,
   Building2,
   Check,
   Clock,
+  History,
   ParkingSquare,
   ShieldCheck,
   ShieldOff,
@@ -21,15 +24,23 @@ import { hasPlatformPermission } from '@spark/types'
 import { PageHeader } from '@/components/PageHeader'
 import { SuspendOperatorButton } from '@/components/SuspendOperatorButton'
 import { ReactivateOperatorButton } from '@/components/ReactivateOperatorButton'
+import { VerifyOperatorButton } from '@/components/VerifyOperatorButton'
+import { AuditEntryList } from '@/components/AuditEntryList'
+import { OperatorActivityKpis } from '@/components/OperatorActivityKpis'
+import { OperatorAlertsTable } from '@/components/OperatorAlertsTable'
+import { OperatorInvitesTable } from '@/components/OperatorInvitesTable'
 import { LifecycleActionButton } from '@/components/LifecycleActionButton'
 import { OperatorMembersTable } from '@/components/OperatorMembersTable'
 import { OperatorSubscriptionPanel } from '@/components/OperatorSubscriptionPanel'
+import { CardHead } from '@/components/portal/Card'
 import { DataTable } from '@/components/portal/DataTable'
 import { StateBlock } from '@/components/portal/StateBlock'
 import { StatusPill } from '@/components/portal/StatusPill'
 import { TableCard } from '@/components/portal/TableCard'
 import type { Tone } from '@/components/portal/tone'
 import { ApiError, AuthRequiredError } from '@/lib/api'
+import { listAuditLog, type AuditLogItem } from '@/lib/audit-api'
+import { buildQuery } from '@/lib/dal'
 import { requireSession } from '@/lib/dal'
 import { getOperatorDetail } from '@/lib/operator-api'
 import { getOperatorBillingAction } from '@/lib/operator-plan-actions'
@@ -39,6 +50,30 @@ import type {
   OperatorLifecycleStatus,
   OperatorStatus,
 } from '@/lib/operator-actions'
+
+const RECENT_ACTIVITY_LIMIT = 8
+
+/** Operator-written text, so only an http(s) URL becomes a link; anything else stays plain. */
+function safeWebsite(value: string | null): boolean {
+  if (!value) return false
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'https:' || protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+// Null hides the card: the trail is context on this page, not a reason to fail it.
+async function loadRecentActivity(operatorId: string): Promise<AuditLogItem[] | null> {
+  try {
+    const { items } = await listAuditLog({ operatorId, take: RECENT_ACTIVITY_LIMIT })
+    return items
+  } catch (err) {
+    if (err instanceof AuthRequiredError) redirect('/login')
+    return null
+  }
+}
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -79,6 +114,7 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
   // adding a serial round trip; the action swallows 403/404 to null, so the panel is
   // simply absent when billing is unreadable instead of failing the whole page.
   const billingPromise = canManageBilling ? getOperatorBillingAction(id) : Promise.resolve(null)
+  const auditPromise = loadRecentActivity(id)
 
   const [t, tOnboarding, tFacilities, tTariffs, tAdminLifecycle, format] = await Promise.all([
     getTranslations('onboarding.detail'),
@@ -98,7 +134,7 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
     if (err instanceof ApiError && err.status === 403) redirect('/login?error=restricted')
   }
 
-  const billing = await billingPromise
+  const [billing, recentActivity] = await Promise.all([billingPromise, auditPromise])
 
   const crumbs = (current: string) =>
     [{ label: t('crumb'), href: '/admin/operators' }, { label: current }] as const
@@ -118,6 +154,49 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
   }
 
   const StatusIcon = OPERATOR_STATUS_ICON[operator.status]
+  const day = (iso: string) =>
+    format.dateTime(new Date(iso), { day: '2-digit', month: 'short', year: 'numeric' })
+  const profileRows: Array<{ label: string; value: ReactNode; mono?: boolean }> = [
+    { label: t('profile.legalName'), value: operator.legalName ?? '—' },
+    { label: t('profile.taxId'), value: operator.taxId ?? '—', mono: Boolean(operator.taxId) },
+    { label: t('profile.phone'), value: operator.profile.phone ?? '—' },
+    {
+      label: t('profile.website'),
+      value: safeWebsite(operator.profile.website) ? (
+        <a href={operator.profile.website!} target="_blank" rel="noopener noreferrer nofollow">
+          {operator.profile.website}
+        </a>
+      ) : (
+        (operator.profile.website ?? '—')
+      ),
+    },
+    { label: t('profile.billingAddress'), value: operator.profile.billingAddress ?? '—' },
+    {
+      label: t('profile.verifiedAt'),
+      value: operator.verifiedAt ? day(operator.verifiedAt) : '—',
+    },
+    {
+      label: t('profile.onboardingCompletedAt'),
+      value: operator.profile.onboardingCompletedAt
+        ? day(operator.profile.onboardingCompletedAt)
+        : '—',
+    },
+    ...(operator.lifecycleStatus !== 'ACTIVE'
+      ? [
+          {
+            label: t('profile.lifecycleChangedAt'),
+            value: operator.profile.lifecycleChangedAt
+              ? day(operator.profile.lifecycleChangedAt)
+              : '—',
+          },
+          { label: t('profile.lifecycleReason'), value: operator.profile.lifecycleReason ?? '—' },
+          {
+            label: t('profile.purgeAfter'),
+            value: operator.profile.purgeAfter ? day(operator.profile.purgeAfter) : '—',
+          },
+        ]
+      : []),
+  ]
 
   return (
     <div className="pt-page">
@@ -140,6 +219,13 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
                   id={operator.id}
                   size="md"
                   icon={<ShieldOff size={16} strokeWidth={1.8} aria-hidden="true" />}
+                />
+              ) : null}
+              {canWrite && operator.status === 'PENDING' ? (
+                <VerifyOperatorButton
+                  id={operator.id}
+                  size="md"
+                  icon={<BadgeCheck size={16} strokeWidth={1.8} aria-hidden="true" />}
                 />
               ) : null}
               {canWrite && operator.status === 'SUSPENDED' ? (
@@ -223,6 +309,12 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
                   </StatusPill>
                 </dd>
               </div>
+              {profileRows.map((row) => (
+                <div key={row.label} className="pt-kv__item">
+                  <dt>{row.label}</dt>
+                  <dd className={row.mono ? 'pt-mono' : undefined}>{row.value}</dd>
+                </div>
+              ))}
               <div className="pt-kv__item">
                 <dt>{t('identity.fields.facilities')}</dt>
                 <dd className="pt-num">{operator.facilityCount}</dd>
@@ -250,6 +342,8 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
         </div>
 
         <div className="pt-col">
+          <OperatorActivityKpis operator={operator} />
+
           <DataTable
             id="operator-facilities"
             title={t('facilities.title')}
@@ -348,6 +442,8 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
             ]}
           />
 
+          <OperatorAlertsTable alerts={operator.openAlerts} />
+
           {billing ? (
             <OperatorSubscriptionPanel
               operatorId={operator.id}
@@ -374,6 +470,38 @@ export default async function AdminOperatorDetailPage({ params }: PageProps) {
               />
             )}
           </TableCard>
+
+          {operator.invites ? (
+            <OperatorInvitesTable invites={operator.invites} canManage={canGrantRoles} />
+          ) : null}
+
+          {recentActivity ? (
+            <AuditEntryList
+              index={1}
+              items={recentActivity}
+              label={t('recentActivity.title')}
+              emptyTitle={t('recentActivity.empty')}
+              entryHref={(entryId) =>
+                buildQuery('/admin/audit', { operatorId: operator.id, entry: entryId })
+              }
+              header={
+                <CardHead
+                  flat
+                  title={t('recentActivity.title')}
+                  icon={<History size={20} strokeWidth={1.8} />}
+                  tone="cyan"
+                  actions={
+                    <Link
+                      className="pt-btn pt-btn--sm"
+                      href={buildQuery('/admin/audit', { operatorId: operator.id })}
+                    >
+                      {t('recentActivity.viewAll')}
+                    </Link>
+                  }
+                />
+              }
+            />
+          ) : null}
         </div>
       </div>
     </div>

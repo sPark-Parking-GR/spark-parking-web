@@ -14,6 +14,8 @@ import { forwardingFetch } from './forwarding-fetch'
 const BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://127.0.0.1:3001/api/v1'
 
 const ONBOARDING_PATH = '/admin/onboarding'
+// The operator page lists the same invites, so it goes stale on the same writes.
+const OPERATOR_DETAIL_ROUTE = '/admin/operators/[id]'
 
 export type InviteStatus = 'PENDING' | 'ACCEPTED' | 'EXPIRED' | 'REVOKED'
 
@@ -150,6 +152,7 @@ export async function sendInviteAction(
   }
 
   revalidatePath(ONBOARDING_PATH)
+  revalidatePath(OPERATOR_DETAIL_ROUTE, 'page')
   return { ok: true, delivered: issued.delivered }
 }
 
@@ -175,6 +178,7 @@ export async function resendInviteAction(
   }
 
   revalidatePath(ONBOARDING_PATH)
+  revalidatePath(OPERATOR_DETAIL_ROUTE, 'page')
   return { ok: true, delivered: issued.delivered }
 }
 
@@ -208,6 +212,7 @@ export async function revokeInviteAction(
   }
 
   revalidatePath(ONBOARDING_PATH)
+  revalidatePath(OPERATOR_DETAIL_ROUTE, 'page')
   return { ok: true }
 }
 

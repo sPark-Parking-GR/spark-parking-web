@@ -30,6 +30,7 @@ import { AdminReviewsPanel } from './AdminReviewsPanel'
 const review = (id: string, status: AdminReview['status'], body: string): AdminReview => ({
   id,
   facilityId: 'f1',
+  facilityName: 'Central Lot',
   status,
   rating: 3,
   body,

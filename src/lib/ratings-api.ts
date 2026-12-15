@@ -53,10 +53,15 @@ export function deleteOwnerReply(reviewId: string): Promise<void> {
   })
 }
 
-/** Every review of a facility for the platform, hidden ones included, so they stay restorable. */
+/**
+ * Reviews for the platform, hidden ones included so they stay restorable: one facility's, one
+ * operator's, or the whole moderation queue when neither is given.
+ */
 export function listAdminReviews(query: AdminReviewQuery): Promise<AdminReviewPage> {
   const parsed = adminReviewQuerySchema.parse(query)
-  const params = new URLSearchParams({ facilityId: parsed.facilityId, status: parsed.status })
+  const params = new URLSearchParams({ status: parsed.status })
+  if (parsed.facilityId) params.set('facilityId', parsed.facilityId)
+  if (parsed.operatorId) params.set('operatorId', parsed.operatorId)
   if (parsed.cursor) params.set('cursor', parsed.cursor)
   if (parsed.limit !== undefined) params.set('limit', String(parsed.limit))
   return apiFetch<AdminReviewPage>(`/admin/reviews?${params}`)
