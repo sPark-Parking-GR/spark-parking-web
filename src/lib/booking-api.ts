@@ -76,6 +76,7 @@ export function listBookings(params: {
   take?: number
   status?: BookingStatus
   facilityId?: string
+  operatorId?: string
   q?: string
 }): Promise<BookingListResponse> {
   const query = new URLSearchParams()
@@ -83,6 +84,7 @@ export function listBookings(params: {
   if (params.take !== undefined) query.set('take', String(params.take))
   if (params.status) query.set('status', params.status)
   if (params.facilityId) query.set('facilityId', params.facilityId)
+  if (params.operatorId) query.set('operatorId', params.operatorId)
   if (params.q) query.set('q', params.q)
   const qs = query.toString()
   return apiFetch<BookingListResponse>(`/bookings${qs ? `?${qs}` : ''}`)

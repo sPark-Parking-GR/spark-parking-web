@@ -38,7 +38,8 @@ export const operatorReviewQuerySchema = z.object({
 export type OperatorReviewQuery = z.infer<typeof operatorReviewQuerySchema>
 
 export const adminReviewQuerySchema = z.object({
-  facilityId: ratingsIdSchema,
+  facilityId: ratingsIdSchema.optional(),
+  operatorId: ratingsIdSchema.optional(),
   status: z.enum([...REVIEW_STATUSES, 'ALL']).default('ALL'),
   cursor: cursorSchema.optional(),
   limit: z.number().int().min(1).max(50).optional(),

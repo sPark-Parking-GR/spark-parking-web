@@ -50,7 +50,8 @@
       "ratings": "What riders say about your car parks",
       "insights": "How riders find and choose your car parks",
       "teamActivity": "How your team's work breaks down, and a log of every change",
-      "myActivity": "Your own actions and activity log"
+      "myActivity": "Your own actions and activity log",
+      "reviewModeration": "Moderate rider reviews across every facility"
     },
     "billing": "Plan & billing",
     "mobileUsers": "Mobile users",
@@ -60,7 +61,8 @@
     "ratings": "Ratings",
     "insights": "Insights",
     "teamActivity": "Team activity",
-    "myActivity": "My activity"
+    "myActivity": "My activity",
+    "reviewModeration": "Reviews"
   },
   "dateRange": {
     "ariaLabel": "Date range",
@@ -363,7 +365,10 @@
       "count": "{count, plural, one {# operator} other {# operators}}",
       "filters": {
         "statusAria": "Filter by status",
-        "anyStatus": "All statuses"
+        "anyStatus": "All statuses",
+        "lifecycleAria": "Filter by lifecycle",
+        "anyLifecycle": "Any lifecycle",
+        "lifecycleActive": "Active"
       },
       "stats": {
         "total": "Total operators",
@@ -378,7 +383,10 @@
       "facilities": "Facilities",
       "members": "Members",
       "createdAt": "Created",
-      "actions": "Actions"
+      "actions": "Actions",
+      "plan": "Plan",
+      "recentBookings": "Bookings (30 days)",
+      "trialUntil": "Trial until {date}"
     },
     "operatorStatus": {
       "pending": "Pending",
@@ -452,7 +460,63 @@
           "confirming": "Removing…"
         }
       },
-      "crumb": "Operators"
+      "crumb": "Operators",
+      "profile": {
+        "legalName": "Legal name",
+        "taxId": "Tax ID",
+        "phone": "Phone",
+        "website": "Website",
+        "billingAddress": "Billing address",
+        "verifiedAt": "Verified",
+        "onboardingCompletedAt": "Setup completed",
+        "lifecycleChangedAt": "Lifecycle changed",
+        "lifecycleReason": "Reason",
+        "purgeAfter": "Purge after"
+      },
+      "activity": {
+        "bookings": "Bookings",
+        "windowHint": "Paid bookings in the last 30 days",
+        "revenue": "Gross revenue",
+        "refunded": "{amount} refunded",
+        "rating": "Average rating",
+        "ratingHint": "{count, plural, =0 {No published reviews} one {From # published review} other {From # published reviews}}",
+        "hidden": "{count, plural, one {# hidden} other {# hidden}}",
+        "alerts": "Open alerts"
+      },
+      "alerts": {
+        "title": "Open alerts",
+        "empty": "No open alerts.",
+        "kind": "Alert",
+        "severity": "Severity",
+        "read": "Seen by operator",
+        "seen": "Seen",
+        "unseen": "Not seen",
+        "created": "Raised",
+        "openFacility": "Open facility",
+        "kinds": {
+          "LOW_REVIEW": "Low review",
+          "RATING_DROP": "Rating dropped",
+          "VIEWS_DROP": "Page views down",
+          "VIEWS_UP": "Page views up",
+          "MILESTONE": "Milestone reached",
+          "TRIAL_ENDING": "Trial ending",
+          "TRIAL_EXPIRED": "Trial expired",
+          "QUOTA_REACHED": "Plan limit reached",
+          "PENDING_VERIFICATION": "Waiting for verification",
+          "FACILITY_UNPUBLISHED": "Facility unpublished",
+          "NO_TARIFF": "Facility without tariff",
+          "REVIEW_EDITED_AFTER_REPLY": "Review edited after reply"
+        }
+      },
+      "invites": {
+        "title": "Invitations",
+        "empty": "No invitations for this operator."
+      },
+      "recentActivity": {
+        "title": "Recent activity",
+        "viewAll": "Full audit trail",
+        "empty": "Nothing recorded for this operator yet."
+      }
     },
     "errors": {
       "sendInviteForbidden": "You are not allowed to send invites.",
@@ -466,7 +530,8 @@
       "reactivateForbidden": "You are not allowed to reactivate operators.",
       "taxIdAlreadyVerified": "Another verified business already uses this tax ID. Resolve the duplicate before reactivating this one.",
       "operatorNotFound": "Operator not found.",
-      "invalidInput": "Invalid input."
+      "invalidInput": "Invalid input.",
+      "verifyForbidden": "You are not allowed to verify operators."
     },
     "validation": {
       "emailInvalid": "Enter a valid email address."
@@ -479,6 +544,19 @@
       "modalText": "This emails a new invite link. The current link stops working straight away.",
       "notDelivered": "Still could not send. The previous link no longer works.",
       "done": "Invite resent"
+    },
+    "verify": {
+      "trigger": "Verify",
+      "confirm": "Verify operator",
+      "verifying": "Verifying…",
+      "modalTitle": "Verify operator",
+      "modalText": "This approves the business: its team can publish facilities and take bookings. Check the legal name and tax ID first."
+    },
+    "subscriptionStatus": {
+      "TRIALING": "Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Past due",
+      "CANCELLED": "Cancelled"
     }
   },
   "adminInvites": {
@@ -2011,6 +2089,11 @@
         "csv": "Export CSV",
         "json": "Export JSON",
         "hint": "Downloads up to 10,000 entries matching the current filters. The export is itself recorded in the audit log."
+      },
+      "operatorScope": {
+        "note": "Showing only the activity of one operator.",
+        "open": "Open operator",
+        "clear": "Show all activity"
       }
     }
   },
@@ -3529,6 +3612,16 @@
       "featureRequired": "Replying to reviews is not part of your plan.",
       "trialExpired": "Your free trial has ended. Choose a plan to continue.",
       "genericError": "Something went wrong. Try again."
+    },
+    "queue": {
+      "description": "Every rider review on sPark, newest first. Hide abuse with a reason the author will see, or restore it.",
+      "statusLabel": "Filter reviews by status",
+      "status": {
+        "ALL": "All",
+        "PUBLISHED": "Published",
+        "HIDDEN": "Hidden"
+      },
+      "empty": "No reviews match these filters."
     }
   },
   "businessInsights": {

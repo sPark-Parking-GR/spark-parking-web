@@ -1,11 +1,13 @@
 import { z } from 'zod'
 import { ApiError, AuthRequiredError, apiResponse } from '@/lib/api'
 import { AUDIT_EXPORT_FORMATS, auditExportPath } from '@/lib/audit-api'
+import { OPERATOR_ID_PATTERN } from '@/lib/operator-id'
 
 const querySchema = z.object({
   format: z.enum(AUDIT_EXPORT_FORMATS).default('csv'),
   action: z.string().min(1).max(200).optional(),
   actorQuery: z.string().trim().min(1).max(200).optional(),
+  operatorId: z.string().regex(OPERATOR_ID_PATTERN).optional(),
 })
 
 // The API names the file; only a name of this shape is passed on, so nothing it says can

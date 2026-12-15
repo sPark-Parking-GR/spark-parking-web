@@ -24,7 +24,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 import { ApiError } from './api'
-import { reactivateOperatorAction } from './operator-actions'
+import { reactivateOperatorAction, verifyOperatorAction } from './operator-actions'
 
 function form(id: string): FormData {
   const data = new FormData()
@@ -59,5 +59,44 @@ describe('reactivateOperatorAction', () => {
   it('posts to the reactivate endpoint and succeeds', async () => {
     expect(await reactivateOperatorAction(idle, form('op1'))).toEqual({ ok: true })
     expect(apiFetch).toHaveBeenCalledWith('/admin/operators/op1/reactivate', { method: 'POST' })
+  })
+})
+
+describe('verifyOperatorAction', () => {
+  it('posts to the verify endpoint and succeeds', async () => {
+    expect(await verifyOperatorAction(idle, form('op1'))).toEqual({ ok: true })
+    expect(apiFetch).toHaveBeenCalledWith('/admin/operators/op1/verify', { method: 'POST' })
+  })
+
+  it('maps a 403 to the verify-specific refusal', async () => {
+    apiFetch.mockRejectedValue(new ApiError('no', 403))
+    expect(await verifyOperatorAction(idle, form('op1'))).toEqual({
+      ok: false,
+      errorKey: 'errors.verifyForbidden',
+    })
+  })
+
+  it('names a tax ID another verified business already holds', async () => {
+    apiFetch.mockRejectedValue(new ApiError('taken', 409, undefined, 'TAX_ID_ALREADY_VERIFIED'))
+    expect(await verifyOperatorAction(idle, form('op1'))).toEqual({
+      ok: false,
+      errorKey: 'errors.taxIdAlreadyVerified',
+    })
+  })
+})
+
+describe('operator id guard', () => {
+  it('refuses an id that would change the API path, before any call', async () => {
+    for (const id of ['../../admin/system-flags/billing?x=', 'a/b', '']) {
+      expect(await verifyOperatorAction(idle, form(id))).toEqual({
+        ok: false,
+        errorKey: 'errors.invalidOperator',
+      })
+    }
+    expect(await verifyOperatorAction(idle, new FormData())).toEqual({
+      ok: false,
+      errorKey: 'errors.invalidOperator',
+    })
+    expect(apiFetch).not.toHaveBeenCalled()
   })
 })

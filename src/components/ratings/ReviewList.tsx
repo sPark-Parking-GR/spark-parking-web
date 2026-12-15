@@ -10,9 +10,19 @@ interface Props<R extends PublicReview> {
   reviews: readonly R[]
   /** Controls under a review (reply, hide). Called while rendering, so it may return a client component. */
   renderActions?: (review: R) => ReactNode
+  /** Context beside the author (which facility, in a list spanning many). */
+  renderMeta?: (review: R) => ReactNode
 }
 
-function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactNode }) {
+function ReviewItem({
+  review,
+  actions,
+  meta,
+}: {
+  review: PublicReview
+  actions: ReactNode
+  meta: ReactNode
+}) {
   const t = useTranslations('ratings.review')
   const tAmenities = useTranslations('amenities')
   const f = useDashboardFormatters()
@@ -22,6 +32,7 @@ function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactN
       <div className="pt-feed__head">
         <StarRating value={review.rating} />
         <span className="pt-feed__author">{review.authorName}</span>
+        {meta}
         {review.verifiedVisit ? (
           <StatusPill tone="good" size="sm" icon={<BadgeCheck size={13} strokeWidth={1.8} />}>
             {t('verifiedVisit')}
@@ -63,11 +74,20 @@ function ReviewItem({ review, actions }: { review: PublicReview; actions: ReactN
   )
 }
 
-export function ReviewList<R extends PublicReview>({ reviews, renderActions }: Props<R>) {
+export function ReviewList<R extends PublicReview>({
+  reviews,
+  renderActions,
+  renderMeta,
+}: Props<R>) {
   return (
     <ul className="pt-feed">
       {reviews.map((review) => (
-        <ReviewItem key={review.id} review={review} actions={renderActions?.(review) ?? null} />
+        <ReviewItem
+          key={review.id}
+          review={review}
+          actions={renderActions?.(review) ?? null}
+          meta={renderMeta?.(review) ?? null}
+        />
       ))}
     </ul>
   )

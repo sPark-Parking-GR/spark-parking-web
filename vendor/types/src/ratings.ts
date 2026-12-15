@@ -163,6 +163,7 @@ export interface AdminReviewStatusRequest {
 
 export interface AdminReview extends PublicReview {
   facilityId: string
+  facilityName: string
   status: ReviewStatus
   moderationReason: string | null
   /**
@@ -172,7 +173,7 @@ export interface AdminReview extends PublicReview {
   authorSuspended: boolean
 }
 
-/** GET /admin/reviews?facilityId&status=PUBLISHED|HIDDEN|ALL&cursor&limit */
+/** GET /admin/reviews?facilityId&operatorId&status=PUBLISHED|HIDDEN|ALL&cursor&limit */
 export interface AdminReviewPage {
   items: AdminReview[]
   nextCursor: string | null

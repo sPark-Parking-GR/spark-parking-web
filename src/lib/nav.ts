@@ -27,6 +27,7 @@ export type NavIcon =
   | 'settings'
   | 'ingestion'
   | 'facilityReports'
+  | 'reviewModeration'
 
 export type NavGroupId = 'operations' | 'network' | 'manage' | 'review' | 'accounts' | 'system'
 
@@ -69,6 +70,7 @@ const ITEM_ORDER: NavIcon[] = [
   'onboarding',
   'approvals',
   'facilityReports',
+  'reviewModeration',
   'ingestion',
   'users',
   'mobileUsers',
@@ -231,6 +233,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   {
     href: '/admin/reports',
     icon: 'facilityReports',
+    group: 'review',
+    permission: 'platform:tenant.read',
+  },
+  {
+    href: '/admin/reviews',
+    icon: 'reviewModeration',
     group: 'review',
     permission: 'platform:tenant.read',
   },

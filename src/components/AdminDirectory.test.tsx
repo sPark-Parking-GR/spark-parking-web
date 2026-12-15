@@ -34,6 +34,9 @@ vi.mock('./ReactivateOperatorButton', () => ({
     <button type="button">Reactivate {id}</button>
   ),
 }))
+vi.mock('./VerifyOperatorButton', () => ({
+  VerifyOperatorButton: ({ id }: { id: string }) => <button type="button">Verify {id}</button>,
+}))
 vi.mock('./LifecycleActionButton', () => ({
   LifecycleActionButton: ({ action, resourceLabel }: { action: string; resourceLabel: string }) => (
     <button type="button">
@@ -81,6 +84,18 @@ afterEach(() => {
 const operators: OperatorSummary[] = [
   {
     id: 'o1',
+    legalName: 'Central Park IKE',
+    taxId: 'EL111111111',
+    recentBookings: 12,
+    subscription: {
+      planCode: 'pro',
+      planName: 'Pro',
+      status: 'TRIALING',
+      trialEndsAt: '2026-12-30T00:00:00Z',
+      currentPeriodEnd: null,
+      cancelAtPeriodEnd: false,
+    },
+    verifiedAt: '2026-01-06T10:00:00Z',
     name: 'Central Park',
     status: 'VERIFIED',
     lifecycleStatus: 'ACTIVE',
@@ -90,6 +105,11 @@ const operators: OperatorSummary[] = [
   },
   {
     id: 'o2',
+    legalName: null,
+    taxId: null,
+    recentBookings: 0,
+    subscription: null,
+    verifiedAt: '2026-02-06T10:00:00Z',
     name: 'Harbour Lots',
     status: 'SUSPENDED',
     lifecycleStatus: 'ARCHIVED',
@@ -99,6 +119,11 @@ const operators: OperatorSummary[] = [
   },
   {
     id: 'o3',
+    legalName: null,
+    taxId: 'EL333333333',
+    recentBookings: 0,
+    subscription: null,
+    verifiedAt: null,
     name: 'Agora Garage',
     status: 'PENDING',
     lifecycleStatus: 'ACTIVE',
@@ -118,14 +143,47 @@ describe('OperatorsTable', () => {
     )
     expect(screen.getByRole('button', { name: 'Suspend o1' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Reactivate o2' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /o3/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Verify o3' })).toBeInTheDocument()
     expect(screen.getByText('3 operators')).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Business' })).toHaveAttribute('scope', 'col')
   })
 
   it('hides write actions without permission', () => {
     renderIntl(<OperatorsTable items={operators} canWrite={false} />)
-    expect(screen.queryByRole('button', { name: /Suspend|Reactivate/ })).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: /Suspend|Reactivate|Verify/ }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the live plan, a trial end, the legal name and recent bookings', () => {
+    renderIntl(<OperatorsTable items={operators} canWrite />)
+
+    const row = screen.getByRole('link', { name: 'Central Park' }).closest('tr')!
+    expect(within(row).getByText('Central Park IKE')).toBeInTheDocument()
+    expect(within(row).getByText('Pro')).toBeInTheDocument()
+    expect(within(row).getByText('Trial until 30 Dec 2026')).toBeInTheDocument()
+    expect(within(row).getByText('12')).toBeInTheDocument()
+  })
+
+  it('searches legal name and tax ID as well as the business name', async () => {
+    const user = userEvent.setup()
+    renderIntl(<OperatorsTable items={operators} canWrite />)
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search operators…' }), 'el3333')
+    expect(screen.getByText('1 operator')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Agora Garage' })).toBeInTheDocument()
+  })
+
+  it('filters by lifecycle state', async () => {
+    const user = userEvent.setup()
+    renderIntl(<OperatorsTable items={operators} canWrite />)
+
+    await user.selectOptions(
+      screen.getByRole('combobox', { name: 'Filter by lifecycle' }),
+      'ARCHIVED',
+    )
+    expect(screen.getByText('1 operator')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Harbour Lots' })).toBeInTheDocument()
   })
 
   it('filters by name and status, then clears from the empty state', async () => {
